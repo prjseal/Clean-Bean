@@ -3,7 +3,7 @@
 // boot, through the Management API as the administrator. Skipped when
 // STAFF_USER names an existing login, or when there is no administrator login.
 const { test, expect } = require('@playwright/test');
-const { admin, staff, backofficeContext, logInBackoffice } = require('./helpers');
+const { backofficeApi, admin, staff, backofficeContext, logInBackoffice } = require('./helpers');
 
 test('a Café staff user exists', async ({ browser }) => {
   test.skip(!staff.create, 'STAFF_USER was given: using that login');
@@ -12,19 +12,7 @@ test('a Café staff user exists', async ({ browser }) => {
   const page = await (await browser.newContext(backofficeContext)).newPage();
   await logInBackoffice(page, admin);
 
-  // The backoffice's own session cookie authorises these Management API calls.
-  const api = (path, method = 'GET', body) => page.evaluate(async ([p, m, b]) => {
-    const res = await fetch(p, {
-      method: m,
-      credentials: 'include',
-      headers: b ? { 'Content-Type': 'application/json' } : undefined,
-      body: b ? JSON.stringify(b) : undefined,
-    });
-    const text = await res.text();
-    let json = null;
-    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    return { status: res.status, body: json, text, created: res.headers.get('Umb-Generated-Resource') };
-  }, [path, method, body]);
+  const api = backofficeApi(page);
 
   const groups = await api('/umbraco/management/api/v1/user-group?skip=0&take=100');
   expect(groups.status).toBe(200);

@@ -80,13 +80,25 @@ public sealed class SiteSearchService(
             return Task.FromResult(SiteSearchResults.Empty(term, page, pageSize));
         }
 
-        IReadOnlyList<MenuSearchHit> menuItems = SearchMenu(index.Searcher, term, currentPage);
-        (IReadOnlyList<IPublishedContent> pages, long total) = SearchPages(index.Searcher, term, currentPage, page, pageSize);
+        // The fields to search are read from the index on every search. Left to
+        // itself, Examine remembers the field list from its first search, and on
+        // a new site that is before any content exists, so every search would
+        // find nothing until the site was restarted.
+        string[] fields = index is IIndexStats stats
+            ? stats.GetFieldNames().Where(field => field.StartsWith("__", StringComparison.Ordinal) is false).ToArray()
+            : [];
+        if (fields.Length == 0)
+        {
+            return Task.FromResult(SiteSearchResults.Empty(term, page, pageSize));
+        }
+
+        IReadOnlyList<MenuSearchHit> menuItems = SearchMenu(index.Searcher, term, fields, currentPage);
+        (IReadOnlyList<IPublishedContent> pages, long total) = SearchPages(index.Searcher, term, fields, currentPage, page, pageSize);
 
         return Task.FromResult(new SiteSearchResults(term, menuItems, pages, total, page, pageSize));
     }
 
-    private static IReadOnlyList<MenuSearchHit> SearchMenu(ISearcher searcher, string term, IPublishedContent currentPage)
+    private static IReadOnlyList<MenuSearchHit> SearchMenu(ISearcher searcher, string term, string[] fields, IPublishedContent currentPage)
     {
         // Where each published menu item sits on the Menu page, keyed by its key.
         var onMenu = new Dictionary<Guid, MenuSearchHit>();
@@ -109,7 +121,7 @@ public sealed class SiteSearchService(
         ISearchResults results = searcher
             .CreateQuery(IndexTypes.Content)
             .NodeTypeAlias(SiteContent.Aliases.MenuItem)
-            .And().ManagedQuery(term)
+            .And().ManagedQuery(term, fields)
             .Execute(QueryOptions.SkipTake(0, MaxMenuHits));
 
         return results
@@ -119,11 +131,11 @@ public sealed class SiteSearchService(
             .ToList();
     }
 
-    private (IReadOnlyList<IPublishedContent> Pages, long Total) SearchPages(ISearcher searcher, string term, IPublishedContent currentPage, int page, int pageSize)
+    private (IReadOnlyList<IPublishedContent> Pages, long Total) SearchPages(ISearcher searcher, string term, string[] fields, IPublishedContent currentPage, int page, int pageSize)
     {
         IBooleanOperation query = searcher
             .CreateQuery(IndexTypes.Content)
-            .ManagedQuery(term)
+            .ManagedQuery(term, fields)
             .Not().GroupedOr([ExamineFieldNames.ItemTypeFieldName], ExcludedPageTypeAliases);
 
         var noIndexKeys = currentPage.SitePages()

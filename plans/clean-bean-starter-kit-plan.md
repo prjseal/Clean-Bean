@@ -169,13 +169,13 @@ Each line needs proving on a real 17 install before it is promised.
 | Backoffice extensions (section, dashboards, 2FA) | Expected to work unchanged | To prove on the running 17 site |
 | uSync 19, `uSync/v19/` | uSync 17.3.5, `uSync/v17/`, produced by importing the mapped files into a 17 site and exporting again | To prove |
 
-### The menu on 17 (proposed, waiting for the owner)
+### The menu on 17 (confirmed by the owner, 2026-12-13)
 
 On 19 each food or drink is a Menu Item element in the Library. A Menu
 Category block on the Menu page picks items with the Element Picker, and a
 member's usual order stores the key of the drink they picked.
 
-**Proposed: menu items become content nodes, picked with a content picker.**
+**Menu items are content nodes, picked with a content picker.**
 
 - A new document type, **Menu Items** (`menuItems`), is a folder. One node of
   it sits under Home, beside Site Settings. It has no template.

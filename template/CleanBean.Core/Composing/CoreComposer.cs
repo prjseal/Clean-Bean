@@ -44,6 +44,14 @@ public class CoreComposer : IComposer
 
         builder.Services.AddScoped<ISiteSearchService, SiteSearchService>();
 
+        // The site's addresses have no "/home" in front: /menu/, not /home/menu/.
+        // Umbraco 17 keeps the root page's name in the address unless told
+        // otherwise. A value set in Umbraco:CMS:Global:HideTopLevelNodeFromPath wins.
+        if (builder.Config.GetSection($"{UmbracoConstants.Configuration.ConfigGlobal}:{nameof(GlobalSettings.HideTopLevelNodeFromPath)}").Exists() is false)
+        {
+            builder.Services.Configure<GlobalSettings>(settings => settings.HideTopLevelNodeFromPath = true);
+        }
+
         // Serve the Page Not Found page for missing URLs, after any page
         // configured in Umbraco:CMS:Content:Error404Collection.
         builder.SetContentLastChanceFinder(serviceProvider => ActivatorUtilities.CreateInstance<NotFoundPageLastChanceFinder>(

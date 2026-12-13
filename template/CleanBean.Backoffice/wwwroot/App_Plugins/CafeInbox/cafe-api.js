@@ -1,6 +1,7 @@
 // Calls to the staff inbox API (Controllers/CafeInboxController.cs in this project).
-// umbHttpClient is the backoffice's own HTTP client: it already carries the
-// signed-in user's credentials, so no token handling is needed here.
+// umbHttpClient is the backoffice's own HTTP client. On Umbraco 17 it adds the
+// signed-in user's bearer token only to requests that ask for it, which is
+// what "security" below does. Without it the API answers 401.
 import { umbHttpClient } from '@umbraco-cms/backoffice/http-client';
 
 const base = '/umbraco/cafe-inbox/api/v1';
@@ -14,13 +15,14 @@ async function call(promise) {
 }
 
 const json = { 'Content-Type': 'application/json' };
+const security = [{ scheme: 'bearer', type: 'http' }];
 
 export const cafeApi = {
-  orders: (status) => call(umbHttpClient.get({ url: `${base}/orders`, query: status ? { status } : undefined })),
-  setStatus: (id, status) => call(umbHttpClient.post({ url: `${base}/orders/${id}/status`, body: { status }, headers: json })),
-  threads: () => call(umbHttpClient.get({ url: `${base}/threads` })),
-  thread: (memberKey) => call(umbHttpClient.get({ url: `${base}/threads/${memberKey}` })),
-  reply: (memberKey, body) => call(umbHttpClient.post({ url: `${base}/threads/${memberKey}/reply`, body: { body }, headers: json })),
+  orders: (status) => call(umbHttpClient.get({ security, url: `${base}/orders`, query: status ? { status } : undefined })),
+  setStatus: (id, status) => call(umbHttpClient.post({ security, url: `${base}/orders/${id}/status`, body: { status }, headers: json })),
+  threads: () => call(umbHttpClient.get({ security, url: `${base}/threads` })),
+  thread: (memberKey) => call(umbHttpClient.get({ security, url: `${base}/threads/${memberKey}` })),
+  reply: (memberKey, body) => call(umbHttpClient.post({ security, url: `${base}/threads/${memberKey}/reply`, body: { body }, headers: json })),
 };
 
 // Stored times are UTC; staff read them in the café's time zone.

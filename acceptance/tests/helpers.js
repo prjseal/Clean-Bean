@@ -99,7 +99,35 @@ async function logInBackoffice(page, login = staff) {
   await page.waitForURL((u) => !u.toString().includes('/login'), { timeout: 30_000 });
 }
 
+// Calls the Management API as the user logged in on this backoffice page.
+// Umbraco 17's backoffice keeps its access token in a cookie the page cannot
+// read, and the API only looks at that cookie when the request also carries
+// the placeholder bearer token the backoffice itself sends.
+function backofficeApi(page) {
+  const once = (path, method, body) => page.evaluate(async ([p, m, b]) => {
+    const headers = { Authorization: 'Bearer [redacted]' };
+    if (b) headers['Content-Type'] = 'application/json';
+    const res = await fetch(p, { method: m, credentials: 'include', headers, body: b ? JSON.stringify(b) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    return { status: res.status, body: json, text, created: res.headers.get('Umb-Generated-Resource') };
+  }, [path, method, body]);
+
+  // Just after logging in the backoffice is still swapping its login for a
+  // token, and the API answers 401 until it has. Give it a few seconds.
+  return async (path, method = 'GET', body) => {
+    let result = await once(path, method, body);
+    for (let attempt = 0; result.status === 401 && attempt < 20; attempt++) {
+      await page.waitForTimeout(500);
+      result = await once(path, method, body);
+    }
+    return result;
+  };
+}
+
 module.exports = {
+  backofficeApi,
   baseURL, backofficeURL, isLocal, staff, admin, mailApi, runId, member,
   backofficeContext, saveState, loadState, waitForMail, logInMember, logInBackoffice,
 };

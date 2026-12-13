@@ -37,6 +37,15 @@ for _ in $(seq 1 300); do
     exit 1
   fi
   STATUS="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$HTTP_PORT/" || true)"
+  # Anything but 200 once the site is answering means it started wrong
+  # (a 404 for the home page, say). Give it a minute, then stop waiting.
+  if [ "$STATUS" != "200" ] && [ "$STATUS" != "000" ]; then ANSWERED=$(( ${ANSWERED:-0} + 1 )); fi
+  if [ "${ANSWERED:-0}" -ge 30 ]; then
+    echo "The site answers, but / gives $STATUS and not 200. Last lines of $LOG_FILE:" >&2
+    tail -n 20 "$LOG_FILE" >&2
+    kill "$PID" 2>/dev/null || true
+    exit 1
+  fi
   if [ "$STATUS" = "200" ]; then
     echo "Site is up on http://localhost:$HTTP_PORT (log: $LOG_FILE)"
     echo "$PID"
