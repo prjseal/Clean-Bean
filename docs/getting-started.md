@@ -161,6 +161,9 @@ internet.
 - [ ] **Template sites only:** give `Umbraco:CMS:Imaging:HMACSecretKey` a
       value of your own. Every site made from the template starts with the
       same key. See [Configuration](configuration.md#image-url-signing).
+- [ ] Run the server on a patched .NET runtime: 11.0.1 or later for Clean
+      Bean 19, 10.0.16 or later for Clean Bean 17 (`dotnet --list-runtimes`).
+      Earlier runtimes have a denial of service flaw (CVE-2026-128145).
 - [ ] Set `Umbraco:CMS:Global:UseHttps` to `true`, which also turns on HTTPS
       redirection and HSTS.
 - [ ] Set `Umbraco:CMS:WebRouting:UmbracoApplicationUrl` to the site's public

@@ -45,6 +45,13 @@ between `main` and `dev/v17`), delete `umbraco/Data/` (or run
 `tools/reset-site.sh` in the Clean Bean repository) so the next start is a
 fresh install.
 
+### The build warns NU1903 about a vulnerable package
+
+The kit references fixed versions of the libraries Umbraco brings in with
+known advisories, so a Clean Bean site should build without NU1903 warnings.
+If you see one, check that every Clean Bean package is on the same, latest
+version. A warning for a package your own code adds is yours to update.
+
 ## Views and styles
 
 ### My changes to a view disappear when I build
