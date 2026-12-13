@@ -70,6 +70,21 @@ This makes a solution of six projects named after yours (`MyCafe.Site`,
 `admin@example.com` with the password `1234567890`: change it before the site
 goes anywhere public.
 
+## A headless front end
+
+`nextjs/` is a small Next.js site that shows the headless API working: the
+menu, the search and the contact form, with the revalidation hook so that a
+change published in Umbraco shows at once. Start a Clean Bean site, then:
+
+```bash
+cd nextjs
+cp .env.example .env.local   # set UMBRACO_URL to your site
+npm install
+npm run dev                  # http://localhost:3939
+```
+
+See [nextjs/README.md](nextjs/README.md) for the hook's settings.
+
 ## After installing
 
 **Log in to the backoffice** at `/umbraco` with the login you gave.

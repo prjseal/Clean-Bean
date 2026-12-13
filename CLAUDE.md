@@ -75,6 +75,14 @@ Notes:
   dev site first.
 - The install tests need `dotnet new install Umbraco.Templates::19.0.0` once,
   and `node acceptance/mail-sink.js` running for `--acceptance`.
+- `test-nextjs.sh` cold boots the dev site with the revalidation hook on,
+  builds and starts `nextjs/` on port 3939 and runs
+  `acceptance/tests/06-headless-nextjs.spec.js`. The rest of the suite skips
+  that spec, because `NEXTJS_URL` is not set.
+- With `--acceptance` the install tests record: videos, screenshots and the
+  HTML report go to `.artifacts/acceptance-package/` and
+  `.artifacts/acceptance-template/` (`.artifacts/acceptance-nextjs/` for the
+  Next.js test). Look at them before saying a backoffice change works.
 - Run the package install test several times in a row (the number is the
   count). A first boot that takes about 41 seconds and not 11 hit the SQLite
   lock; its log is kept in `.artifacts/`.
@@ -88,6 +96,11 @@ Notes:
   records the source commit.
 
 ## Releases
+
+Both workflows run on the owner's Mac (`runs-on: [self-hosted, macOS]`), a
+self-hosted runner registered for this repository in `~/actions-runner-clean-bean`.
+A job uses the same ports as the local tools and stops whatever is listening
+on them, so do not start a workflow run while a local test is going.
 
 `.github/workflows/pr-build.yml` builds the packages and runs both install
 tests on every pull request. `.github/workflows/release-nuget.yml` publishes to

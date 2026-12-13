@@ -1,0 +1,16 @@
+{
+  "name": "clean-bean-nextjs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Next.js site that shows the Clean Bean headless API working",
+  "scripts": {
+    "dev": "next dev -p 3939",
+    "build": "next build",
+    "start": "next start -p 3939"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

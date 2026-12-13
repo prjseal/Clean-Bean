@@ -7,13 +7,14 @@
 // allowance per IP (Cafe:RateLimits, 60 for now). This file makes 4
 // posts and the next one 1, so even a limit of 5 fits one run.
 const { test, expect } = require('@playwright/test');
-const { member, runId, mailApi, saveState, waitForMail } = require('./helpers');
+const { member, runId, mailApi, saveState, waitForMail, openPage, closePage, snap } = require('./helpers');
 
 test.describe.configure({ mode: 'serial' });
 
 let page;
-test.beforeAll(async ({ browser }) => { page = await (await browser.newContext()).newPage(); });
-test.afterAll(async () => { await page.context().close(); });
+test.beforeAll(async ({ browser }) => { page = await openPage(browser, '03-member-journey'); });
+test.afterEach(async () => { await snap(page, test.info().title); });
+test.afterAll(async () => { await closePage(page); });
 
 test('register a new member and land on the dashboard', async () => {
   await page.goto('/register/');

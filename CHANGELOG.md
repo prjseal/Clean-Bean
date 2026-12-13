@@ -21,5 +21,11 @@ tutorial series for Umbraco 19 (source commit in `tools/PORT-SOURCE.md`).
   depends on `Program.cs` or `appsettings.json`.
 - The password reset link uses `UmbracoApplicationUrl` when it is set, and a
   failed send no longer shows an error to the visitor.
+- `nextjs/`, a small Next.js site that reads the headless API and takes the
+  revalidation hook, with `tools/test-nextjs.sh` to prove it. No revalidate
+  message is sent until `WebHookSecret` is set.
+- The acceptance suite films every browser it opens and photographs the main
+  steps (`RECORD=1`, on by itself in GitHub Actions). The workflows upload the
+  videos, screenshots and reports as the `acceptance-evidence` artifact.
 - No users, members, orders or messages ship. The install creates the "Café
   staff" user group and the "Customers" member group.

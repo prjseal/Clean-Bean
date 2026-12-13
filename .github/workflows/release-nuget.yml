@@ -22,9 +22,19 @@ permissions:
 jobs:
   publish-release:
     if: github.repository == 'prjseal/Clean-Bean'
-    runs-on: ubuntu-latest
+    # The owner's Mac, registered as a self-hosted runner for this repository.
+    # It runs one job at a time, and the job uses the same ports as the local
+    # tools, so stop any local Clean Bean site before a run.
+    runs-on: [self-hosted, macOS]
     timeout-minutes: 60
     steps:
+      - name: Stop anything left on the test ports
+        run: |
+          for port in 39191 39291 39391 3939 2525; do
+            pid="$(lsof -ti "tcp:$port" -sTCP:LISTEN || true)"
+            if [ -n "$pid" ]; then echo "Stopping what is listening on $port"; kill $pid || true; fi
+          done
+
       - name: Checkout repository
         uses: actions/checkout@v7
 
@@ -70,7 +80,7 @@ jobs:
         working-directory: acceptance
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           nohup node mail-sink.js > ../.artifacts/mail-sink.log 2>&1 &
 
       - name: Test the package install
@@ -78,6 +88,20 @@ jobs:
 
       - name: Test the template install
         run: tools/test-template-install.sh MyCafe --acceptance
+
+      - name: Test the headless side (the Next.js site against the dev site)
+        run: tools/test-nextjs.sh
+
+      - name: Upload the acceptance videos, screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-evidence
+          path: |
+            .artifacts/acceptance-package/
+            .artifacts/acceptance-template/
+            .artifacts/acceptance-nextjs/
+          if-no-files-found: warn
 
       - name: NuGet login (OIDC trusted publishing)
         id: nuget-login
@@ -99,3 +123,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ github.event.release.tag_name }}" .artifacts/nuget/*.nupkg --clobber
+
+      - name: Stop the test sites and the mail sink
+        if: always()
+        run: |
+          for port in 39191 39291 39391 3939 2525; do
+            pid="$(lsof -ti "tcp:$port" -sTCP:LISTEN || true)"
+            if [ -n "$pid" ]; then kill $pid || true; fi
+          done
