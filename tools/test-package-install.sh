@@ -16,6 +16,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FEED="$ROOT/.artifacts/nuget"
 WORK="${WORK_DIR:-$ROOT/.artifacts/package-install}"
+
+# The Umbraco template is one per machine, whatever the branch, so make
+# sure it is the version this branch builds against.
+UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' "$ROOT/template/CleanBean.Core/CleanBean.Core.csproj")"
+dotnet new install "Umbraco.Templates::$UMBRACO_VERSION" --force > /dev/null
 HTTP_PORT="${HTTP_PORT:-39291}"
 HTTPS_PORT="${HTTPS_PORT:-44491}"
 RUNS=1; ACCEPTANCE=0; KEEP=0
@@ -77,7 +82,8 @@ done
 
 if [ "$ACCEPTANCE" = "1" ] && [ "$FAILED" = "0" ]; then
   echo "== Acceptance suite against the last install =="
-  (cd "$ROOT/acceptance" && BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  (cd "$ROOT/acceptance" && RECORD=1 EVIDENCE_DIR="$ROOT/.artifacts/acceptance-package" BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  echo "  videos, screenshots and report: .artifacts/acceptance-package/"
 fi
 
 if [ "$KEEP" = "0" ]; then stop_site; fi

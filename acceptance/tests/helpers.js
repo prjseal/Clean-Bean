@@ -1,7 +1,7 @@
 // Shared settings and small helpers for the acceptance suite.
 const fs = require('fs');
 const path = require('path');
-const { expect } = require('@playwright/test');
+const { expect, test } = require('@playwright/test');
 
 const baseURL = (process.env.BASE_URL || 'http://localhost:39191').replace(/\/$/, '');
 const isLocal = /localhost|127\.0\.0\.1/.test(baseURL);
@@ -99,7 +99,76 @@ async function logInBackoffice(page, login = staff) {
   await page.waitForURL((u) => !u.toString().includes('/login'), { timeout: 30_000 });
 }
 
+// Calls the Management API as the user logged in on this backoffice page.
+// Umbraco 17's backoffice keeps its access token in a cookie the page cannot
+// read, and the API only looks at that cookie when the request also carries
+// the placeholder bearer token the backoffice itself sends.
+function backofficeApi(page) {
+  const once = (path, method, body) => page.evaluate(async ([p, m, b]) => {
+    const headers = { Authorization: 'Bearer [redacted]' };
+    if (b) headers['Content-Type'] = 'application/json';
+    const res = await fetch(p, { method: m, credentials: 'include', headers, body: b ? JSON.stringify(b) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    return { status: res.status, body: json, text, created: res.headers.get('Umb-Generated-Resource') };
+  }, [path, method, body]);
+
+  // Just after logging in the backoffice is still swapping its login for a
+  // token, and the API answers 401 until it has. Give it a few seconds.
+  return async (path, method = 'GET', body) => {
+    let result = await once(path, method, body);
+    for (let attempt = 0; result.status === 401 && attempt < 20; attempt++) {
+      await page.waitForTimeout(500);
+      result = await once(path, method, body);
+    }
+    return result;
+  };
+}
+
+// Evidence: with RECORD=1 (or on CI) every browser the suite opens is filmed
+// and the main steps are photographed. Videos and screenshots land in
+// EVIDENCE_DIR and are attached to the HTML report.
+const recording = process.env.RECORD === '1' || !!process.env.CI;
+const evidenceDir = path.resolve(process.env.EVIDENCE_DIR || path.join(__dirname, '..', 'evidence'));
+const videoNames = new WeakMap();
+let shot = 0;
+
+// Opens a page in a context of its own (as the specs that share one page
+// across tests need), filmed when recording is on.
+async function openPage(browser, name, options = {}) {
+  const context = await browser.newContext({
+    ...options,
+    ...(recording ? { recordVideo: { dir: path.join(evidenceDir, 'videos', '.tmp'), size: { width: 1440, height: 900 } } } : {}),
+  });
+  const page = await context.newPage();
+  videoNames.set(page, name);
+  return page;
+}
+
+// Closes a page from openPage and gives its video a readable name.
+async function closePage(page) {
+  const video = page.video();
+  await page.context().close();
+  if (!video) return;
+  const file = path.join(evidenceDir, 'videos', `${videoNames.get(page) || 'page'}.webm`);
+  await video.saveAs(file);
+  await video.delete().catch(() => {});
+  await test.info().attach(path.basename(file), { path: file, contentType: 'video/webm' }).catch(() => {});
+}
+
+// A full-page screenshot of a step worth seeing, numbered in the order taken.
+async function snap(page, name) {
+  if (!recording) return;
+  shot += 1;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const file = path.join(evidenceDir, 'screenshots', `${path.basename(test.info().file, '.spec.js')}-${String(shot).padStart(2, '0')}-${slug}.png`);
+  await page.screenshot({ path: file, fullPage: true }).catch(() => {});
+  if (fs.existsSync(file)) await test.info().attach(name, { path: file, contentType: 'image/png' });
+}
+
 module.exports = {
+  backofficeApi, openPage, closePage, snap, recording, evidenceDir,
   baseURL, backofficeURL, isLocal, staff, admin, mailApi, runId, member,
   backofficeContext, saveState, loadState, waitForMail, logInMember, logInBackoffice,
 };

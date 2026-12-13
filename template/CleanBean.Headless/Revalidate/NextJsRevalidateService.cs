@@ -48,6 +48,14 @@ public class NextJsRevalidateService
             return;
         }
 
+        // A message signed with no secret, or with a placeholder anyone can
+        // read in this repository, proves nothing to the site that receives it.
+        if (string.IsNullOrWhiteSpace(_config.WebHookSecret) || _config.WebHookSecret == "SOMETHING_SECRET")
+        {
+            _logger.LogError("NextJs:Revalidate is enabled but WebHookSecret is not set, so no revalidate message was sent. Set a long random value, the same on both sites.");
+            return;
+        }
+
         string[] urls = JsonSerializer.Deserialize<string[]>(_config.WebHookUrls) ?? [];
         string json = JsonSerializer.Serialize(payload);
         string signature = CreateSignature(json, _config.WebHookSecret);

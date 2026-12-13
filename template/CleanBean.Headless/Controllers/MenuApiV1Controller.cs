@@ -28,7 +28,7 @@ public class MenuApiV1Controller(IPublishedContentQuery publishedContentQuery) :
     public IActionResult GetMenu()
     {
         IPublishedContent? home = publishedContentQuery.HomePage();
-        IPublishedContent? menuPage = home.RootChild(SiteContent.Aliases.MenuPage);
+        IPublishedContent? menuPage = home?.RootChild(SiteContent.Aliases.MenuPage);
         if (home is null || menuPage is null)
         {
             return NotFound();

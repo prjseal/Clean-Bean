@@ -36,3 +36,6 @@ acceptance/playwright-report/
 .env
 .claude/
 template/CleanBean.Models/ood.flag
+
+# Videos and screenshots from a recorded acceptance run (RECORD=1)
+acceptance/evidence/

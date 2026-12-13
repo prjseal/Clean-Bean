@@ -60,7 +60,8 @@ echo "  log: $(grep -c "ERR\]" "$WORK/site.log" || true) error lines, $(grep -c 
 
 if [ "$ACCEPTANCE" = "1" ] && [ "$FAILED" = "0" ]; then
   echo "== Acceptance suite =="
-  (cd "$ROOT/acceptance" && BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  (cd "$ROOT/acceptance" && RECORD=1 EVIDENCE_DIR="$ROOT/.artifacts/acceptance-template" BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  echo "  videos, screenshots and report: .artifacts/acceptance-template/"
 fi
 
 if [ "$KEEP" = "0" ]; then stop_site; fi

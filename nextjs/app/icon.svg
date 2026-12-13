@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 216 136">
+  <!-- The compact, steam-free cup mark (same viewBox as the map pin and the
+       logo page's badge/on-ink lockups). Hex values are hardcoded because a
+       standalone SVG loaded as a favicon can't resolve style.css custom
+       properties: ink #17203f, accent #e29caa. -->
+  <rect x="0" y="0" width="150" height="26" rx="3" fill="#17203f"/>
+  <rect x="8" y="30" width="134" height="26" rx="3" fill="#17203f"/>
+  <rect x="16" y="60" width="118" height="26" rx="3" fill="#e29caa"/>
+  <rect x="24" y="90" width="102" height="30" rx="3" fill="#17203f"/>
+  <path d="M150 46 C 195 46, 195 90, 150 90" stroke="#17203f" stroke-width="10" fill="none" stroke-linecap="round"/>
+</svg>

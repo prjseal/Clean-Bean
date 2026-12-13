@@ -2,7 +2,9 @@ name: PR - Build packages and test both installs
 
 # Builds every package, then proves both ways of installing the starter kit:
 # the CleanBean package into a brand new Umbraco site, and the dotnet new
-# template under a different project name. Each must pass the acceptance suite.
+# template under a different project name. Each must pass the acceptance suite
+# (Playwright, in acceptance/), which films what it does. Then the Next.js site
+# in nextjs/ is run against the dev site to prove the headless API.
 
 on:
   pull_request:
@@ -63,6 +65,9 @@ jobs:
       - name: Test the template install (as MyCafe, then the acceptance suite)
         run: tools/test-template-install.sh MyCafe --acceptance
 
+      - name: Test the headless side (the Next.js site against the dev site)
+        run: tools/test-nextjs.sh
+
       - name: Upload the packages
         uses: actions/upload-artifact@v7
         with:
@@ -70,7 +75,20 @@ jobs:
           path: .artifacts/nuget/*.nupkg
           if-no-files-found: error
 
-      - name: Upload logs and the test report
+      # The suite films every browser it opens and photographs the main
+      # steps, the backoffice included. Download this to watch a run.
+      - name: Upload the acceptance videos, screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-evidence
+          path: |
+            .artifacts/acceptance-package/
+            .artifacts/acceptance-template/
+            .artifacts/acceptance-nextjs/
+          if-no-files-found: warn
+
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -79,5 +97,4 @@ jobs:
             .artifacts/*.log
             .artifacts/package-install/*.log
             .artifacts/template-install/*.log
-            acceptance/playwright-report/
           if-no-files-found: ignore
