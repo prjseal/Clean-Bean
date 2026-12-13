@@ -1,0 +1,47 @@
+{
+  
+  "name": "Café Inbox",
+  "version": "1.0.0",
+  "extensions": [
+    {
+      "type": "section",
+      "alias": "Cafe.Section",
+      "name": "Café",
+      "weight": 50,
+      "meta": {
+        "label": "Café",
+        "pathname": "cafe"
+      }
+    },
+    {
+      "type": "dashboard",
+      "alias": "Cafe.Dashboard.Orders",
+      "name": "Café orders",
+      "element": "/App_Plugins/CafeInbox/cafe-orders.js",
+      "elementName": "cafe-inbox-orders",
+      "weight": 20,
+      "meta": {
+        "label": "Orders",
+        "pathname": "orders"
+      },
+      "conditions": [
+        { "alias": "Umb.Condition.SectionAlias", "match": "Cafe.Section" }
+      ]
+    },
+    {
+      "type": "dashboard",
+      "alias": "Cafe.Dashboard.Messages",
+      "name": "Café messages",
+      "element": "/App_Plugins/CafeInbox/cafe-messages.js",
+      "elementName": "cafe-inbox-messages",
+      "weight": 10,
+      "meta": {
+        "label": "Messages",
+        "pathname": "messages"
+      },
+      "conditions": [
+        { "alias": "Umb.Condition.SectionAlias", "match": "Cafe.Section" }
+      ]
+    }
+  ]
+}

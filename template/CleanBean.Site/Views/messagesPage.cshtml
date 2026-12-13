@@ -1,0 +1,67 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MessagesPage>
+@inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
+@inject CleanBean.Core.Services.MessageService MessageService
+@{
+    // Member messaging behind Public Access (Customers group): the member's
+    // own thread from cleanBeanMessage, oldest first. Staff reply from the
+    // backoffice's Café section. Opening the page marks the café's replies
+    // read, which clears the unread badge in the member header (the layout
+    // renders the header after this view, so it sees the new count).
+    ViewData["header"] = "member";
+
+    var eyebrow = Model.Eyebrow;
+    if (string.IsNullOrWhiteSpace(eyebrow)) { eyebrow = "Messages"; }
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = "Talk to the café"; }
+    var subtitle = Model.Subtitle;
+    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Ask about an order, flag an allergy, or just say hello — a real person reads every message."; }
+
+    var currentMember = await MemberManager.GetCurrentMemberAsync();
+    var thread = currentMember is null ? [] : MessageService.Thread(currentMember.Key);
+    if (currentMember is not null)
+    {
+        MessageService.MarkReadByMember(currentMember.Key);
+    }
+    var memberInitials = CafeTime.Initials(currentMember?.Name);
+    var sent = TempData["MessageSent"] is true;
+    var messageError = ViewData.FieldError("Message") ?? ViewData.FormError();
+}
+<main id="main" class="member-main">
+
+  <div class="member-intro">
+    <p class="section-label">@eyebrow</p>
+    <h1 class="member-title">@pageTitle</h1>
+    <p class="member-subtitle">@subtitle</p>
+  </div>
+
+  <div class="message-thread">
+    @if (thread.Count == 0)
+    {
+        <p class="message-thread__empty">No messages yet. Write the first one below and someone at the café will reply here.</p>
+    }
+    <ul class="message-thread__list" id="message-list">
+      @foreach (var message in thread)
+      {
+          <li class="message @(message.FromStaff ? "message--cafe" : "message--member")">
+            <span class="message__avatar" aria-hidden="true">@(message.FromStaff ? "CB" : memberInitials)</span>
+            <div class="message__bubble">
+              <p class="message__meta"><span class="message__author">@(message.FromStaff ? "Clean Bean" : "You")</span><time class="message__time" datetime="@CafeTime.Iso(message.CreatedUtc)">@CafeTime.Format(message.CreatedUtc)</time></p>
+              <p class="message__body">@message.Body</p>
+            </div>
+          </li>
+      }
+    </ul>
+
+    @using (Html.BeginUmbracoForm<CleanBean.Membership.Controllers.MessageSurfaceController>(nameof(CleanBean.Membership.Controllers.MessageSurfaceController.HandleSendMessage), null, new { @class = "message-compose", id = "message-form", novalidate = "novalidate" }))
+    {
+      <label class="visually-hidden" for="message-input">Write a message to the café</label>
+      <textarea class="message-compose__input" id="message-input" name="message" rows="2" placeholder="Write a message…" required maxlength="2000"
+                aria-invalid="@(messageError is null ? null : "true")">@ViewData.AttemptedValue("Message")</textarea>
+      <button class="btn btn--ink message-compose__send" type="submit">
+        <span class="btn__label">Send</span>
+      </button>
+    }
+    <p class="message-compose__status" role="status" aria-live="polite">@(sent ? Umbraco.GetDictionaryValueOrDefault("Messages.Sent", "Sent. We'll reply here, usually the same day.") : messageError)</p>
+  </div>
+
+</main>

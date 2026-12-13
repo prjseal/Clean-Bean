@@ -1,0 +1,32 @@
+@using System.Globalization
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<MenuCards>>
+@{
+    var content = Model.Content;
+    var items = (content.Items ?? []).OfType<MenuItem>().ToList();
+    var ink = (Model.Settings as MenuCardsSettings)?.Ink == true;
+    var menuPage = Umbraco.AssignedContentItem?.RootChildren().FirstOrDefault(c => c.ContentType.Alias == "menuPage");
+    var isPage = (ViewData["shell"] as string ?? "bands") == "page";
+}
+<section class="@(isPage ? "page-section" : "band")" aria-label="From the menu">
+  <ul class="menu-cards">
+    @foreach (var item in items)
+    {
+        var kcal = item.HasValue("kilocalories") ? item.Kilocalories : (int?)null; // HasValue: a blank Kilocalories reads as 0
+        var price = item.Price.ToString("0.00", CultureInfo.InvariantCulture);
+        <li class="menu-card@(ink ? " menu-card--ink" : "")">
+          <h3 class="menu-card__name">@item.Name</h3>
+          @if (kcal is not null)
+          {
+              <p class="menu-card__meta">@kcal @Umbraco.GetDictionaryValueOrDefault("Menu.Kcal", "kcal")</p>
+          }
+          <p class="menu-card__price">@price</p>
+        </li>
+    }
+  </ul>
+  @if (menuPage is not null)
+  {
+      <p class="band__footnote"><a class="text-link" href="@menuPage.Url()">View full menu →</a></p>
+  }
+</section>

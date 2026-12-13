@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json.schemastore.org/template.json",
+  "author": "Paul Seal",
+  "classifications": ["Web", "Umbraco", "Package"],
+  "name": "Clean Bean Starter Kit Template for Umbraco",
+  "description": "A solution template for an Umbraco website built from the Clean Bean coffee shop starter kit",
+  "identity": "Umbraco.Community.Templates.CleanBean",
+  "shortName": "umbraco-starter-cleanbean",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "CleanBean",
+  "defaultName": "CleanBean1",
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "**/.git/**",
+            "**/.vs/**",
+            "**/bin/**",
+            "**/obj/**",
+            "**/node_modules/**",
+            "CleanBean/**",
+            "CleanBean.sln",
+            "CleanBean.Site/Controllers/PackageController.cs",
+            "images/**",
+            "**/umbraco/Data/**",
+            "**/umbraco/Logs/**"
+          ],
+          "copyOnly": ["CleanBean.Site/uSync/**", "CleanBean.Site/wwwroot/**", "CleanBean.Backoffice/wwwroot/**"]
+        }
+      ]
+    }
+  ],
+  "guids": [
+    "10caba5a-740c-433e-8ef1-db5cce06c299",
+    "24F132C3-7D25-43D2-996F-08A454598C09",
+    "5DA5D027-31C2-4DBF-B61A-7CAAAB8D7242",
+    "8E534F77-85CA-4982-BFDC-E256C86B56E7",
+    "90D858C9-7CAD-44AE-9411-61B69FEDD9A8",
+    "DBC25EA3-3D47-4862-87D3-7AC2281F0FFD",
+    "F8F2D5E7-6950-4B4B-BEB0-D9BFB5F978C5"
+  ],
+  "symbols": {
+    "httpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "fallback": 5000
+      },
+      "replaces": "39191"
+    },
+    "httpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 44300,
+        "high": 44399,
+        "fallback": 5001
+      },
+      "replaces": "44391"
+    }
+  }
+}

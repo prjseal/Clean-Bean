@@ -1,0 +1,43 @@
+/* ===== Gallery ===== */
+.gallery { padding: 72px var(--page-inset) 56px; }
+.gallery__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+.gallery__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -.02em;
+}
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+}
+.gallery__grid img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius);
+}
+.gallery__grid figure { margin: 0; }
+.gallery__grid figcaption {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body-muted);
+}
+
+@media (max-width: 1199px) {
+  .gallery { padding-top: 32px; padding-bottom: 32px; }
+  .gallery__grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 767px) {
+  .gallery__grid { grid-template-columns: 1fr; }
+}

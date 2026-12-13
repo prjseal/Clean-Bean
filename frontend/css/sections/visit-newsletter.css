@@ -1,0 +1,70 @@
+/* ===== Visit + newsletter ===== */
+.visit-newsletter {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  border-top: 2px solid var(--ink);
+}
+/* On its own (the Umbraco site's Visit Panel block) a .visit is a full-width
+   band and takes the page inset. Beside the newsletter it's half of the
+   .visit-newsletter grid, so its outer padding switches to the half-page
+   bleed. Longhands only, so the 1199px padding-top/bottom still apply. */
+.visit { padding: 72px var(--page-inset); }
+.visit-newsletter > .visit {
+  padding-left: calc(var(--gutter) + var(--page-bleed-half));
+  padding-right: var(--gutter);
+  border-right: 2px solid var(--ink);
+}
+.visit > .section-label { margin-bottom: 20px; }
+.visit__address {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -.02em;
+  line-height: 1.02;
+}
+.hours { margin-top: 28px; font-size: 17px; line-height: 2; font-weight: 500; }
+.hours__row { display: flex; justify-content: space-between; max-width: 320px; }
+.hours__row dd { color: var(--ink-muted); }
+
+.visit__map { margin-top: 28px; max-width: 420px; }
+
+.newsletter { padding: 72px calc(var(--gutter) + var(--page-bleed-half)) 72px var(--gutter); background: var(--accent); color: var(--ink); }
+.newsletter__heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.newsletter__body { font-size: 16px; margin-top: 12px; font-weight: 500; max-width: 360px; }
+.newsletter__form { display: flex; gap: 10px; margin-top: 26px; max-width: 420px; }
+.newsletter__input {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  color: var(--ink);
+  font-size: 15px;
+  font-family: inherit;
+}
+.newsletter__input::placeholder { color: var(--ink-muted); }
+.newsletter__status {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+@media (max-width: 1199px) {
+  .visit { padding-top: 32px; padding-bottom: 32px; }
+  .newsletter { padding-top: 32px; padding-bottom: 32px; }
+}
+
+@media (max-width: 767px) {
+  .visit-newsletter { grid-template-columns: 1fr; }
+  .visit-newsletter > .visit, .newsletter { padding-inline: var(--gutter); }
+  .visit-newsletter > .visit { border-right: none; border-bottom: 2px solid var(--ink); }
+  .newsletter__form { flex-direction: column; align-items: stretch; }
+}

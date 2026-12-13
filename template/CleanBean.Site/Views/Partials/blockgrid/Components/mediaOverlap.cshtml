@@ -1,0 +1,52 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<MediaOverlap>>
+@{
+    var content = Model.Content;
+    var image = content.Image;
+    var cardTitle = content.CardTitle;
+    var cardBody = content.CardBody;
+    var flip = (Model.Settings as MediaOverlapSettings)?.Flip == true;
+    var inkCard = (Model.Settings as MediaOverlapSettings)?.InkCard == true;
+    var modClass = flip ? " media-overlap--flip" : "";
+    var cardClass = "media-overlap__card" + (inkCard ? " media-overlap__card--ink" : "");
+
+    // Under "bands" this block is its own landmark <section> with an h2;
+    // under "page" it's a <div> nested in the page-section landmark the
+    // template already opened, so its own title drops to h3 (class-driven
+    // heading styles, per the design system's heading rule).
+    var isPage = (ViewData["shell"] as string ?? "bands") == "page";
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+
+    IHtmlContent? imageHtml = image is not null
+        ? await Html.PartialAsync("Shared/_ResponsiveImage", image, new ViewDataDictionary(ViewData) { ["widths"] = new[] { 480, 800, 1200 }, ["sizes"] = "(max-width: 767px) 100vw, 60vw" })
+        : null;
+}
+@if (isPage)
+{
+    <section class="page-section" aria-labelledby="@headingId">
+      <div class="media-overlap@(modClass)">
+        @if (imageHtml is not null)
+        {
+            <figure class="media-overlap__figure">@imageHtml</figure>
+        }
+        <div class="@cardClass">
+          <h3 id="@headingId" class="media-overlap__title">@cardTitle</h3>
+          <p class="media-overlap__body">@cardBody</p>
+        </div>
+      </div>
+    </section>
+}
+else
+{
+    <section class="media-overlap@(modClass)" aria-labelledby="@headingId">
+      @if (imageHtml is not null)
+      {
+          <figure class="media-overlap__figure">@imageHtml</figure>
+      }
+      <div class="@cardClass">
+        <h2 id="@headingId" class="media-overlap__title">@cardTitle</h2>
+        <p class="media-overlap__body">@cardBody</p>
+      </div>
+    </section>
+}

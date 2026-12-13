@@ -1,0 +1,37 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "Title": "Clean Bean Starter Kit for Umbraco",
+  "Description": "A coffee shop website as a starter kit for Umbraco, from the Clean Bean tutorial series.\n\nKey features:\n• Pages built from 23 Block Grid blocks\n• A menu whose items are reusable Library elements\n• Site search on Umbraco Search\n• A contact form that stores and emails each message\n• A member area: register, log in, save a usual order, place orders and message the café\n• A Café section in the backoffice for staff to handle orders and messages\n• A headless API for the menu, search, dictionary items and the contact form, with Next.js revalidation\n• Security headers, rate limited forms and authenticator app two-factor login\n• Also available as a dotnet new template\n\nPackages:\n• CleanBean - the starter kit: views, assets and content. Install this one\n• CleanBean.Core - contact form, search and security\n• CleanBean.Membership - the member area\n• CleanBean.Backoffice - the Café section and two-factor login\n• CleanBean.Headless - the headless API\n• Umbraco.Community.Templates.CleanBean - the dotnet new template",
+  "Category": "Themes & Starter Kits",
+  "AlternateCategory": "Developer Tools",
+  "PackageType": "Package",
+  "LicenseTypes": ["Free"],
+  "Tags": [
+    "Clean Bean",
+    "Starter",
+    "Kit",
+    "StarterKit",
+    "Block Grid",
+    "Library",
+    "Members",
+    "Headless",
+    "API",
+    "Next.js",
+    "SQLite",
+    "OpenAPI",
+    "Umbraco 19",
+    "Template",
+    "dotnet new",
+    ".NET 11"
+  ],
+  "AuthorDetails": {
+    "Name": "Paul Seal",
+    "Url": "https://codeshare.co.uk"
+  },
+  "DocumentationUrl": "https://github.com/prjseal/Clean-Bean/blob/main/docs/features.md",
+  "IssueTrackerUrl": "https://github.com/prjseal/Clean-Bean/issues",
+  "PackagesByAuthor": ["Clean", "CleanBean.Core", "CleanBean.Membership", "CleanBean.Backoffice", "CleanBean.Headless", "Umbraco.Community.Templates.CleanBean"],
+  "RelatedPackages": [
+    { "PackageId": "Clean", "Description": "The Clean starter kit: a blog theme with the same project layout" }
+  ]
+}

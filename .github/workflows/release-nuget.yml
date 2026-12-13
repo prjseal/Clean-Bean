@@ -1,0 +1,101 @@
+name: Release - Publish to NuGet.org
+
+# Runs when a GitHub Release is published. The release's tag is the version:
+# "v19.0.0" or "19.0.0-beta01". It builds the packages at that version, runs
+# both install tests, and only then publishes to nuget.org.
+#
+# Before the first run, the repository owner must:
+#   1. Add a trusted publishing policy on nuget.org for this repository and
+#      this workflow file (release-nuget.yml).
+#   2. Add the NUGET_USER secret: the nuget.org profile name that owns the policy.
+# No long-lived API key is stored: NuGet/login swaps a GitHub OIDC token for a
+# key that lasts one hour.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write   # upload the packages to the release
+  id-token: write   # GitHub OIDC token for nuget.org trusted publishing
+
+jobs:
+  publish-release:
+    if: github.repository == 'prjseal/Clean-Bean'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Work out the version from the release tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The release tag '$RELEASE_TAG' is not a version such as v19.0.0 or 19.0.0-beta01."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION"
+
+      - name: Build the front-end assets
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the Umbraco project template
+        run: |
+          UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' template/CleanBean.Core/CleanBean.Core.csproj)"
+          dotnet new install "Umbraco.Templates::$UMBRACO_VERSION"
+          dotnet dev-certs https
+
+      - name: Build the packages
+        run: tools/build-packages.sh "${{ steps.version.outputs.version }}"
+
+      - name: Install the acceptance suite and start the mail sink
+        working-directory: acceptance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          nohup node mail-sink.js > ../.artifacts/mail-sink.log 2>&1 &
+
+      - name: Test the package install
+        run: tools/test-package-install.sh 3 --acceptance
+
+      - name: Test the template install
+        run: tools/test-template-install.sh MyCafe --acceptance
+
+      - name: NuGet login (OIDC trusted publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          # The code packages first, so the starter kit's dependencies exist when it arrives.
+          for id in CleanBean.Core CleanBean.Membership CleanBean.Backoffice CleanBean.Headless CleanBean Umbraco.Community.Templates.CleanBean; do
+            dotnet nuget push ".artifacts/nuget/$id.${{ steps.version.outputs.version }}.nupkg" \
+              --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+
+      - name: Add the packages to the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" .artifacts/nuget/*.nupkg --clobber

@@ -1,0 +1,28 @@
+@{
+    // The cup-mark logo, parameterised so the header/hero/footer instances
+    // (three sizes/fills) share one markup source.
+    // ViewData: "class", "width", "height", "fill" (a CSS var(...) string),
+    // "steam" (bool: the footer's compact mark drops the wisps).
+    // Deliberately no @@inherits/@@model: this partial is invoked from
+    // both IPublishedContent (headers/footer) and BlockGridItem (hero)
+    // contexts and only ever reads ViewData, so it stays model-agnostic
+    // and is always called via the (name, ViewDataDictionary) overload.
+    var cssClass = ViewData["class"] as string ?? "brand__mark";
+    var width = ViewData["width"] as string ?? "40";
+    var height = ViewData["height"] as string ?? "35";
+    var fill = ViewData["fill"] as string ?? "var(--ink)";
+    var steam = ViewData["steam"] as bool? ?? true;
+}
+<svg class="@cssClass" viewBox="-12 -62 220 192" width="@width" height="@height" aria-hidden="true">
+  <rect x="0" y="0" width="150" height="26" rx="3" fill="@fill"/>
+  <rect x="8" y="30" width="134" height="26" rx="3" fill="@fill"/>
+  <rect x="16" y="60" width="118" height="26" rx="3" fill="var(--accent)"/>
+  <rect x="24" y="90" width="102" height="30" rx="3" fill="@fill"/>
+  <path d="M150 46 C 195 46, 195 90, 150 90" stroke="@fill" stroke-width="10" fill="none" stroke-linecap="round"/>
+  @if (steam)
+  {
+    <path d="M45 -14 C 40 -28, 55 -32, 50 -46" stroke="var(--accent)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
+    <path d="M75 -14 C 70 -30, 85 -34, 80 -50" stroke="var(--accent)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/>
+    <path d="M105 -14 C 100 -28, 115 -32, 110 -46" stroke="var(--accent)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.85"/>
+  }
+</svg>

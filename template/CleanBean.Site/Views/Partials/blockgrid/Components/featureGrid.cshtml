@@ -1,0 +1,42 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<FeatureGrid>>
+@{
+    var content = Model.Content;
+    var label = content.Label;
+    var features = Model.Areas.FirstOrDefault(a => a.Alias == "features");
+    var rowCards = (Model.Settings as FeatureGridSettings)?.RowCards == true;
+    var cardClass = "feature-card" + (rowCards ? " feature-card--row" : "");
+
+    var shell = ViewData["shell"] as string ?? "bands";
+    var isPage = shell == "page";
+    var showHeading = isPage && !string.IsNullOrWhiteSpace(label);
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="@(isPage ? "page-section" : "band")"
+          aria-labelledby="@(showHeading ? headingId : null)"
+          aria-label="@(showHeading ? null : (string.IsNullOrWhiteSpace(label) ? "Features" : label))">
+  @if (showHeading)
+  {
+      <h2 id="@headingId" class="section-label">@label</h2>
+  }
+  <ul class="feature-grid">
+    @if (features is not null)
+    {
+        foreach (var item in features)
+        {
+            var itemContent = (FeatureItem)item.Content;
+            var icon = itemContent.Icon;
+            var title = itemContent.Title;
+            var body = itemContent.Body;
+            <li class="@cardClass">
+              @if (!string.IsNullOrWhiteSpace(icon))
+              {
+                  @await Html.PartialAsync($"Icons/{icon}", new ViewDataDictionary(ViewData) { ["cssClass"] = "feature-card__icon" })
+              }
+              <h3 class="feature-card__title">@title</h3>
+              <p class="feature-card__body">@body</p>
+            </li>
+        }
+    }
+  </ul>
+</section>

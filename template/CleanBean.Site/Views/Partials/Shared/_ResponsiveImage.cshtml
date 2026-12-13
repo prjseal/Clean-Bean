@@ -1,0 +1,37 @@
+@using Umbraco.Cms.Core.Models
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MediaWithCrops>
+@{
+    // ViewData: "widths" (int[], required), "sizes" (string, default "100vw"),
+    // "alt" (string override, falls back to the media's own altText),
+    // "cssClass" (string?), "eager" (bool), "fetchPriorityHigh" (bool),
+    // "decodingSync" (bool). Focal-point-only, width-scaled WebP: no named
+    // crops anywhere in this model.
+    if (Model is null) { return; }
+
+    var widths = ViewData["widths"] as int[] ?? new[] { 480, 800, 1200 };
+    var sizes = ViewData["sizes"] as string ?? "100vw";
+    var altOverride = ViewData["alt"] as string;
+    var cssClass = ViewData["cssClass"] as string;
+    var eager = ViewData["eager"] as bool? ?? false;
+    var fetchPriorityHigh = ViewData["fetchPriorityHigh"] as bool? ?? false;
+    var decodingSync = ViewData["decodingSync"] as bool? ?? false;
+
+    var media = Model.Content as Image;
+    var alt = !string.IsNullOrWhiteSpace(altOverride) ? altOverride : media?.AltText ?? "";
+    var nativeWidth = media?.UmbracoWidth ?? 0;
+    var nativeHeight = media?.UmbracoHeight ?? 0;
+    var largest = widths.Max();
+
+    string CropUrl(int w) => Model.GetCropUrl(width: w, furtherOptions: "format=webp") ?? "";
+    var srcset = string.Join(", ", widths.Select(w => $"{CropUrl(w)} {w}w"));
+}
+<img class="@(string.IsNullOrEmpty(cssClass) ? null : cssClass)"
+     src="@CropUrl(largest)"
+     srcset="@srcset"
+     sizes="@sizes"
+     alt="@alt"
+     width="@nativeWidth"
+     height="@nativeHeight"
+     loading="@(eager ? null : "lazy")"
+     fetchpriority="@(fetchPriorityHigh ? "high" : null)"
+     decoding="@(decodingSync ? "sync" : null)">

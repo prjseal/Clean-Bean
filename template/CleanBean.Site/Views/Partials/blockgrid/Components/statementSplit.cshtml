@@ -1,0 +1,16 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<StatementSplit>>
+@{
+    var content = Model.Content;
+    var claim = content.Claim;
+    var body = content.Body;
+    var flip = (Model.Settings as StatementSplitSettings)?.Flip == true;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="statement-split@(flip ? " statement-split--flip" : "")" aria-labelledby="@headingId">
+  <p id="@headingId" class="statement-split__claim">@claim</p>
+  @if (!string.IsNullOrWhiteSpace(body))
+  {
+      <p class="statement-split__body">@body</p>
+  }
+</section>

@@ -1,0 +1,82 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models
+@inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
+@{
+    // The trailing nav item renders from membership state, not the nav
+    // model: logged out → Log in, logged
+    // in → an account link to the dashboard.
+    var rootChildren = Model?.RootChildren() ?? Enumerable.Empty<IPublishedContent>();
+    var loginPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "loginPage");
+    var dashboardPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "memberDashboardPage");
+    var isLoggedIn = MemberManager.IsLoggedIn();
+    var additionalLinks = Model?.RootChild<SiteSettings>()?.AdditionalNavLinks;
+}
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="@Model?.Root()?.Url()" aria-label="Clean Bean — home">
+      @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "brand__mark brand__mark--tall", ["width"] = "40", ["height"] = "35", ["fill"] = "var(--ink)", ["steam"] = true })
+      <span class="brand__word">Clean Bean</span>
+    </a>
+
+    <div class="site-header__right">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle__box">
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+          <span class="nav-toggle__bar"></span>
+        </span>
+        <span class="nav-toggle__label">@Umbraco.GetDictionaryValueOrDefault("Navigation.Menu", "Menu")</span>
+      </button>
+    </div>
+
+    <nav id="primary-nav" class="site-nav" aria-label="Primary">
+      <ul>
+        @foreach (var navItem in Model?.TopNavigation() ?? Enumerable.Empty<IPublishedContent>())
+        {
+            var isCurrent = Model is not null && navItem.Key == Model.Key;
+            var subLinks = (navItem as INavigationComposition)?.SubMenuLinks;
+            if (subLinks is not null && subLinks.Any())
+            {
+                var submenuId = $"{navItem.UrlSegment}-submenu";
+                <li>
+                  <div class="site-nav__parent">
+                    <a href="@navItem.Url()" aria-current="@(isCurrent ? "page" : null)">@navItem.Name</a>
+                    <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="@submenuId">
+                      <svg class="submenu-toggle__chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
+                        <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="visually-hidden">@(navItem.Name) submenu</span>
+                    </button>
+                  </div>
+                  <ul id="@submenuId" class="site-nav__sub">
+                    @foreach (var link in subLinks)
+                    {
+                        <li><a href="@link.Url">@link.Name</a></li>
+                    }
+                  </ul>
+                </li>
+            }
+            else
+            {
+                <li><a href="@navItem.Url()" aria-current="@(isCurrent ? "page" : null)">@navItem.Name</a></li>
+            }
+        }
+        @if (additionalLinks is not null)
+        {
+            foreach (var link in additionalLinks)
+            {
+                <li><a href="@link.Url">@link.Name</a></li>
+            }
+        }
+        @if (isLoggedIn && dashboardPage is not null)
+        {
+            <li><a href="@dashboardPage.Url()">@Umbraco.GetDictionaryValueOrDefault("Members.Account", "Your account")</a></li>
+        }
+        else if (loginPage is not null)
+        {
+            <li><a href="@loginPage.Url()">@Umbraco.GetDictionaryValueOrDefault("Members.LogIn", "Log in")</a></li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

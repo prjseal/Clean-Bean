@@ -1,0 +1,66 @@
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+  background: var(--ink);
+}
+.hero__image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 25%;
+  width: 75%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  /* left 25% has no photo at all (just .hero's --ink background showing
+     through, where the text sits); rgba versions of --ink/--ink-deep fade
+     left-to-right over the photo's left edge (25%) out to fully transparent
+     by the right edge (75%) */
+  background: linear-gradient(to right, rgba(23, 32, 63, .94) 0%, rgba(23, 32, 63, .94) 25%, rgba(14, 23, 48, 0) 75%);
+  pointer-events: none;
+}
+.hero__content {
+  position: absolute;
+  left: var(--page-inset);
+  right: var(--page-inset);
+  bottom: 56px;
+  color: var(--paper);
+}
+.hero__mark { margin-bottom: 22px; }
+.hero__eyebrow {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.hero__eyebrow-break { display: none; }
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 132px;
+  line-height: .86;
+  letter-spacing: -.04em;
+}
+
+@media (max-width: 1199px) {
+  .hero__eyebrow { font-size: 13px; }
+  .hero__title { font-size: clamp(56px, 9vw, 132px); }
+}
+
+@media (max-width: 767px) {
+  .hero { height: 56vw; }
+  .hero__content { bottom: 24px; }
+  .hero__mark { width: 44px; height: 38px; margin-bottom: 10px; }
+  .hero__eyebrow { margin-bottom: 8px; }
+  .hero__eyebrow-break { display: inline; }
+  .hero__title { font-size: 38px; }
+}
+

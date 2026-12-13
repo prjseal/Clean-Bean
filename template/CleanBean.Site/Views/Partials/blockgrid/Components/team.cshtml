@@ -1,0 +1,52 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Team>>
+@{
+    // Team bios have no markup of their own in the design, so this reuses the
+    // feature-grid/feature-card vocabulary rather than inventing new CSS.
+    // baristaBio's name property is aliased personName, not name: Umbraco
+    // reserves "name" for the built-in content Name.
+    var content = Model.Content;
+    var heading = content.Heading;
+    var people = Model.Areas.FirstOrDefault(a => a.Alias == "people");
+
+    var isPage = (ViewData["shell"] as string ?? "bands") == "page";
+    var showHeading = isPage && !string.IsNullOrWhiteSpace(heading);
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="@(isPage ? "page-section" : "band")"
+          aria-labelledby="@(showHeading ? headingId : null)"
+          aria-label="@(showHeading ? null : (string.IsNullOrWhiteSpace(heading) ? "Our team" : heading))">
+  @if (showHeading)
+  {
+      <h2 id="@headingId" class="section-label">@heading</h2>
+  }
+  <ul class="feature-grid">
+    @if (people is not null)
+    {
+        foreach (var person in people)
+        {
+            var personContent = (BaristaBio)person.Content;
+            var photo = personContent.Photo;
+            var personName = personContent.PersonName;
+            var role = personContent.Role;
+            var bio = personContent.Bio;
+            <li class="feature-card">
+              @if (photo is not null)
+              {
+                  @await Html.PartialAsync("Shared/_ResponsiveImage", photo, new ViewDataDictionary(ViewData) { ["cssClass"] = "feature-card__icon", ["widths"] = new[] { 480 }, ["sizes"] = "88px" })
+              }
+              <h3 class="feature-card__title">@personName</h3>
+              @if (!string.IsNullOrWhiteSpace(role))
+              {
+                  <p class="feature-card__body"><strong>@role</strong></p>
+              }
+              @if (!string.IsNullOrWhiteSpace(bio))
+              {
+                  <p class="feature-card__body">@bio</p>
+              }
+            </li>
+        }
+    }
+  </ul>
+</section>

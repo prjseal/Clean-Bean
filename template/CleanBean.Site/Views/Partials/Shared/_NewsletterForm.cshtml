@@ -1,0 +1,23 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<object>
+@{
+    // Model-agnostic; the "newsletter-form"/"newsletter-email" ids are
+    // literal js/script.js hooks, not derived: one newsletter form per page.
+    var placeholder = Umbraco.GetDictionaryValueOrDefault("Forms.EmailPlaceholder", "you@email.com");
+    var joinLabel = Umbraco.GetDictionaryValueOrDefault("Forms.Join", "Join");
+}
+<form class="newsletter__form" id="newsletter-form" novalidate>
+  <label class="visually-hidden" for="newsletter-email">Email address</label>
+  <input
+    class="newsletter__input"
+    id="newsletter-email"
+    name="email"
+    type="email"
+    autocomplete="email"
+    placeholder="@placeholder"
+    required
+  >
+  <button class="btn btn--ink" type="submit">
+    <span class="btn__label">@joinLabel</span>
+  </button>
+</form>
+<p class="newsletter__status" role="status" aria-live="polite"></p>

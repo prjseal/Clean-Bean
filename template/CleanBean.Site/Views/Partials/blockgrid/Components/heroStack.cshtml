@@ -1,0 +1,43 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<HeroStack>>
+@{
+    var content = Model.Content;
+    var image = content.Images?.FirstOrDefault();
+    var heading = content.Heading;
+    var copy = content.Copy;
+    var centered = (Model.Settings as HeroStackSettings)?.Centered == true;
+
+    var isFirstRootBlock = ViewData["isFirstRootBlock"] as bool? ?? false;
+    var isPageH1 = isFirstRootBlock && Umbraco.AssignedContentItem?.ContentType.Alias == "homePage";
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="hero-stack@(centered ? " hero-stack--center" : "")" aria-labelledby="@headingId">
+  @if (image is not null)
+  {
+      @await Html.PartialAsync("Shared/_ResponsiveImage", image, new ViewDataDictionary(ViewData)
+      {
+          ["cssClass"] = "hero-stack__media",
+          ["widths"] = new[] { 480, 800, 1200 },
+          ["sizes"] = "100vw",
+          ["eager"] = isFirstRootBlock,
+          ["fetchPriorityHigh"] = isFirstRootBlock,
+          ["decodingSync"] = isFirstRootBlock,
+      })
+  }
+  <div class="hero-stack__scrim" aria-hidden="true"></div>
+  <div class="hero-stack__content">
+    @if (isPageH1)
+    {
+        <h1 id="@headingId" class="hero-stack__title">@heading</h1>
+    }
+    else
+    {
+        <h2 id="@headingId" class="hero-stack__title">@heading</h2>
+    }
+    @if (!string.IsNullOrWhiteSpace(copy))
+    {
+        <p class="hero-stack__sub">@copy</p>
+    }
+  </div>
+</section>

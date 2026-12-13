@@ -1,0 +1,27 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<MenuTeaser>>
+@{
+    var content = Model.Content;
+    var label = content.Label;
+    var items = (content.Items ?? []).ToList();
+    var link = content.Link;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="menu" id="menu" aria-labelledby="@headingId">
+  <div class="menu__intro">
+    <h2 id="@headingId" class="section-label">@label</h2>
+    @if (link is not null)
+    {
+        <a class="text-link" href="@link.Url">@link.Name</a>
+    }
+  </div>
+
+  <ul class="menu-list">
+    @for (var i = 0; i < items.Count; i++)
+    {
+        @await Html.PartialAsync("Shared/_MenuRow", items[i], new ViewDataDictionary(ViewData) { ["index"] = i + 1, ["compact"] = false, ["isLast"] = i == items.Count - 1 })
+    }
+  </ul>
+</section>

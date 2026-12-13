@@ -1,0 +1,14 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Intro>>
+@{
+    var content = Model.Content;
+    var statement = content.Statement;
+    var body = content.Body;
+}
+<section class="intro" aria-label="Introduction">
+  <p class="intro__statement">@statement</p>
+  @if (!string.IsNullOrWhiteSpace(body))
+  {
+      <p class="intro__body">@body</p>
+  }
+</section>

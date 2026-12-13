@@ -1,0 +1,165 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using CleanBean.Membership.Controllers
+@{
+    // Real registration via MemberRegisterSurfaceController.HandleRegister:
+    // the design's .auth-card markup with the form wrapped in BeginUmbracoForm
+    // and server-rendered errors mirroring auth.js's setFieldError contract.
+    // The checkboxes carry value="true" because a plain HTML checkbox posts
+    // "on", which doesn't bind to bool. The terms checkbox links the actual
+    // Terms/Privacy ContentPage nodes by name (all legal pages share the
+    // contentPage alias, so alias alone can't distinguish them).
+    ViewData["header"] = "auth";
+
+    var rootChildren = Model.RootChildren().ToList();
+    var loginPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "loginPage");
+    var termsPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "contentPage" && c.Name == "Terms");
+    var privacyPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "contentPage" && c.Name == "Privacy");
+
+    var nameError = ViewData.FieldError("Name");
+    var nameValue = ViewData.AttemptedValue("Name");
+    var emailError = ViewData.FieldError("Email");
+    var emailValue = ViewData.AttemptedValue("Email");
+    var passwordError = ViewData.FieldError("Password");
+    var confirmError = ViewData.FieldError("confirm-password");
+    var termsError = ViewData.FieldError("terms");
+    var termsChecked = ViewData.AttemptedValue("Terms")?.Contains("true") == true;
+    var formError = ViewData.FormError();
+}
+<main id="main" class="auth-main">
+  <div class="auth-card">
+    <p class="auth-card__eyebrow">Join us</p>
+    <h1 class="auth-card__title">Create an account</h1>
+    <p class="auth-card__subtitle">Pre-order for pickup and keep a running thread with the café.</p>
+
+    @using (Html.BeginUmbracoForm<MemberRegisterSurfaceController>(nameof(MemberRegisterSurfaceController.HandleRegister), null, new { @class = "auth-form", id = "register-form", novalidate = "novalidate" }))
+    {
+      <div class="field">
+        <label class="field__label" for="register-name">Full name</label>
+        <input class="field__input" id="register-name" name="name" type="text" autocomplete="name" required
+               value="@nameValue"
+               aria-invalid="@(nameError is null ? null : "true")"
+               aria-describedby="@(nameError is null ? null : "register-name-error")">
+        <p class="field__error" id="register-name-error" role="alert" hidden="@(nameError is null)">@nameError</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="register-email">Email address</label>
+        <input class="field__input" id="register-email" name="email" type="email" autocomplete="email" required
+               value="@emailValue"
+               aria-invalid="@(emailError is null ? null : "true")"
+               aria-describedby="@(emailError is null ? null : "register-email-error")">
+        <p class="field__error" id="register-email-error" role="alert" hidden="@(emailError is null)">@emailError</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="register-password">Password</label>
+        <div class="password-field">
+          <input class="field__input" id="register-password" name="password" type="password" autocomplete="new-password" required
+                 aria-invalid="@(passwordError is null ? null : "true")"
+                 aria-describedby="@(passwordError is null ? null : "register-password-error")">
+          <button class="password-toggle" type="button" aria-pressed="false" aria-controls="register-password">
+            <span class="visually-hidden">Show password</span>
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3l18 18"/>
+              <path d="M10.6 5.1A11.6 11.6 0 0 1 12 5c7 0 11 7 11 7a13.7 13.7 0 0 1-3.1 3.8"/>
+              <path d="M6.6 6.6C3.8 8.3 2 12 2 12s4 7 11 7a10.6 10.6 0 0 0 4.2-.9"/>
+              <path d="M9.5 9.5a3 3 0 0 0 4.2 4.2"/>
+            </svg>
+          </button>
+        </div>
+        <ul class="requirements" id="register-password-requirements" data-requirements-for="register-password" aria-label="Password requirements">
+          <li class="requirement" data-requirement="length">
+            <span class="requirement__icon" aria-hidden="true">
+              <svg class="icon-dot" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+              <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <span class="requirement__text">At least 8 characters</span>
+            <span class="visually-hidden requirement__status">not yet met</span>
+          </li>
+          <li class="requirement" data-requirement="letter">
+            <span class="requirement__icon" aria-hidden="true">
+              <svg class="icon-dot" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+              <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <span class="requirement__text">At least one letter</span>
+            <span class="visually-hidden requirement__status">not yet met</span>
+          </li>
+          <li class="requirement" data-requirement="number">
+            <span class="requirement__icon" aria-hidden="true">
+              <svg class="icon-dot" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+              <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <span class="requirement__text">At least one number</span>
+            <span class="visually-hidden requirement__status">not yet met</span>
+          </li>
+        </ul>
+        <p class="field__error" id="register-password-error" role="alert" hidden="@(passwordError is null)">@passwordError</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="register-confirm-password">Confirm password</label>
+        <div class="password-field">
+          <input class="field__input" id="register-confirm-password" name="confirm-password" type="password" autocomplete="new-password" required
+                 aria-invalid="@(confirmError is null ? null : "true")"
+                 aria-describedby="@(confirmError is null ? null : "register-confirm-password-error")">
+          <button class="password-toggle" type="button" aria-pressed="false" aria-controls="register-confirm-password">
+            <span class="visually-hidden">Show password</span>
+            <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3l18 18"/>
+              <path d="M10.6 5.1A11.6 11.6 0 0 1 12 5c7 0 11 7 11 7a13.7 13.7 0 0 1-3.1 3.8"/>
+              <path d="M6.6 6.6C3.8 8.3 2 12 2 12s4 7 11 7a10.6 10.6 0 0 0 4.2-.9"/>
+              <path d="M9.5 9.5a3 3 0 0 0 4.2 4.2"/>
+            </svg>
+          </button>
+        </div>
+        <p class="field__error" id="register-confirm-password-error" role="alert" hidden="@(confirmError is null)">@confirmError</p>
+      </div>
+
+      <div class="field field--checkbox">
+        <input type="checkbox" id="register-terms" name="terms" value="true" required checked="@termsChecked"
+               aria-invalid="@(termsError is null ? null : "true")"
+               aria-describedby="@(termsError is null ? null : "register-terms-error")">
+        <label for="register-terms">
+          I agree to the
+          @if (termsPage is not null)
+          {
+              <a class="text-link" href="@termsPage.Url()">terms</a>
+          }
+          else
+          {
+              @:terms
+          }
+          and the
+          @if (privacyPage is not null)
+          {
+              <a class="text-link" href="@privacyPage.Url()">privacy notice</a>
+          }
+          else
+          {
+              @:privacy notice
+          }
+        </label>
+      </div>
+      <p class="field__error" id="register-terms-error" role="alert" hidden="@(termsError is null)">@termsError</p>
+
+      <button class="btn btn--ink auth-form__submit" type="submit">
+        <span class="btn__label">Create account</span>
+      </button>
+
+      <p class="auth-form__status" role="status" aria-live="polite">@formError</p>
+    }
+
+    @if (loginPage is not null)
+    {
+        <p class="auth-card__footer">Already have an account? <a class="text-link" href="@loginPage.Url()">Log in</a></p>
+    }
+  </div>
+</main>

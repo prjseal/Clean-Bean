@@ -1,0 +1,41 @@
+/* ===== Menu ===== */
+.menu { padding: 72px var(--page-inset); }
+.menu__intro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.menu-list { margin-bottom: 36px; }
+.menu-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0,1fr) auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 22px 0;
+  border-top: 1.5px solid var(--ink);
+}
+.menu-row--last { border-bottom: 1.5px solid var(--ink); }
+.menu-row__index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* --ink-muted, not --on-ink-muted: these rows sit on paper, where the
+     on-ink token only reaches 2.26:1 (axe flags it even though the index
+     is aria-hidden) */
+  color: var(--ink-muted);
+}
+.menu-row__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: -.02em;
+}
+.menu-row__price { font-weight: 700; font-size: 20px; }
+
+@media (max-width: 1199px) {
+  .menu { padding-top: 32px; padding-bottom: 32px; }
+}
+

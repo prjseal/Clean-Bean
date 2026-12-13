@@ -1,0 +1,23 @@
+@using System.Text.Json
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentPage>
+@{
+    var name = Model.MetaTitle;
+    if (string.IsNullOrWhiteSpace(name)) { name = Model.PageTitle; }
+    if (string.IsNullOrWhiteSpace(name)) { name = Model.Name; }
+    var description = Model.MetaDescription;
+    var lastUpdated = Model.LastUpdated;
+
+    var jsonLd = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "WebPage",
+        ["name"] = name,
+    };
+    if (!string.IsNullOrWhiteSpace(description)) { jsonLd["description"] = description; }
+    if (lastUpdated != default) { jsonLd["dateModified"] = lastUpdated.ToString("yyyy-MM-dd"); }
+
+    var json = JsonSerializer.Serialize(jsonLd, new JsonSerializerOptions { WriteIndented = true });
+}
+<script type="application/ld+json">
+@Html.Raw(json)
+</script>

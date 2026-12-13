@@ -1,0 +1,34 @@
+/* ===== Intro row ===== */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: var(--gutter);
+  padding: 72px var(--page-inset) 60px;
+  align-items: end;
+  border-bottom: 2px solid var(--ink);
+}
+.intro__statement {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.intro__body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--body-muted);
+  max-width: 460px;
+  justify-self: end;
+}
+
+@media (max-width: 1199px) {
+  .intro { padding-top: 32px; padding-bottom: 32px; }
+}
+
+@media (max-width: 767px) {
+  .intro { grid-template-columns: 1fr; gap: 24px; }
+  .intro__body { justify-self: start; max-width: none; }
+}
+

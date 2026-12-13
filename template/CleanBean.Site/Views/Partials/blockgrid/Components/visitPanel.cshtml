@@ -1,0 +1,24 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<VisitPanel>>
+@{
+    // No content properties: renders entirely from SiteSettings.
+    // "flip" is VisitPanelSettings' toggle.
+    var flip = (Model.Settings as VisitPanelSettings)?.Flip == true;
+    var siteSettings = Umbraco.AssignedContentItem?.RootChild<SiteSettings>();
+    var address = siteSettings is not null
+        ? $"{siteSettings.StreetAddress}, {siteSettings.AddressLocality}"
+        : null;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+
+    // id="visit" is the anchor the member dashboard links to (Home#visit).
+    // Only the first Visit Panel on a page gets it: the Sections page has
+    // three, and a repeated id is invalid HTML.
+    var isFirstVisit = !Context.Items.ContainsKey("visitPanelIdUsed");
+    Context.Items["visitPanelIdUsed"] = true;
+}
+<section class="visit@(flip ? " visit--flip" : "")" id="@(isFirstVisit ? "visit" : null)" aria-labelledby="@headingId">
+  <p class="section-label">Visit</p>
+  <h2 id="@headingId" class="visit__address">@address</h2>
+  @await Html.PartialAsync("Shared/_OpeningHours")
+  @await Html.PartialAsync("Shared/_VisitMap")
+</section>

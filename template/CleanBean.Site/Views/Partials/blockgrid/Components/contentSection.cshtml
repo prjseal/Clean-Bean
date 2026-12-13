@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Html
+@using Umbraco.Cms.Core.Strings
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<ContentSection>>
+@{
+    // The simple label + title + prose block for linear content (legal
+    // pages, NotFoundPage's "ways back" copy): always the .page-section
+    // shape, the same shape whether it sits under a "page" or "bands" shell,
+    // since that's already its native form.
+    var content = Model.Content;
+    var sectionLabel = content.SectionLabel;
+    var title = content.Title;
+    var body = content.Body;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="page-section" aria-labelledby="@headingId">
+  @if (!string.IsNullOrWhiteSpace(sectionLabel))
+  {
+      <h2 id="@headingId" class="section-label">@sectionLabel</h2>
+  }
+  else
+  {
+      <h2 id="@headingId" class="section-label visually-hidden">@title</h2>
+  }
+  <p class="page-section__title">@title</p>
+  <div class="prose">@body</div>
+</section>

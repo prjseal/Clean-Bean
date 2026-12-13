@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyVersion>19.0.0</AssemblyVersion>
+    <FileVersion>19.0.0.0</FileVersion>
+    <Version>19.0.0-beta01</Version>
+    <InformationalVersion>19.0.0</InformationalVersion>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Authors>Paul Seal</Authors>
+    <Product>CleanBean.Membership</Product>
+    <PackageId>CleanBean.Membership</PackageId>
+    <Title>CleanBean.Membership</Title>
+    <Description>Membership for the Clean Bean starter kit for Umbraco: register, log in, password reset, usual order, place order and messages</Description>
+    <PackageTags>umbraco;clean-bean;starter-kit;members</PackageTags>
+    <PackageProjectUrl>https://github.com/prjseal/Clean-Bean</PackageProjectUrl>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="19.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CleanBean.Core\CleanBean.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The implicit usings a web project gets, so code reads the same in every project -->
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Umbraco.Cms.Core.DependencyInjection" />
+    <Using Include="Umbraco.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../images/logo.png" Pack="true" PackagePath="\" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "name": "clean-bean-acceptance",
+  "private": true,
+  "description": "End-to-end checks that the Clean Bean site works, run against a local site or a deployed one.",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

@@ -1,0 +1,64 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@{
+    // ViewData["header"]: "public" (default) | "member" | "auth": switches
+    // the header partial and the script include set (fixed per
+    // family, never hand-tuned per page). ViewData["shell"] ("bands"/"page")
+    // is set by page templates and simply flows through to block partials:
+    // this layout never reads it.
+    var header = ViewData["header"] as string ?? "public";
+}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+@await Html.PartialAsync("Site/_Meta")
+<link rel="icon" href="~/clean-bean/favicon.svg" type="image/svg+xml" asp-append-version="true">
+<link rel="preload" href="~/clean-bean/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true">
+<link rel="preload" href="~/clean-bean/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true">
+<link rel="stylesheet" href="~/clean-bean/style.css" asp-append-version="true">
+</head>
+<body>
+
+<a class="skip-link" href="#main">@Umbraco.GetDictionaryValueOrDefault("General.SkipToContent", "Skip to main content")</a>
+
+<div class="page">
+
+@await Html.PartialAsync("Site/_ClosedBanner")
+
+@if (header == "member")
+{
+    @await Html.PartialAsync("Site/_HeaderMember")
+}
+else if (header == "auth")
+{
+    @await Html.PartialAsync("Site/_HeaderAuth")
+}
+else
+{
+    @await Html.PartialAsync("Site/_HeaderPublic")
+}
+
+@RenderBody()
+
+@await Html.PartialAsync("Site/_Footer")
+
+</div>
+
+@if (header == "member")
+{
+    <script src="~/clean-bean/nav.js" asp-append-version="true"></script>
+    <script src="~/clean-bean/member.js" asp-append-version="true"></script>
+}
+else if (header == "auth")
+{
+    <script src="~/clean-bean/auth.js" asp-append-version="true"></script>
+}
+else
+{
+    <script src="~/clean-bean/nav.js" asp-append-version="true"></script>
+    <script src="~/clean-bean/script.js" asp-append-version="true"></script>
+    <script src="~/clean-bean/gallery.js" asp-append-version="true"></script>
+}
+</body>
+</html>

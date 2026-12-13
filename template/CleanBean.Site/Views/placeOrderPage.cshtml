@@ -1,0 +1,93 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<PlaceOrderPage>
+@inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
+@{
+    // The ordering half of the set/order split: shows the saved usual and
+    // takes the order-time choices (pickup). OrderSurfaceController stores
+    // the order (cleanBeanOrder) and the dashboard lists it with its status;
+    // staff move it along from the backoffice's Café section. Saving the
+    // usual itself lives on the Your Usual page.
+    ViewData["header"] = "member";
+
+    var currentMember = await MemberManager.GetCurrentMemberAsync();
+    var publishedMember = currentMember is null ? null : MemberManager.AsPublishedMember(currentMember);
+
+    var eyebrow = Model.Eyebrow;
+    if (string.IsNullOrWhiteSpace(eyebrow)) { eyebrow = "Place order"; }
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = "Order your usual"; }
+    var subtitle = Model.Subtitle;
+    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Choose a pickup time and we'll get it started."; }
+
+    // usualDrink holds a MenuItem element key (or a legacy display name):
+    // resolve it here, from the content node, for _UsualSummary.
+    // The member is read by alias on purpose: UsualOrderSurfaceController writes
+    // these properties with SetValue on IMember, which has no typed model.
+    var savedDrink = publishedMember?.Value<string>("usualDrink");
+    var savedDrinkName = string.IsNullOrWhiteSpace(savedDrink)
+        ? null
+        : Guid.TryParse(savedDrink, out var savedDrinkKey) ? Model.FindDrink(savedDrinkKey)?.Name : savedDrink;
+    var hasUsual = !string.IsNullOrWhiteSpace(savedDrinkName);
+
+    var usualOrderPage = Model.RootChildren().FirstOrDefault(c => c.ContentType.Alias == "usualOrderPage");
+
+    var pickupOptions = CleanBean.Core.OrderOptions.Pickup;
+    var placedFor = TempData["OrderPlaced"] as string;
+    var formError = ViewData.FormError();
+    var dashboardPage = Model.RootChildren().FirstOrDefault(c => c.ContentType.Alias == "memberDashboardPage");
+}
+<main id="main" class="member-main">
+
+  <div class="member-intro">
+    <p class="section-label">@eyebrow</p>
+    <h1 class="member-title">@pageTitle</h1>
+    <p class="member-subtitle">@subtitle</p>
+  </div>
+
+  <section class="usual-card" aria-labelledby="usual-card-eyebrow">
+    <p class="usual-card__eyebrow" id="usual-card-eyebrow">Your usual</p>
+    @await Html.PartialAsync("Site/_UsualSummary", publishedMember, new ViewDataDictionary(ViewData)
+    {
+        ["summaryClass"] = "usual-card__summary",
+        ["noteClass"] = "usual-card__note",
+        ["drinkName"] = savedDrinkName,
+    })
+    @if (hasUsual && usualOrderPage is not null)
+    {
+        <a class="text-link text-link--small" href="@usualOrderPage.Url()">Edit your usual →</a>
+    }
+  </section>
+
+  @if (!hasUsual)
+  {
+    <p class="usual-card__note">Save a usual first, then order it here in a tap.</p>
+    @if (usualOrderPage is not null)
+    {
+        <a class="text-link" href="@usualOrderPage.Url()">Set up your usual →</a>
+    }
+  }
+  else
+  {
+    @using (Html.BeginUmbracoForm<CleanBean.Membership.Controllers.OrderSurfaceController>(nameof(CleanBean.Membership.Controllers.OrderSurfaceController.HandlePlaceOrder), null, new { @class = "usual-form", id = "order-form" }))
+    {
+      <div class="field">
+        <label class="field__label" for="order-pickup">Pickup time</label>
+        <select class="field__input" id="order-pickup" name="pickup">
+          @foreach (var option in pickupOptions)
+          {
+            <option>@option</option>
+          }
+        </select>
+      </div>
+
+      <button class="btn btn--ink usual-form__submit" type="submit">
+        <span class="btn__label">Place order</span>
+      </button>
+      <p class="usual-form__status@(placedFor is null ? "" : " usual-form__status--success")" role="status" aria-live="polite">@(placedFor is null ? formError : string.Format(Umbraco.GetDictionaryValueOrDefault("Orders.Placed", "Order placed for {0}. Pay at the counter when you collect it."), placedFor.ToLowerInvariant()))</p>
+      @if (placedFor is not null && dashboardPage is not null)
+      {
+        <a class="text-link text-link--small" href="@dashboardPage.Url()">See it on your dashboard →</a>
+      }
+    }
+  }
+
+</main>

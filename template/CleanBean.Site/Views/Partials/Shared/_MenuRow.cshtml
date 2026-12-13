@@ -1,0 +1,64 @@
+@using System.Globalization
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MenuItem>
+@{
+    // ViewData: "index" (int, 1-based, render-derived, never authored),
+    // "compact" (bool: the Menu page's category rows add a kcal/tag line),
+    // "isLast" (bool: the menu-row--last modifier),
+    // "hideIndex" (bool: search results drop the row number, which only
+    // means something in the Menu page's own ordering).
+    if (Model is null) { return; }
+
+    var index = ViewData["index"] as int? ?? 1;
+    var compact = ViewData["compact"] as bool? ?? false;
+    var isLast = ViewData["isLast"] as bool? ?? false;
+    var hideIndex = ViewData["hideIndex"] as bool? ?? false;
+
+    var name = Model.Name;
+    var price = Model.Price;
+    var kcal = Model.HasValue("kilocalories") ? Model.Kilocalories : (int?)null; // HasValue: a blank Kilocalories reads as 0
+    var kcalNote = Model.KilocalorieNote;
+    var dietaryTag = Model.DietaryTag;
+
+    var rowClass = "menu-row" + (compact ? " menu-row--compact" : "") + (isLast ? " menu-row--last" : "") + (hideIndex ? " menu-row--no-index" : "");
+    var tagLabel = dietaryTag == "VE"
+        ? Umbraco.GetDictionaryValueOrDefault("Menu.Vegan", "Vegan")
+        : dietaryTag == "V"
+            ? Umbraco.GetDictionaryValueOrDefault("Menu.Vegetarian", "Vegetarian")
+            : null;
+}
+<li class="@rowClass">
+  @if (!hideIndex)
+  {
+      <span class="menu-row__index" aria-hidden="true">@index.ToString("D2")</span>
+  }
+  @if (compact)
+  {
+      <span class="menu-row__name-group">
+        <span class="menu-row__name">
+          @name
+          @if (!string.IsNullOrWhiteSpace(dietaryTag))
+          {
+              <span class="menu-row__tag" aria-hidden="true">@dietaryTag</span>
+              <span class="visually-hidden">, @tagLabel</span>
+          }
+        </span>
+        @if (kcal is not null)
+        {
+            <span class="menu-row__meta">@kcal @Umbraco.GetDictionaryValueOrDefault("Menu.Kcal", "kcal")@(string.IsNullOrWhiteSpace(kcalNote) ? "" : $" {kcalNote}")</span>
+        }
+      </span>
+  }
+  else
+  {
+      <span class="menu-row__name">
+        @name
+        @if (!string.IsNullOrWhiteSpace(dietaryTag))
+        {
+            <span class="menu-row__tag" aria-hidden="true">@dietaryTag</span>
+            <span class="visually-hidden">, @tagLabel</span>
+        }
+      </span>
+  }
+  <span class="menu-row__price">@price.ToString("0.00", CultureInfo.InvariantCulture)</span>
+</li>

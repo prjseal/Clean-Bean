@@ -1,0 +1,26 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<HeroStatement>>
+@{
+    var content = Model.Content;
+    var heading = content.Heading;
+    var copy = content.Copy;
+    var leftAligned = (Model.Settings as HeroStatementSettings)?.LeftAligned == true;
+
+    var isFirstRootBlock = ViewData["isFirstRootBlock"] as bool? ?? false;
+    var isPageH1 = isFirstRootBlock && Umbraco.AssignedContentItem?.ContentType.Alias == "homePage";
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="hero-statement@(leftAligned ? " hero-statement--left" : "")" aria-labelledby="@headingId">
+  @if (isPageH1)
+  {
+      <h1 id="@headingId" class="hero-statement__title">@heading.NewlinesToBreaks()</h1>
+  }
+  else
+  {
+      <h2 id="@headingId" class="hero-statement__title">@heading.NewlinesToBreaks()</h2>
+  }
+  @if (!string.IsNullOrWhiteSpace(copy))
+  {
+      <p class="hero-statement__sub">@copy</p>
+  }
+</section>

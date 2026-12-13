@@ -1,0 +1,9 @@
+@{
+    var cssClass = ViewData["cssClass"] as string;
+}
+<svg class="@(string.IsNullOrEmpty(cssClass) ? null : cssClass)" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+  <rect x="10" y="14" width="44" height="8" rx="3" fill="var(--ink)"/>
+  <rect x="10" y="28" width="44" height="8" rx="3" fill="var(--ink)"/>
+  <rect x="10" y="42" width="30" height="8" rx="3" fill="var(--ink)"/>
+  <circle cx="50" cy="46" r="4" fill="var(--accent)"/>
+</svg>

@@ -1,0 +1,44 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Mosaic>>
+@{
+    var content = Model.Content;
+    var photos = content.Photos?.ToList() ?? new List<MediaWithCrops>();
+    var flip = (Model.Settings as MosaicSettings)?.Flip == true;
+    var listClass = "mosaic" + (flip ? " mosaic--flip" : "");
+    var isPage = (ViewData["shell"] as string ?? "bands") == "page";
+
+    // Shares the id="gallery"/data-lightbox counter with the gallery block:
+    // the first PhotoSwipe-eligible grid on the page wins.
+    var lightboxAssigned = Context.Items["GalleryLightboxAssigned"] as bool? ?? false;
+    var isPrimaryGrid = !lightboxAssigned;
+    Context.Items["GalleryLightboxAssigned"] = true;
+}
+<section class="@(isPage ? "page-section" : "band")" aria-label="Photo wall">
+  <ul class="@listClass" id="@(isPrimaryGrid ? "gallery" : null)" data-lightbox="@(isPrimaryGrid ? null : "")">
+    @for (var i = 0; i < photos.Count; i++)
+    {
+        var photo = photos[i];
+        var media = photo.Content as Image;
+        var caption = media?.Caption ?? media?.AltText;
+        var nativeWidth = media?.UmbracoWidth ?? 0;
+        var nativeHeight = media?.UmbracoHeight ?? 0;
+        var hrefUrl = photo.GetCropUrl(width: 1264, furtherOptions: "format=webp");
+        <li class="@(i == 0 ? "mosaic__item--feature" : null)">
+          <figure>
+            <a href="@hrefUrl" data-pswp-width="@nativeWidth" data-pswp-height="@nativeHeight">
+              @await Html.PartialAsync("Shared/_ResponsiveImage", photo, new ViewDataDictionary(ViewData)
+              {
+                  ["widths"] = new[] { 480, 800, 1264 },
+                  ["sizes"] = "(max-width: 767px) 100vw, (max-width: 1199px) 45vw, 30vw",
+              })
+            </a>
+            @if (!string.IsNullOrWhiteSpace(caption))
+            {
+                <figcaption class="visually-hidden">@caption</figcaption>
+            }
+          </figure>
+        </li>
+    }
+  </ul>
+</section>

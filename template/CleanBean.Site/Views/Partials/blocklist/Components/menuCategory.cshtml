@@ -1,0 +1,30 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockListItem<MenuCategory>>
+@{
+    var content = Model.Content;
+    var title = content.Title;
+    var icon = content.Icon;
+    var note = content.Note;
+    var items = (content.Items ?? []).ToList();
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="menu-category" aria-labelledby="@headingId">
+  <div class="menu-category__header">
+    @if (!string.IsNullOrWhiteSpace(icon))
+    {
+        @await Html.PartialAsync($"Icons/{icon}", new ViewDataDictionary(ViewData) { ["cssClass"] = "menu-category__icon" })
+    }
+    <h3 id="@headingId" class="menu-category__title">@title</h3>
+  </div>
+  @if (!string.IsNullOrWhiteSpace(note))
+  {
+      <p class="menu-category__note">@note</p>
+  }
+  <ul class="menu-list">
+    @for (var i = 0; i < items.Count; i++)
+    {
+        @await Html.PartialAsync("Shared/_MenuRow", items[i], new ViewDataDictionary(ViewData) { ["index"] = i + 1, ["compact"] = true, ["isLast"] = i == items.Count - 1 })
+    }
+  </ul>
+</section>
