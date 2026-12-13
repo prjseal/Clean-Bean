@@ -56,7 +56,7 @@ jobs:
         run: |
           UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' template/CleanBean.Core/CleanBean.Core.csproj)"
           echo "Umbraco $UMBRACO_VERSION"
-          dotnet new install "Umbraco.Templates::$UMBRACO_VERSION"
+          dotnet new install "Umbraco.Templates::$UMBRACO_VERSION" --force
           dotnet dev-certs https
 
       - name: Build the packages
