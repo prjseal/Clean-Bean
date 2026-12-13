@@ -24,8 +24,10 @@ test.afterAll(async () => {
 
 test('the inbox API refuses anyone not logged in to the backoffice', async ({ page }) => {
   // Asked from inside a browser page, so it goes through the same network
-  // route (and any proxy) as the rest of the suite.
-  await page.goto(`${backofficeURL}/umbraco`);
+  // route (and any proxy) as the rest of the suite. The page is a static file
+  // on the backoffice's own address: /umbraco itself redirects to its login
+  // screen a moment after loading, which can cut the request off.
+  await page.goto(`${backofficeURL}/App_Plugins/CafeInbox/umbraco-package.json`);
   const status = await page.evaluate(
     (url) => fetch(url, { credentials: 'omit' }).then((r) => r.status),
     `${backofficeURL}/umbraco/cafe-inbox/api/v1/orders`);
