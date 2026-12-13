@@ -159,22 +159,59 @@ by major, and this is how Clean does it.
 What Clean Bean 19 uses that 17 lacks, as far as this repo's records show.
 Each line needs proving on a real 17 install before it is promised.
 
-| Feature in the 19 kit | Umbraco 17 |
-|---|---|
-| net11.0 | net10.0 |
-| Split single editors (`UrlPicker.Single`, `DropDown.Single`, `MediaPicker.Single`, typed `Label.*`) | Map back to `MultiUrlPicker`, `DropDown.Flexible`, `MediaPicker3` and `Label`. This site's data types before the 19 upgrade are in git history (before `77fa2e9`, 2026-11-20, on Umbraco 18.0.2) and are the starting point |
-| Umbraco Search (`ISearcher`, `ISearcherResolver`) in `SiteSearchService` | To check: is it available for 17. If not, an Examine implementation behind `ISiteSearchService` |
-| Library elements (74 menu items) and `Umbraco.ElementPicker` | No Library. The menu needs a different model, most likely content nodes or blocks, and the usual order picker changes with it. This is the largest piece of the work |
-| `IEmailSender.IsEmailConfigured()` | `CanSendRequiredEmail()` |
-| Backoffice extensions (section, dashboards, 2FA) | Expected to work unchanged, to check |
-| uSync 19, `uSync/v19/` | uSync 17, `uSync/v17/`, produced by importing the mapped files into a 17 site and exporting again |
+| Feature in the 19 kit | Umbraco 17 | Proven on 17.5.1 |
+|---|---|---|
+| net11.0 | net10.0 | Yes. Retargeted, and everything but the search service compiled at once |
+| Split single editors (`UrlPicker.Single`, `DropDown.Single`, `MediaPicker.Single`, typed `Label.*`) | Map back to `MultiUrlPicker`, `DropDown.Flexible`, `MediaPicker3` and `Label` | Yes: none of the split aliases is in Umbraco.Core 17.5.1. The stored values need no change: 19 already keeps links, media and dropdown values as the arrays 17 uses. Only the editor alias and its config are mapped |
+| Umbraco Search (`ISearcher`, `ISearcherResolver`) in `SiteSearchService` | An Examine implementation behind `ISiteSearchService` | Yes: not in 17.5.1, and the Umbraco Search packages on nuget.org have stable releases for 19 only. `IndexExternalBlockElements` is not in 17 either |
+| Library elements (74 menu items) and `Umbraco.ElementPicker` | No Library. See "The menu on 17" below | Yes: `IElementService`, `ElementPublishedNotification` and `Umbraco.ElementPicker` are not in 17.5.1 |
+| `IEmailSender.IsEmailConfigured()` | `CanSendRequiredEmail()` | Yes: 17.5.1 has only `CanSendRequiredEmail` |
+| Backoffice extensions (section, dashboards, 2FA) | Expected to work unchanged | To prove on the running 17 site |
+| uSync 19, `uSync/v19/` | uSync 17.3.5, `uSync/v17/`, produced by importing the mapped files into a 17 site and exporting again | To prove |
+
+### The menu on 17 (proposed, waiting for the owner)
+
+On 19 each food or drink is a Menu Item element in the Library. A Menu
+Category block on the Menu page picks items with the Element Picker, and a
+member's usual order stores the key of the drink they picked.
+
+**Proposed: menu items become content nodes, picked with a content picker.**
+
+- A new document type, **Menu Items** (`menuItems`), is a folder. One node of
+  it sits under Home, beside Site Settings. It has no template.
+- **Menu Item** (`menuItem`) stops being an element type and becomes a
+  document type with no template, allowed only under Menu Items. Its
+  properties do not change: price, kilocalories, kilocalorie note, dietary
+  tag. The node name is still the item's name.
+- The 74 items keep their keys, so nothing that refers to one changes.
+- The Menu Category block's `items` property changes editor from Element
+  Picker to **Multi-Node Tree Picker**, limited to Menu Item nodes under the
+  Menu Items folder. The stored value stays a list of the same keys.
+- The usual order still stores the drink's key. Nothing changes for a member.
+- Menu item nodes have no template, so they have no page of their own: a
+  request for one gets the 404 page. They are left out of the navigation, the
+  sitemap and the page results of the search.
+- Search gets simpler than on 19: published menu items are in Examine's
+  external index, so the search asks that index for `menuItem` nodes, and
+  keeps the ones picked on the Menu page, as now.
+
+Why this and not blocks inside each category: an item stays a thing of its
+own, edited in one place and picked wherever it is wanted, with one price
+everywhere. That is what the Library gives on 19, so the two majors work the
+same way for an editor and the code differs least. With blocks, an item that
+appears in two categories would be two copies, and the usual order would point
+at a block inside a page.
+
+What it costs: 74 nodes in the content tree under one folder, and menu items
+are "pages" as far as Umbraco is concerned, so each place that lists pages has
+to leave them out.
 
 Clean's `dev/v7` branch (Umbraco 17.5.1) is the reference for package
 versions and for how Clean handled the same differences.
 
-Expected outcome, stated honestly: 19 is certain. 17 is feasible, but its
-menu will be modelled differently from the series, and nothing in the table
-has been run.
+Expected outcome, stated honestly: 19 is built and tested. 17 is feasible, but
+its menu will be modelled differently from the series. The last column of the
+table says what has been proven so far.
 
 ## 7. Phases
 
