@@ -17,6 +17,14 @@ The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
   so every package and every site that installs them gets the fixed versions.
   Run sites on the .NET 10.0.16 runtime or later, which fixes the runtime's
   own copy.
+- Umbraco 17.9.0 runs the package import in the background after the site
+  starts, so the two member area provisioning passes now run at the same
+  moment. They take turns, read the access rules from the database, and treat
+  a rule that already exists as done. Without this, 2 in 3 package installs
+  logged "Membership provisioning failed", although the pages were protected.
+- Umbraco 17.9.0 marks `IEmailSender.CanSendRequiredEmail()` and
+  `SendAsync(EmailMessage, string)` obsolete (4 build warnings). They still
+  work and are left for now.
 - Umbraco 17 has no Library, so each menu item is a node in a Menu Items
   folder under Home, picked with a Multi-Node Tree Picker. The items keep the
   keys they have on 19. The reusable "Come say hello" block is copied into the

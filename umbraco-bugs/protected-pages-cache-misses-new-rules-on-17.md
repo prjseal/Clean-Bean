@@ -58,3 +58,20 @@ A rule that `CreateAsync` reports as created is applied to the next request.
 After creating the rules, `MembershipProvisioningComposer` looks the rules up
 through the service 1, 5 and 15 seconds later and clears the cache if one is
 missing. A page can still be open for about a second on a first boot.
+
+## Still there on 17.9.0, and easier to hit
+
+Umbraco 17.9.0 runs the package migration in a background service
+(`UnattendedUpgradeBackgroundService`) after the site has started. Once it
+finishes, Clean Bean's `UmbracoApplicationStarting` and
+`UmbracoApplicationStarted` provisioning passes run at the same moment, and the
+second pass's `GetEntryByContentKeyWithoutAncestorsAsync` can miss a rule the
+first pass has just created. Its `CreateAsync` then fails with
+`SQLite Error 19: 'UNIQUE constraint failed: umbracoAccess.nodeId'`, and Umbraco
+logs the exception as an error before rethrowing it. In Clean Bean's package
+install test this happened in 2 of 3 runs on 17.9.0, and in none on 17.8.3.
+
+Workaround added for 17.9.0: the passes take turns (a static `SemaphoreSlim`),
+each pass clears the `PublicAccessEntry` cache before it checks for existing
+rules, and a duplicate key error on create counts as "already protected". With
+all three, 6 package installs in a row logged no errors.

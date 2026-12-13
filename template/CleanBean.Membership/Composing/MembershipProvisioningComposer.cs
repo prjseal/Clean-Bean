@@ -30,6 +30,11 @@ namespace CleanBean.Membership.Composing;
 /// catch anything the first pass could not do. By then, on a fresh install on
 /// SQLite, the startup rebuild of the search indexes can hold the write lock
 /// for about 30 seconds, so that pass retries on a lock error.
+///
+/// On Umbraco 17.9.0 the package import runs in a background service after the
+/// site has started, and both passes run at the same moment once it finishes.
+/// So the passes take turns (<see cref="Gate"/>), and a rule that another pass
+/// created first counts as done, not as a failure.
 /// </remarks>
 public class MembershipProvisioningComposer : IComposer
 {
@@ -52,6 +57,9 @@ public class MembershipProvisioningHandler :
         ("Place Order", SiteContent.PlaceOrderPage),
         ("Member Perks", SiteContent.MemberPerksPage),
     ];
+
+    /// <summary>One provisioning pass at a time, across both notifications.</summary>
+    private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private readonly IRuntimeState _runtimeState;
     private readonly IMemberGroupService _memberGroupService;
@@ -90,8 +98,7 @@ public class MembershipProvisioningHandler :
         {
             try
             {
-                await EnsureCustomersGroupAsync();
-                await EnsurePublicAccessAsync();
+                await ProvisionAsync(cancellationToken);
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
@@ -123,8 +130,7 @@ public class MembershipProvisioningHandler :
         {
             try
             {
-                await EnsureCustomersGroupAsync();
-                await EnsurePublicAccessAsync();
+                await ProvisionAsync(cancellationToken);
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
@@ -139,6 +145,20 @@ public class MembershipProvisioningHandler :
                 _logger.LogError(ex, "Membership provisioning failed. The member area's protection may be incomplete.");
                 return;
             }
+        }
+    }
+
+    private async Task ProvisionAsync(CancellationToken cancellationToken)
+    {
+        await Gate.WaitAsync(cancellationToken);
+        try
+        {
+            await EnsureCustomersGroupAsync();
+            await EnsurePublicAccessAsync();
+        }
+        finally
+        {
+            Gate.Release();
         }
     }
 
@@ -180,6 +200,11 @@ public class MembershipProvisioningHandler :
             return;
         }
 
+        // Read the rules from the database, not Umbraco's in-memory list, which
+        // on Umbraco 17 can lag behind rules another pass has just created
+        // (umbraco-bugs/protected-pages-cache-misses-new-rules-on-17.md).
+        _appCaches.IsolatedCaches.ClearCache<PublicAccessEntry>();
+
         var createdAny = false;
         foreach ((string name, Guid key) in ProtectedPages)
         {
@@ -206,7 +231,19 @@ public class MembershipProvisioningHandler :
                 ErrorPageId = SiteContent.LoginPage,
             };
 
-            Attempt<PublicAccessEntry?, PublicAccessOperationStatus> created = await _publicAccessService.CreateAsync(entry);
+            Attempt<PublicAccessEntry?, PublicAccessOperationStatus> created;
+            try
+            {
+                created = await _publicAccessService.CreateAsync(entry);
+            }
+            catch (Exception ex) when (StartupDatabase.IsDuplicate(ex))
+            {
+                // Another writer created the rule between the check and the
+                // insert. The rule is there, which is the outcome wanted.
+                _logger.LogInformation("Membership provisioning: '{Name}' was already protected.", name);
+                continue;
+            }
+
             if (created.Success)
             {
                 createdAny = true;
