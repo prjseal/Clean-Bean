@@ -24,7 +24,26 @@ What you get:
 - **Security set up for you.** Security headers, rate limited forms, a branded
   404 and error page, and authenticator app two-factor login for backoffice users.
 
-More detail: [docs/features.md](docs/features.md).
+![The Clean Bean home page](docs/images/home.jpg)
+
+| The member dashboard | The Café section in the backoffice |
+|---|---|
+| ![A member's dashboard](docs/images/dashboard.png) | ![The Café section's Orders dashboard](docs/images/cafe-orders.png) |
+
+## Documentation
+
+| Page | Read it to |
+|---|---|
+| [Getting started](docs/getting-started.md) | Install the kit, take your first steps and get ready to go live |
+| [Configuration](docs/configuration.md) | Look up every setting and its default |
+| [Feature guide](docs/features.md) | See what the kit does and where each part lives |
+| [Content model](docs/content-model.md) | Find your way around the document types, blocks and Library |
+| [Members and the Café section](docs/members-and-cafe.md) | Understand ordering, messages, staff and two-factor login |
+| [Headless API](docs/headless-api.md) | Call the API and wire up Next.js |
+| [Customising](docs/customising.md) | Keep your changes and make the kit yours |
+| [Upgrading and versions](docs/upgrading.md) | Update the packages, or remove the kit |
+| [Troubleshooting](docs/troubleshooting.md) | Fix the common problems |
+| [Releasing](docs/releasing.md) | Publish to nuget.org and the Umbraco Marketplace (maintainers) |
 
 ## Versions
 
@@ -34,6 +53,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0-beta01 (not yet released) | 19.0.0 | 11 | `main` |
+| 17.0.0-beta01 (not yet released) | 17.8.3 | 10 | `dev/v17` |
 
 ## Install
 
@@ -67,8 +87,11 @@ dotnet run --project MyCafe.Site
 This makes a solution of six projects named after yours (`MyCafe.Site`,
 `MyCafe.Core` and so on). The content comes from the uSync files in
 `MyCafe.Site/uSync/` on the first start. The backoffice login is
-`admin@example.com` with the password `1234567890`: change it before the site
-goes anywhere public.
+`admin@example.com` with the password `1234567890`. Every site made from the
+template starts with that login, the same image signing key and a development
+API user with a fixed secret: work through
+[Before you go live](docs/getting-started.md#before-you-go-live) before the
+site goes anywhere public.
 
 ## A headless front end
 

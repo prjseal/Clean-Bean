@@ -27,5 +27,13 @@ tutorial series for Umbraco 19 (source commit in `tools/PORT-SOURCE.md`).
 - The acceptance suite films every browser it opens and photographs the main
   steps (`RECORD=1`, on by itself in GitHub Actions). The workflows upload the
   videos, screenshots and reports as the `acceptance-evidence` artifact.
+- Full documentation in `docs/`: getting started, configuration, content
+  model, members and the Café section, headless API, customising, upgrading,
+  troubleshooting and releasing, with screenshots in `docs/images/`.
+- Each package has its own nuget.org readme (`docs/nuget/`), release notes link
+  and copyright. The Umbraco Marketplace listing has screenshots, a full
+  readme and links to the documentation.
+- `CleanBean` depends on Umbraco `[19.0.0, 20.0.0)`, so nuget.org and the
+  Marketplace show it as Umbraco 19 only.
 - No users, members, orders or messages ship. The install creates the "Café
   staff" user group and the "Customers" member group.

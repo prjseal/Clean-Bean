@@ -19,6 +19,8 @@
     <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>2026 Paul Seal</Copyright>
+    <PackageReleaseNotes>https://github.com/prjseal/Clean-Bean/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <!-- Serve wwwroot/App_Plugins/* at /App_Plugins/*, where Umbraco looks for umbraco-package.json -->
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
@@ -47,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="../images/logo.png" Pack="true" PackagePath="\" />
-    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <!-- Each package has its own readme, with absolute links: nuget.org cannot follow links relative to the repository -->
+    <None Include="../../docs/nuget/CleanBean.Backoffice.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 </Project>

@@ -1,37 +1,114 @@
 {
   "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
   "Title": "Clean Bean Starter Kit for Umbraco",
-  "Description": "A coffee shop website as a starter kit for Umbraco, from the Clean Bean tutorial series.\n\nKey features:\n• Pages built from 23 Block Grid blocks\n• A menu whose items are reusable Library elements\n• Site search on Umbraco Search\n• A contact form that stores and emails each message\n• A member area: register, log in, save a usual order, place orders and message the café\n• A Café section in the backoffice for staff to handle orders and messages\n• A headless API for the menu, search, dictionary items and the contact form, with Next.js revalidation\n• Security headers, rate limited forms and authenticator app two-factor login\n• Also available as a dotnet new template\n\nPackages:\n• CleanBean - the starter kit: views, assets and content. Install this one\n• CleanBean.Core - contact form, search and security\n• CleanBean.Membership - the member area\n• CleanBean.Backoffice - the Café section and two-factor login\n• CleanBean.Headless - the headless API\n• Umbraco.Community.Templates.CleanBean - the dotnet new template",
+  "Description": "A complete coffee shop website as a starter kit for Umbraco: block based pages, a menu in the Library, site search, a contact form, a member area with ordering and messages, a Café section in the backoffice for staff, and a headless API with Next.js revalidation. Install it as a NuGet package into a new site, or create a whole solution with the dotnet new template.",
   "Category": "Themes & Starter Kits",
   "AlternateCategory": "Developer Tools",
   "PackageType": "Package",
-  "LicenseTypes": ["Free"],
+  "LicenseTypes": [
+    "Free"
+  ],
   "Tags": [
     "Clean Bean",
-    "Starter",
-    "Kit",
+    "Starter Kit",
     "StarterKit",
+    "Theme",
     "Block Grid",
     "Library",
     "Members",
+    "Membership",
+    "Ordering",
+    "Backoffice section",
+    "Two-factor",
     "Headless",
-    "API",
     "Next.js",
+    "Search",
+    "Contact form",
     "SQLite",
     "OpenAPI",
     "Umbraco 19",
-    "Template",
     "dotnet new",
-    ".NET 11"
+    "Template"
   ],
   "AuthorDetails": {
     "Name": "Paul Seal",
     "Url": "https://codeshare.co.uk"
   },
-  "DocumentationUrl": "https://github.com/prjseal/Clean-Bean/blob/main/docs/features.md",
+  "DocumentationUrl": "https://github.com/prjseal/Clean-Bean/blob/main/docs/README.md",
   "IssueTrackerUrl": "https://github.com/prjseal/Clean-Bean/issues",
-  "PackagesByAuthor": ["Clean", "CleanBean.Core", "CleanBean.Membership", "CleanBean.Backoffice", "CleanBean.Headless", "Umbraco.Community.Templates.CleanBean"],
+  "Screenshots": [
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/home.jpg",
+      "Caption": "The home page, built from Block Grid blocks"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/menu.png",
+      "Caption": "The menu: every item is a reusable Library element with a price, calories and a dietary tag"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/sections.jpg",
+      "Caption": "The Sections page shows each of the 23 blocks"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/search.png",
+      "Caption": "Site search over pages and menu items"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/dashboard.png",
+      "Caption": "The member dashboard: the saved usual, messages and recent orders"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/cafe-orders.png",
+      "Caption": "The Café section in the backoffice: staff move orders from Received to Ready to Collected"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/cafe-messages.png",
+      "Caption": "The Café section: reply to a member's message"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/backoffice-home.png",
+      "Caption": "Editing the home page in the backoffice"
+    },
+    {
+      "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/library-tree.png",
+      "Caption": "The menu items in the Library"
+    }
+  ],
+  "PackagesByAuthor": [
+    "Clean",
+    "Umbraco.Community.Templates.Clean"
+  ],
   "RelatedPackages": [
-    { "PackageId": "Clean", "Description": "The Clean starter kit: a blog theme with the same project layout" }
+    {
+      "PackageId": "CleanBean.Core",
+      "Description": "The kit's contact form, search and security, on their own",
+      "GroupTitle": "Parts of the Clean Bean kit"
+    },
+    {
+      "PackageId": "CleanBean.Membership",
+      "Description": "Register, log in, usual order, ordering and messages"
+    },
+    {
+      "PackageId": "CleanBean.Backoffice",
+      "Description": "The Café section and authenticator app two-factor login"
+    },
+    {
+      "PackageId": "CleanBean.Headless",
+      "Description": "The headless API and Next.js revalidation"
+    },
+    {
+      "PackageId": "Umbraco.Community.Templates.CleanBean",
+      "Description": "The dotnet new template: the whole kit as your own solution"
+    },
+    {
+      "PackageId": "Clean",
+      "Description": "The Clean starter kit: a blog theme with the same project layout",
+      "GroupTitle": "By the same author"
+    },
+    {
+      "PackageId": "uSync",
+      "Description": "Used by the template to import the site on first start",
+      "GroupTitle": "Used by the kit"
+    }
   ]
 }

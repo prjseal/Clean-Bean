@@ -1,0 +1,78 @@
+# Clean Bean starter kit for Umbraco
+
+![The Clean Bean home page](https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/home.jpg)
+
+Clean Bean is a starter kit for Umbraco: the website of a small coffee shop,
+ready to run and ready to change. Install it into a new Umbraco site and the
+first start brings in the pages, the menu, the photos and a working member
+area.
+
+## What you get
+
+- **Pages built from 23 Block Grid blocks**: heroes, feature grids, stats,
+  timeline, FAQ, gallery, menu cards, a visit panel with map and opening hours,
+  and more.
+- **A menu in the Library**: each food and drink is a reusable element with a
+  price, calories and a dietary tag, picked into categories.
+- **Site search** over pages and menu items.
+- **A contact form** that stores every message and emails it to you.
+- **A member area**: register, log in, reset a password, save a usual order,
+  order it for pickup and message the café.
+- **A Café section in the backoffice** where staff move orders from Received
+  to Ready to Collected and reply to messages.
+- **A headless API** for the menu, search, dictionary and contact form, with
+  Next.js revalidation.
+- **Security set up for you**: security headers, rate limited forms, a branded
+  404 and error page, and authenticator app two-factor login for the
+  backoffice.
+
+## Install
+
+On a new, empty Umbraco 19 site:
+
+```bash
+dotnet new install Umbraco.Templates::19.0.0
+dotnet new umbraco -n MyCafe --development-database-type SQLite
+cd MyCafe
+dotnet add package CleanBean
+dotnet run
+```
+
+The first start imports the document types, pages, menu and photos and
+publishes them. It runs once.
+
+**Before you edit any views**, swap this package for the code packages
+(`CleanBean.Core`, `CleanBean.Membership`, `CleanBean.Backoffice`,
+`CleanBean.Headless`). This package copies its views into your site on every
+build, so edits would be overwritten.
+[Keeping your changes](https://github.com/prjseal/Clean-Bean/blob/main/docs/customising.md#keeping-your-changes)
+
+Prefer a whole solution with the code in your own projects? Use the template:
+`dotnet new install Umbraco.Community.Templates.CleanBean`.
+
+## After installing
+
+- No users or members ship with the kit. Register a member at `/register/`.
+- Put staff in the **Café staff** user group to give them the Café section.
+- Set up SMTP and `Cafe:ContactForm:To` so contact messages and password
+  resets are emailed.
+
+## Versions
+
+The major version matches Umbraco's major. Minor and patch belong to Clean
+Bean. All packages in a release share one version.
+
+| Clean Bean | Umbraco | .NET |
+|---|---|---|
+| 19.x | 19 | 11 |
+| 17.x | 17 | 10 |
+
+## Documentation
+
+- [Getting started](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md)
+- [Configuration](https://github.com/prjseal/Clean-Bean/blob/main/docs/configuration.md)
+- [All the documentation](https://github.com/prjseal/Clean-Bean/blob/main/docs/README.md)
+- [Changelog](https://github.com/prjseal/Clean-Bean/blob/main/CHANGELOG.md)
+- [Report an issue](https://github.com/prjseal/Clean-Bean/issues)
+
+MIT licence.

@@ -4,6 +4,11 @@ What the starter kit does and where each part lives. Project names are the
 ones in this repository. In a site made from the template they carry your own
 project name.
 
+This is the overview. Each area has a page of its own in the
+[documentation](README.md): [content model](content-model.md),
+[members and the Café section](members-and-cafe.md),
+[headless API](headless-api.md) and [configuration](configuration.md).
+
 ## Content model
 
 - **Home** is the root page. Every other page is a child of it, including
