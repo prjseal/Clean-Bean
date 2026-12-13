@@ -2,6 +2,7 @@ using CleanBean.Core;
 using CleanBean.Core.Composing;
 using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core;
+using Umbraco.Cms.Core.Cache;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
@@ -9,6 +10,7 @@ using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Services.OperationStatus;
+using Umbraco.Extensions;
 
 namespace CleanBean.Membership.Composing;
 
@@ -55,6 +57,7 @@ public class MembershipProvisioningHandler :
     private readonly IMemberGroupService _memberGroupService;
     private readonly IPublicAccessService _publicAccessService;
     private readonly IContentService _contentService;
+    private readonly AppCaches _appCaches;
     private readonly ILogger<MembershipProvisioningHandler> _logger;
 
     public MembershipProvisioningHandler(
@@ -62,12 +65,14 @@ public class MembershipProvisioningHandler :
         IMemberGroupService memberGroupService,
         IPublicAccessService publicAccessService,
         IContentService contentService,
+        AppCaches appCaches,
         ILogger<MembershipProvisioningHandler> logger)
     {
         _runtimeState = runtimeState;
         _memberGroupService = memberGroupService;
         _publicAccessService = publicAccessService;
         _contentService = contentService;
+        _appCaches = appCaches;
         _logger = logger;
     }
 
@@ -175,6 +180,7 @@ public class MembershipProvisioningHandler :
             return;
         }
 
+        var createdAny = false;
         foreach ((string name, Guid key) in ProtectedPages)
         {
             if (_contentService.GetById(key) is null)
@@ -203,6 +209,7 @@ public class MembershipProvisioningHandler :
             Attempt<PublicAccessEntry?, PublicAccessOperationStatus> created = await _publicAccessService.CreateAsync(entry);
             if (created.Success)
             {
+                createdAny = true;
                 _logger.LogInformation(
                     "Membership provisioning: protected '{Name}' for group '{Group}'.",
                     name, SiteContent.CustomersGroup);
@@ -212,6 +219,54 @@ public class MembershipProvisioningHandler :
                 _logger.LogError(
                     "Membership provisioning: protecting '{Name}' failed with {Status}.", name, created.Status);
             }
+        }
+
+        if (createdAny)
+        {
+            _ = Task.Run(RepairProtectedPagesCacheAsync);
+        }
+    }
+
+    /// <summary>
+    /// Umbraco keeps the list of protected pages in memory. On Umbraco 17, when
+    /// the rules are created while the site is taking its first requests, that
+    /// list can be left without the newest ones: a request that read the list a
+    /// moment earlier stores its older copy over the new one. The rules are in
+    /// the database, but the pages stay open to everyone until a restart. So
+    /// this looks at the list shortly after creating the rules, and again a
+    /// little later, and throws it away if a rule is missing from it.
+    /// See umbraco-bugs/protected-pages-cache-misses-new-rules-on-17.md.
+    /// </summary>
+    private async Task RepairProtectedPagesCacheAsync()
+    {
+        try
+        {
+            foreach (int seconds in (int[])[1, 4, 10])
+            {
+                await Task.Delay(TimeSpan.FromSeconds(seconds));
+
+                var missing = false;
+                foreach ((_, Guid key) in ProtectedPages)
+                {
+                    if (_contentService.GetById(key) is null)
+                    {
+                        continue;
+                    }
+
+                    var entry = await _publicAccessService.GetEntryByContentKeyWithoutAncestorsAsync(key);
+                    missing |= entry.Success is false || entry.Result is null;
+                }
+
+                if (missing)
+                {
+                    _appCaches.IsolatedCaches.ClearCache<PublicAccessEntry>();
+                    _logger.LogWarning("Membership provisioning: the in-memory list of protected pages was out of date, so it was cleared.");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Membership provisioning: checking the in-memory list of protected pages failed.");
         }
     }
 }
