@@ -36,7 +36,7 @@ public class ContactSubmissionHandler
         // The café's inbox. Its own setting, not Site Settings' public email
         // address, which is a made-up example address in the starter content.
         var to = _configuration["Cafe:ContactForm:To"];
-        if (_emailSender.IsEmailConfigured() && !string.IsNullOrWhiteSpace(to))
+        if (_emailSender.CanSendRequiredEmail() && !string.IsNullOrWhiteSpace(to))
         {
             try
             {

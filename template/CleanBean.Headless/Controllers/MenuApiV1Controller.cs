@@ -61,11 +61,11 @@ public class MenuApiV1Controller(IPublishedContentQuery publishedContentQuery) :
                 .ToList(),
         };
 
-    private static MenuItemModel BuildItem(IPublishedElement item)
+    private static MenuItemModel BuildItem(IPublishedContent item)
         => new()
         {
             Id = item.Key,
-            Name = item.Name(),
+            Name = item.Name,
             Price = item.Value<decimal>("price"),
             // A blank Kilocalories reads as 0, which is a real value for a tea.
             Kilocalories = item.HasValue("kilocalories") ? item.Value<int>("kilocalories") : null,

@@ -18,7 +18,6 @@ public class NextJsRevalidateComposer : IComposer
         builder.AddNotificationAsyncHandler<ContentUnpublishedNotification, NextJsRevalidateNotificationHandler>();
         builder.AddNotificationAsyncHandler<ContentMovedToRecycleBinNotification, NextJsRevalidateNotificationHandler>();
         builder.AddNotificationAsyncHandler<ContentDeletedNotification, NextJsRevalidateNotificationHandler>();
-        builder.AddNotificationAsyncHandler<ElementPublishedNotification, NextJsRevalidateNotificationHandler>();
         builder.AddNotificationAsyncHandler<DictionaryItemSavedNotification, NextJsRevalidateNotificationHandler>();
 
         builder.Services.AddOptions<NextJsRevalidateOptions>()
@@ -36,7 +35,6 @@ public class NextJsRevalidateNotificationHandler :
     INotificationAsyncHandler<ContentUnpublishedNotification>,
     INotificationAsyncHandler<ContentDeletedNotification>,
     INotificationAsyncHandler<ContentMovedToRecycleBinNotification>,
-    INotificationAsyncHandler<ElementPublishedNotification>,
     INotificationAsyncHandler<DictionaryItemSavedNotification>
 {
     private readonly NextJsRevalidateService _revalidateService;
@@ -67,7 +65,8 @@ public class NextJsRevalidateNotificationHandler :
             await _revalidateService.ForNavigation();
         }
 
-        if (notification.PublishedEntities.Any(content => content.ContentType.Alias == SiteContent.Aliases.MenuPage))
+        // The Menu page, or a menu item: a new price reaches the menu when its node is published.
+        if (notification.PublishedEntities.Any(content => content.ContentType.Alias is SiteContent.Aliases.MenuPage or SiteContent.Aliases.MenuItem))
         {
             await _revalidateService.ForMenu();
         }
@@ -106,16 +105,6 @@ public class NextJsRevalidateNotificationHandler :
         if (_config.Enabled && notification.DeletedEntities.Any())
         {
             await _revalidateService.IsDeleted();
-        }
-    }
-
-    // Menu items are Library elements, so a new price reaches the menu when
-    // the element is published, not when a page is.
-    public async Task HandleAsync(ElementPublishedNotification notification, CancellationToken cancellationToken)
-    {
-        if (_config.Enabled && notification.PublishedEntities.Any(element => element.ContentType.Alias == SiteContent.Aliases.MenuItem))
-        {
-            await _revalidateService.ForMenu();
         }
     }
 

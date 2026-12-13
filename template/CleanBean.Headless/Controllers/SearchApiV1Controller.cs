@@ -50,7 +50,7 @@ public class SearchApiV1Controller(
                     .Select(hit => new MenuItemResultModel
                     {
                         Id = hit.Item.Key,
-                        Name = hit.Item.Name(),
+                        Name = hit.Item.Name,
                         Price = hit.Item.Value<decimal>("price"),
                         Group = hit.Group,
                         Category = hit.Category,

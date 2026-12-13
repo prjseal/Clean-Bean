@@ -30,6 +30,9 @@ public static class SiteContent
         public const string SiteSettings = "siteSettings";
         public const string MenuPage = "menuPage";
         public const string MenuItem = "menuItem";
+
+        /// <summary>The folder under Home that holds the menu item nodes.</summary>
+        public const string MenuItems = "menuItems";
         public const string NotFoundPage = "notFoundPage";
 
         public const string FoodCategories = "foodCategories";

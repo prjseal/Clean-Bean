@@ -66,7 +66,7 @@ public class OrderSurfaceController : SurfaceController
         // these properties with SetValue on IMember, which has no typed model.
         IPublishedContent? member = _memberManager.AsPublishedMember(user);
         var savedDrink = member?.Value<string>("usualDrink");
-        IPublishedElement? drink = Guid.TryParse(savedDrink, out Guid drinkKey) ? CurrentPage?.FindDrink(drinkKey) : null;
+        IPublishedContent? drink = Guid.TryParse(savedDrink, out Guid drinkKey) ? CurrentPage?.FindDrink(drinkKey) : null;
         if (member is null || drink is null)
         {
             // No usual saved, or its drink has gone from the menu since.

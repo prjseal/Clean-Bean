@@ -74,7 +74,7 @@ public static class PublishedContentExtensions
     /// Element Picker resolves to (deleted and unpublished picks drop out in
     /// the converter). Empty when the menu page or the property is missing.
     /// </summary>
-    public static IReadOnlyList<(string Title, IReadOnlyList<IPublishedElement> Items)> MenuCategories(this IPublishedContent? content, string categoriesAlias)
+    public static IReadOnlyList<(string Title, IReadOnlyList<IPublishedContent> Items)> MenuCategories(this IPublishedContent? content, string categoriesAlias)
     {
         return content.MenuCategoryEntries(categoriesAlias)
             .Select(category => (category.Title, category.Items))
@@ -87,7 +87,7 @@ public static class PublishedContentExtensions
     /// content key, the id menuCategory.cshtml renders), so search results
     /// can deep-link to the category.
     /// </summary>
-    public static IReadOnlyList<(string Title, string AnchorId, IPublishedElement Block, IReadOnlyList<IPublishedElement> Items)> MenuCategoryEntries(this IPublishedContent? content, string categoriesAlias)
+    public static IReadOnlyList<(string Title, string AnchorId, IPublishedElement Block, IReadOnlyList<IPublishedContent> Items)> MenuCategoryEntries(this IPublishedContent? content, string categoriesAlias)
     {
         var menuPage = content.RootChild(SiteContent.Aliases.MenuPage);
         var blocks = menuPage?.Value<BlockListModel>(categoriesAlias);
@@ -101,7 +101,7 @@ public static class PublishedContentExtensions
                 Title: block.Content.Value<string>(SiteContent.Aliases.CategoryTitle) ?? string.Empty,
                 AnchorId: "heading-" + block.ContentKey.ToString("N")[..8],
                 Block: block.Content,
-                Items: (IReadOnlyList<IPublishedElement>)(block.Content.Value<IEnumerable<IPublishedElement>>(SiteContent.Aliases.CategoryItems) ?? []).ToList()))
+                Items: (IReadOnlyList<IPublishedContent>)(block.Content.Value<IEnumerable<IPublishedContent>>(SiteContent.Aliases.CategoryItems) ?? []).ToList().ToList()))
             .ToList();
     }
 
@@ -127,13 +127,13 @@ public static class PublishedContentExtensions
     }
 
     /// <summary>The Menu page's drinks categories: what the usual-order form offers.</summary>
-    public static IReadOnlyList<(string Title, IReadOnlyList<IPublishedElement> Items)> DrinkCategories(this IPublishedContent? content)
+    public static IReadOnlyList<(string Title, IReadOnlyList<IPublishedContent> Items)> DrinkCategories(this IPublishedContent? content)
     {
         return content.MenuCategories(SiteContent.Aliases.DrinksCategories);
     }
 
     /// <summary>The drinks-menu MenuItem with the given element key, or null.</summary>
-    public static IPublishedElement? FindDrink(this IPublishedContent? content, Guid key)
+    public static IPublishedContent? FindDrink(this IPublishedContent? content, Guid key)
     {
         return content.DrinkCategories().SelectMany(c => c.Items).FirstOrDefault(item => item.Key == key);
     }

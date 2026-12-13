@@ -1,22 +1,22 @@
 using CleanBean.Core.Extensions;
+using Examine;
+using Examine.Search;
 using UmbracoConstants = Umbraco.Cms.Core.Constants;
-using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.PublishedCache;
-using Umbraco.Cms.Core.Search;
-using Umbraco.Cms.Core.Search.Querying.Filtering;
+using Umbraco.Cms.Infrastructure.Examine;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Extensions;
 
 namespace CleanBean.Core.Services;
 
 /// <summary>A menu item that matched a search, with where it sits on the Menu page.</summary>
-/// <param name="Item">The published MenuItem Library element.</param>
+/// <param name="Item">The published Menu Item node.</param>
 /// <param name="Group">"Food" or "Drinks".</param>
 /// <param name="Category">The menu category the item is listed under.</param>
 /// <param name="AnchorId">The category heading's id on the Menu page, for a deep link.</param>
 /// <param name="CategoryBlock">The menuCategory block's content (icon, note), to render the category as the Menu page does.</param>
-public sealed record MenuSearchHit(IPublishedElement Item, string Group, string Category, string AnchorId, IPublishedElement CategoryBlock);
+public sealed record MenuSearchHit(IPublishedContent Item, string Group, string Category, string AnchorId, IPublishedElement CategoryBlock);
 
 /// <summary>The results of one search: matching menu items, and a page of matching pages.</summary>
 public sealed record SiteSearchResults(
@@ -37,7 +37,7 @@ public sealed record SiteSearchResults(
 }
 
 /// <summary>
-/// Site search on Umbraco Search (<see cref="ISearcher"/>, with Examine as the default provider).
+/// Site search on Examine, Umbraco 17's built-in search.
 /// </summary>
 public interface ISiteSearchService
 {
@@ -49,49 +49,46 @@ public interface ISiteSearchService
 }
 
 /// <summary>
-/// Searches two Umbraco Search indexes:
+/// Two searches of Examine's external index, which holds published content
+/// and leaves out protected pages:
 /// <list type="bullet">
-/// <item>Menu items: <c>MenuItem</c> elements live in the Elements Library, and Umbraco 19 only indexes
-/// Library elements in the <c>DraftElements</c> index (there is no published elements index). So the
-/// search runs there, filtered to the MenuItem type, and only the hits that are actually picked onto the
-/// published Menu page are kept. That also drops unpublished, trashed and unused elements.</item>
-/// <item>Pages: the <c>PublishedContent</c> index, leaving out Site Settings and every page with
-/// <c>noIndex</c> turned on (search, the member area, Page Not Found). Both exclusions are filters in the
-/// query, not checks on the results, so the total and the paging stay correct. Protected pages are left
-/// out by Umbraco Search itself, because no access context is passed.</item>
+/// <item>Menu items: nodes of the Menu Item type. Only the hits that are picked onto the published Menu
+/// page are kept, which drops items no category uses.</item>
+/// <item>Pages: everything else, leaving out Site Settings, the menu item nodes and every page with
+/// <c>noIndex</c> turned on (search, the member area, Page Not Found). The exclusions are part of the
+/// query, not checks on the results, so the total and the paging stay correct.</item>
 /// </list>
 /// </summary>
 public sealed class SiteSearchService(
-    ISearcherResolver searcherResolver,
-    IContentTypeService contentTypeService,
+    IExamineManager examineManager,
     IPublishedContentCache publishedContentCache) : ISiteSearchService
 {
     // Content is read by alias: this assembly cannot reference the generated models.
-    private const string MenuItemTypeAlias = SiteContent.Aliases.MenuItem;
     private const int MaxMenuHits = 100;
-    private static readonly string[] ExcludedPageTypeAliases = [SiteContent.Aliases.SiteSettings];
+    private const string KeyFieldName = "__Key";
+    private static readonly string[] ExcludedPageTypeAliases = [SiteContent.Aliases.SiteSettings, SiteContent.Aliases.MenuItem, SiteContent.Aliases.MenuItems];
     private static readonly (string CategoriesAlias, string Group)[] MenuGroups = [(SiteContent.Aliases.FoodCategories, "Food"), (SiteContent.Aliases.DrinksCategories, "Drinks")];
 
-    public async Task<SiteSearchResults> SearchAsync(string? term, IPublishedContent currentPage, int page = 1, int pageSize = SiteSearchResults.DefaultPageSize)
+    public Task<SiteSearchResults> SearchAsync(string? term, IPublishedContent currentPage, int page = 1, int pageSize = SiteSearchResults.DefaultPageSize)
     {
         term = term?.Trim() ?? string.Empty;
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 50);
 
-        if (term.Length == 0)
+        if (term.Length == 0 || examineManager.TryGetIndex(UmbracoConstants.UmbracoIndexes.ExternalIndexName, out IIndex? index) is false)
         {
-            return SiteSearchResults.Empty(term, page, pageSize);
+            return Task.FromResult(SiteSearchResults.Empty(term, page, pageSize));
         }
 
-        IReadOnlyList<MenuSearchHit> menuItems = await SearchMenuAsync(term, currentPage);
-        (IReadOnlyList<IPublishedContent> pages, long total) = await SearchPagesAsync(term, currentPage, page, pageSize);
+        IReadOnlyList<MenuSearchHit> menuItems = SearchMenu(index.Searcher, term, currentPage);
+        (IReadOnlyList<IPublishedContent> pages, long total) = SearchPages(index.Searcher, term, currentPage, page, pageSize);
 
-        return new SiteSearchResults(term, menuItems, pages, total, page, pageSize);
+        return Task.FromResult(new SiteSearchResults(term, menuItems, pages, total, page, pageSize));
     }
 
-    private async Task<IReadOnlyList<MenuSearchHit>> SearchMenuAsync(string term, IPublishedContent currentPage)
+    private static IReadOnlyList<MenuSearchHit> SearchMenu(ISearcher searcher, string term, IPublishedContent currentPage)
     {
-        // Where each published menu item sits on the Menu page, keyed by element key.
+        // Where each published menu item sits on the Menu page, keyed by its key.
         var onMenu = new Dictionary<Guid, MenuSearchHit>();
         foreach ((var categories, string group) in MenuGroups)
         {
@@ -104,40 +101,30 @@ public sealed class SiteSearchService(
             }
         }
 
-        Guid? menuItemTypeKey = contentTypeService.Get(MenuItemTypeAlias)?.Key;
-        if (onMenu.Count == 0 || menuItemTypeKey is null)
+        if (onMenu.Count == 0)
         {
             return [];
         }
 
-        ISearcher searcher = searcherResolver.GetRequiredSearcher(UmbracoConstants.Search.IndexAliases.DraftElements);
-        var result = await searcher.SearchAsync(
-            UmbracoConstants.Search.IndexAliases.DraftElements,
-            query: term,
-            filters: [new KeywordFilter(UmbracoConstants.Search.FieldNames.ContentTypeId, [menuItemTypeKey.Value.ToString()], false)],
-            skip: 0,
-            take: MaxMenuHits);
+        ISearchResults results = searcher
+            .CreateQuery(IndexTypes.Content)
+            .NodeTypeAlias(SiteContent.Aliases.MenuItem)
+            .And().ManagedQuery(term)
+            .Execute(QueryOptions.SkipTake(0, MaxMenuHits));
 
-        return result.Documents
-            .Where(document => document.ObjectType is UmbracoObjectTypes.Element)
-            .Select(document => onMenu.GetValueOrDefault(document.Id))
+        return results
+            .Select(result => KeyOf(result) is Guid key ? onMenu.GetValueOrDefault(key) : null)
             .OfType<MenuSearchHit>()
             .DistinctBy(hit => hit.Item.Key)
             .ToList();
     }
 
-    private async Task<(IReadOnlyList<IPublishedContent> Pages, long Total)> SearchPagesAsync(string term, IPublishedContent currentPage, int page, int pageSize)
+    private (IReadOnlyList<IPublishedContent> Pages, long Total) SearchPages(ISearcher searcher, string term, IPublishedContent currentPage, int page, int pageSize)
     {
-        var filters = new List<Filter>();
-
-        var excludedTypeKeys = ExcludedPageTypeAliases
-            .Select(alias => contentTypeService.Get(alias)?.Key.ToString())
-            .OfType<string>()
-            .ToArray();
-        if (excludedTypeKeys.Length > 0)
-        {
-            filters.Add(new KeywordFilter(UmbracoConstants.Search.FieldNames.ContentTypeId, excludedTypeKeys, true));
-        }
+        IBooleanOperation query = searcher
+            .CreateQuery(IndexTypes.Content)
+            .ManagedQuery(term)
+            .Not().GroupedOr([ExamineFieldNames.ItemTypeFieldName], ExcludedPageTypeAliases);
 
         var noIndexKeys = currentPage.SitePages()
             .Where(p => p.HasProperty(SiteContent.Aliases.NoIndex) && p.Value<bool>(SiteContent.Aliases.NoIndex))
@@ -145,32 +132,23 @@ public sealed class SiteSearchService(
             .ToArray();
         if (noIndexKeys.Length > 0)
         {
-            filters.Add(new KeywordFilter(UmbracoConstants.Search.FieldNames.Id, noIndexKeys, true));
+            query = query.Not().GroupedOr([KeyFieldName], noIndexKeys);
         }
 
-        ISearcher searcher = searcherResolver.GetRequiredSearcher(UmbracoConstants.Search.IndexAliases.PublishedContent);
-        var result = await searcher.SearchAsync(
-            UmbracoConstants.Search.IndexAliases.PublishedContent,
-            query: term,
-            filters: filters,
-            skip: (page - 1) * pageSize,
-            take: pageSize);
+        ISearchResults results = query.Execute(QueryOptions.SkipTake((page - 1) * pageSize, pageSize));
 
         var pages = new List<IPublishedContent>();
-        foreach (var document in result.Documents)
+        foreach (ISearchResult result in results)
         {
-            if (document.ObjectType is not UmbracoObjectTypes.Document)
-            {
-                continue;
-            }
-
-            var content = await publishedContentCache.GetByIdAsync(document.Id);
-            if (content is not null)
+            if (KeyOf(result) is Guid key && publishedContentCache.GetById(key) is IPublishedContent content)
             {
                 pages.Add(content);
             }
         }
 
-        return (pages, result.Total);
+        return (pages, results.TotalItemCount);
     }
+
+    private static Guid? KeyOf(ISearchResult result)
+        => result.Values.TryGetValue(KeyFieldName, out var value) && Guid.TryParse(value, out Guid key) ? key : null;
 }

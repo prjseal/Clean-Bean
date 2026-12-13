@@ -44,15 +44,6 @@ public class CoreComposer : IComposer
 
         builder.Services.AddScoped<ISiteSearchService, SiteSearchService>();
 
-        // Index the text of Library blocks on the pages that use them, so the
-        // site search finds a page by the text of a reusable block. Umbraco
-        // leaves this off by default. A site that sets
-        // Umbraco:CMS:Indexing:IndexExternalBlockElements itself keeps its value.
-        if (builder.Config.GetSection($"{UmbracoConstants.Configuration.ConfigIndexing}:{nameof(IndexingSettings.IndexExternalBlockElements)}").Exists() is false)
-        {
-            builder.Services.Configure<IndexingSettings>(settings => settings.IndexExternalBlockElements = true);
-        }
-
         // Serve the Page Not Found page for missing URLs, after any page
         // configured in Umbraco:CMS:Content:Error404Collection.
         builder.SetContentLastChanceFinder(serviceProvider => ActivatorUtilities.CreateInstance<NotFoundPageLastChanceFinder>(

@@ -96,7 +96,7 @@ public class PasswordResetSurfaceController : SurfaceController
                         new KeyValuePair<string, string?>("token", token),
                     ]);
 
-                if (_emailSender.IsEmailConfigured())
+                if (_emailSender.CanSendRequiredEmail())
                 {
                     try
                     {

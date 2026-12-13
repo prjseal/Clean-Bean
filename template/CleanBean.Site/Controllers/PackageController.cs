@@ -1,6 +1,6 @@
 // Exports the starter kit's package.zip from this site's database: every
-// document type, data type, template, dictionary item, language and Library
-// element, the Home page with everything below it, and the media library.
+// document type, data type, template, dictionary item and language, the Home
+// page with everything below it (the menu items included), and the media library.
 // tools/build-packages.sh calls it and embeds the result in the CleanBean
 // package. It is part of the dev site only, never of a package.
 using Asp.Versioning;
@@ -135,13 +135,6 @@ public class PackageController : CreatedPackageControllerBase
         var documentTypes = allDocumentTypes.Select(dt => dt.Key.ToString()).ToList();
         package.DocumentTypes = documentTypes;
         _logger.LogInformation("Retrieved {Count} document types.", documentTypes.Count);
-
-        var elements = _entityService.GetAll(UmbracoObjectTypes.Element)
-            .Where(e => e.Trashed == false)
-            .Select(e => e.Key)
-            .ToList();
-        package.Elements = elements;
-        _logger.LogInformation("Retrieved {Count} element library items.", elements.Count);
 
         var exportedMediaTypes = _mediaTypeService.GetAll().Where(x => x.Alias == "Image").ToList();
         var mediaTypes = exportedMediaTypes.Select(mt => mt.Key.ToString()).ToList();
