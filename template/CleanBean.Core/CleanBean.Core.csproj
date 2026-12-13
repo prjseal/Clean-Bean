@@ -26,6 +26,14 @@
     <PackageReference Include="Umbraco.Cms.Web.Website" Version="19.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Security override. Umbraco 19.0.0 brings in Microsoft.Bcl.Cryptography
+         10.0.2 through OpenIddict (CVE-2026-128145, high: crafted JSON or CBOR
+         input can use up the CPU). 11.0.1 fixes it. Every other project and
+         package depends on this one, so they all get the fixed version.
+         Remove this once an Umbraco 19 release brings in 11.0.1 or later. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The implicit usings a web project gets, so code reads the same in every project -->
     <Using Include="Microsoft.AspNetCore.Builder" />
     <Using Include="Microsoft.AspNetCore.Hosting" />

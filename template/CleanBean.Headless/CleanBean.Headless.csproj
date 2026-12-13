@@ -28,6 +28,15 @@
     <PackageReference Include="Umbraco.Cms.Api.Common" Version="19.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Security override. Umbraco.Cms.Api.Common 19.0.0 brings in
+         System.Security.Cryptography.Xml 10.0.11 through OpenIddict
+         (CVE-2026-96958, -96959 and -96960). At run time ASP.NET Core 11's own
+         copy is used, which is not affected, so this only clears the warning
+         and keeps the package graph clean. Remove it once an Umbraco 19
+         release brings in a fixed version. -->
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\CleanBean.Core\CleanBean.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

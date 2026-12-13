@@ -35,5 +35,12 @@ tutorial series for Umbraco 19 (source commit in `tools/PORT-SOURCE.md`).
   readme and links to the documentation.
 - `CleanBean` depends on Umbraco `[19.0.0, 20.0.0)`, so nuget.org and the
   Marketplace show it as Umbraco 19 only.
+- Security: Umbraco 19.0.0 brings in `Microsoft.Bcl.Cryptography` 10.0.2
+  (CVE-2026-128145, high). `CleanBean.Core` references 11.0.1, so every
+  package and every site that installs them gets the fixed version.
+  `CleanBean.Headless` references `System.Security.Cryptography.Xml` 11.0.1,
+  which clears three advisory warnings for a copy that ASP.NET Core 11
+  replaces at run time anyway. Run sites on the .NET 11.0.1 runtime or later,
+  which fixes the runtime's own copy.
 - No users, members, orders or messages ship. The install creates the "Café
   staff" user group and the "Customers" member group.
