@@ -36,7 +36,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0-beta01 (not yet released) | 19.0.0 | 11 | `main` |
-| 17.0.0-beta01 (not yet released) | 17.8.3 | 10 | `dev/v17` (this branch) |
+| 17.0.0-beta01 (not yet released) | 17.9.0 | 10 | `dev/v17` (this branch) |
 
 ## Install
 
@@ -47,7 +47,7 @@ you can read and change.
 ### Option 1: the NuGet package
 
 ```bash
-dotnet new install Umbraco.Templates::17.8.3
+dotnet new install Umbraco.Templates::17.9.0
 dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
 cd MyCafe
 dotnet add package CleanBean --version "17.*-*"

@@ -73,7 +73,7 @@ Notes:
   uSync, and asks it (`PackageController`, dev site only) to export
   `template/CleanBean/Migrations/package.zip`, which is gitignored. Stop the
   dev site first.
-- The install tests need `dotnet new install Umbraco.Templates::17.8.3` once,
+- The install tests need `dotnet new install Umbraco.Templates::17.9.0` once,
   and `node acceptance/mail-sink.js` running for `--acceptance`.
 - `test-nextjs.sh` cold boots the dev site with the revalidation hook on,
   builds and starts `nextjs/` on port 3939 and runs

@@ -22,7 +22,7 @@
     <ContentTargetFolders>.</ContentTargetFolders>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.8.3" />
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.9.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- dotnet pack turns these into package dependencies at the same version -->
