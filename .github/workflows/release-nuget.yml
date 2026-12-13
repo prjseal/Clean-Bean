@@ -79,6 +79,20 @@ jobs:
       - name: Test the template install
         run: tools/test-template-install.sh MyCafe --acceptance
 
+      - name: Test the headless side (the Next.js site against the dev site)
+        run: tools/test-nextjs.sh
+
+      - name: Upload the acceptance videos, screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-evidence
+          path: |
+            .artifacts/acceptance-package/
+            .artifacts/acceptance-template/
+            .artifacts/acceptance-nextjs/
+          if-no-files-found: warn
+
       - name: NuGet login (OIDC trusted publishing)
         id: nuget-login
         uses: NuGet/login@v1

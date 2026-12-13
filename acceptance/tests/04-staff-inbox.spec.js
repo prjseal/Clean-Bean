@@ -1,7 +1,7 @@
 // The staff side: the Café section in the backoffice moves the member's order
 // along and replies to their message, and the member sees both.
 const { test, expect } = require('@playwright/test');
-const { backofficeURL, backofficeContext, runId, loadState, logInBackoffice, logInMember, staff } = require('./helpers');
+const { backofficeURL, backofficeContext, runId, loadState, logInBackoffice, logInMember, staff, openPage, closePage, snap } = require('./helpers');
 
 test.describe.configure({ mode: 'serial' });
 
@@ -10,16 +10,20 @@ let memberPage;
 const reply = `Acceptance ${runId}: yes, it lands on Thursday.`;
 
 test.beforeAll(async ({ browser }) => {
-  staffPage = await (await browser.newContext(backofficeContext)).newPage();
+  staffPage = await openPage(browser, '04-staff-in-the-backoffice', backofficeContext);
   // The member from the journey spec logs in again, with their current
   // password (the reset one, where that step ran).
-  memberPage = await (await browser.newContext()).newPage();
+  memberPage = await openPage(browser, '04-member-sees-the-staff-reply');
   const { email, password } = loadState();
   await logInMember(memberPage, { email, password });
 });
+test.afterEach(async () => {
+  await snap(staffPage, `Backoffice: ${test.info().title}`);
+  await snap(memberPage, `Member: ${test.info().title}`);
+});
 test.afterAll(async () => {
-  await staffPage.context().close();
-  await memberPage.context().close();
+  await closePage(staffPage);
+  await closePage(memberPage);
 });
 
 test('the inbox API refuses anyone not logged in to the backoffice', async ({ page }) => {

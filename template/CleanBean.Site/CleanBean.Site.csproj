@@ -7,13 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms" Version="17.5.1" />
+    <PackageReference Include="Umbraco.Cms" Version="17.8.3" />
     <!-- Debug (development) only. It supplies Razor runtime compilation, so a
          view edited while the site runs recompiles on the next request.
          Release builds precompile every view (RazorCompileOnBuild below) and
          run on the committed models in CleanBean.Models. -->
-    <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.5.1" Condition="'$(Configuration)' == 'Debug'" />
-    <PackageReference Include="uSync" Version="17.3.5" />
+    <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.8.3" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="uSync" Version="17.6.5" />
     <ProjectReference Include="..\CleanBean.Core\CleanBean.Core.csproj" />
     <ProjectReference Include="..\CleanBean.Membership\CleanBean.Membership.csproj" />
     <ProjectReference Include="..\CleanBean.Backoffice\CleanBean.Backoffice.csproj" />

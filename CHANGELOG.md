@@ -10,7 +10,7 @@ version each release was built and tested on.
 The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
 19.0.0-beta01 does, with these differences:
 
-- Built and tested on Umbraco 17.5.1, .NET 10 and uSync 17.3.5.
+- Built and tested on Umbraco 17.8.3, .NET 10 and uSync 17.6.5.
 - Umbraco 17 has no Library, so each menu item is a node in a Menu Items
   folder under Home, picked with a Multi-Node Tree Picker. The items keep the
   keys they have on 19. The reusable "Come say hello" block is copied into the
@@ -24,6 +24,14 @@ The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
   café tables are created outside any transaction and not by a migration plan,
   the staff user group is made on Umbraco's background queue, and the public
   access cache is checked after the member pages are protected.
+
+Also new on this branch, and not yet on `main`:
+
+- `nextjs/`, a small Next.js site that reads the headless API and takes the
+  revalidation hook, with `tools/test-nextjs.sh` to prove it.
+- The acceptance suite films every browser it opens and photographs the main
+  steps (`RECORD=1`, on by itself in GitHub Actions). The workflows upload the
+  videos, screenshots and reports as the `acceptance-evidence` artifact.
 
 ## 19.0.0-beta01 (not released)
 

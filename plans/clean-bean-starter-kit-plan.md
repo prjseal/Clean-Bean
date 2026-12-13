@@ -217,6 +217,18 @@ Outcome: 19 is built and tested. 17 is built and tested on the `dev/v17`
 branch, with its menu modelled differently from the series. The last column of
 the table says what was proven on a real 17.5.1 install.
 
+**Target version (owner, 2026-12-13): Umbraco 17.8.3**, with uSync 17.6.5.
+The table above was worked out on 17.5.1, the version Clean's `dev/v7` uses.
+The branch was then moved to 17.8.3 and every check was run again there: the
+dev site, repeated package installs, repeated template installs and the
+acceptance suite. The workarounds for the 17 faults in `umbraco-bugs/` were
+left in. Whether 17.8.3 still has those faults without the workarounds was not
+tested.
+
+Added at the owner's request the same day, on this branch: a Next.js site
+(`nextjs/`) that proves the headless API, and video and screenshot evidence
+from the acceptance suite, uploaded by the GitHub workflows.
+
 ## 7. Phases
 
 Each phase ends with something that can be checked. Nothing is published

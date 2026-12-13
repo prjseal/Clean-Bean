@@ -2,7 +2,7 @@
 
 **Target repository:** KevinJump/uSync (it may belong in umbraco/Umbraco-CMS)
 **Seen on:** Umbraco 17.5.1 with uSync 17.3.5, SQLite. Umbraco 19.0.0 with uSync 19.0.0 imports the same files without the fault
-**Status:** not filed
+**Status:** not filed. Seen on 17.5.1. The kit now targets 17.8.3, and the fault has not been retested there without the workaround, so check it still happens before filing
 
 ## What happens
 

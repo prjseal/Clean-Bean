@@ -82,60 +82,48 @@ public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoAppli
             return;
         }
 
-        // The same statements, in the same order, as Umbraco's own installer
-        // makes for one of its tables.
+        // Umbraco's own installer makes its tables with this call. Without a
+        // transaction round it, each of its statements stands alone.
         ISqlSyntaxProvider syntax = database.SqlContext.SqlSyntax;
         TableDefinition definition = DefinitionFactory.GetTableDefinition(typeof(T), syntax);
-        var statements = new List<string> { syntax.Format(definition) };
-        string primaryKey = syntax.FormatPrimaryKey(definition);
-        if (string.IsNullOrEmpty(primaryKey) is false)
-        {
-            statements.Add(primaryKey);
-        }
 
-        statements.AddRange(syntax.Format(definition.Indexes));
-        statements.AddRange(syntax.Format(definition.ForeignKeys));
-
-        try
-        {
-            foreach (string statement in statements)
-            {
-                await ExecuteAsync(database, statement, cancellationToken);
-            }
-        }
-        catch
-        {
-            // Never leave a table without its indexes: the next start would
-            // see the table and make nothing more.
-            try
-            {
-                database.Execute($"DROP TABLE {syntax.GetQuotedTableName(name)}");
-            }
-            catch (Exception dropException)
-            {
-                _logger.LogError(dropException, "The half made café table '{Table}' could not be removed. Drop it by hand before the next start.", name);
-            }
-
-            throw;
-        }
-
-        _logger.LogInformation("Created the café table '{Table}'.", name);
-    }
-
-    private async Task ExecuteAsync(IUmbracoDatabase database, string statement, CancellationToken cancellationToken)
-    {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                database.Execute(statement);
+                syntax.HandleCreateTable(database, definition);
+                _logger.LogInformation("Created the café table '{Table}'.", name);
                 return;
             }
-            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
+            catch (Exception ex)
             {
-                _logger.LogWarning("Creating the café tables hit a locked database (attempt {Attempt} of {MaxAttempts}); trying again.", attempt, MaxAttempts);
+                // Never leave a table without its indexes: the next attempt,
+                // or the next start, would see the table and make nothing more.
+                DropIfHalfMade(database, creator, syntax, name);
+
+                if (StartupDatabase.IsLocked(ex) is false || attempt >= MaxAttempts)
+                {
+                    throw;
+                }
+
+                _logger.LogWarning("Creating the café table '{Table}' hit a locked database (attempt {Attempt} of {MaxAttempts}); trying again.", name, attempt, MaxAttempts);
                 await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
+        }
+    }
+
+    private void DropIfHalfMade(IUmbracoDatabase database, DatabaseSchemaCreator creator, ISqlSyntaxProvider syntax, string name)
+    {
+        try
+        {
+            if (creator.TableExists(name))
+            {
+                database.Execute($"DROP TABLE {syntax.GetQuotedTableName(name)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "The half made café table '{Table}' could not be removed. Drop it by hand before the next start.", name);
         }
     }
 }

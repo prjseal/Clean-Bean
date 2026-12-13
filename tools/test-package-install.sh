@@ -77,7 +77,8 @@ done
 
 if [ "$ACCEPTANCE" = "1" ] && [ "$FAILED" = "0" ]; then
   echo "== Acceptance suite against the last install =="
-  (cd "$ROOT/acceptance" && BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  (cd "$ROOT/acceptance" && RECORD=1 EVIDENCE_DIR="$ROOT/.artifacts/acceptance-package" BASE_URL="http://localhost:$HTTP_PORT" BACKOFFICE_URL="https://localhost:$HTTPS_PORT" npx playwright test) || FAILED=1
+  echo "  videos, screenshots and report: .artifacts/acceptance-package/"
 fi
 
 if [ "$KEEP" = "0" ]; then stop_site; fi

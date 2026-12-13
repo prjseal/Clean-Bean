@@ -2,7 +2,7 @@
 
 **Target repository:** Shazwazza/Examine
 **Seen on:** Umbraco 17.5.1 (the Examine version it ships), SQLite
-**Status:** not filed
+**Status:** not filed. Seen on 17.5.1. The kit now targets 17.8.3, and the fault has not been retested there without the workaround, so check it still happens before filing
 
 ## What happens
 

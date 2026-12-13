@@ -3,13 +3,13 @@
 // boot, through the Management API as the administrator. Skipped when
 // STAFF_USER names an existing login, or when there is no administrator login.
 const { test, expect } = require('@playwright/test');
-const { backofficeApi, admin, staff, backofficeContext, logInBackoffice } = require('./helpers');
+const { backofficeApi, admin, staff, backofficeContext, logInBackoffice, openPage, closePage, snap } = require('./helpers');
 
 test('a Café staff user exists', async ({ browser }) => {
   test.skip(!staff.create, 'STAFF_USER was given: using that login');
   test.skip(!admin.user, 'No ADMIN_USER/ADMIN_PASSWORD to create the staff user with');
 
-  const page = await (await browser.newContext(backofficeContext)).newPage();
+  const page = await openPage(browser, '00-admin-adds-the-staff-user', backofficeContext);
   await logInBackoffice(page, admin);
 
   const api = backofficeApi(page);
@@ -38,5 +38,6 @@ test('a Café staff user exists', async ({ browser }) => {
     const enabled = await api('/umbraco/management/api/v1/user/enable', 'POST', { userIds: [{ id }] });
     expect(enabled.status, enabled.text).toBe(200);
   }
-  await page.context().close();
+  await snap(page, 'Backoffice after the staff user is added');
+  await closePage(page);
 });

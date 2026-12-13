@@ -21,7 +21,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.5.1" />
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.8.3" />
   </ItemGroup>
   <ItemGroup>
     <!-- The implicit usings a web project gets, so code reads the same in every project -->

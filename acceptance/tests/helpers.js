@@ -1,7 +1,7 @@
 // Shared settings and small helpers for the acceptance suite.
 const fs = require('fs');
 const path = require('path');
-const { expect } = require('@playwright/test');
+const { expect, test } = require('@playwright/test');
 
 const baseURL = (process.env.BASE_URL || 'http://localhost:39191').replace(/\/$/, '');
 const isLocal = /localhost|127\.0\.0\.1/.test(baseURL);
@@ -126,8 +126,49 @@ function backofficeApi(page) {
   };
 }
 
+// Evidence: with RECORD=1 (or on CI) every browser the suite opens is filmed
+// and the main steps are photographed. Videos and screenshots land in
+// EVIDENCE_DIR and are attached to the HTML report.
+const recording = process.env.RECORD === '1' || !!process.env.CI;
+const evidenceDir = path.resolve(process.env.EVIDENCE_DIR || path.join(__dirname, '..', 'evidence'));
+const videoNames = new WeakMap();
+let shot = 0;
+
+// Opens a page in a context of its own (as the specs that share one page
+// across tests need), filmed when recording is on.
+async function openPage(browser, name, options = {}) {
+  const context = await browser.newContext({
+    ...options,
+    ...(recording ? { recordVideo: { dir: path.join(evidenceDir, 'videos', '.tmp'), size: { width: 1440, height: 900 } } } : {}),
+  });
+  const page = await context.newPage();
+  videoNames.set(page, name);
+  return page;
+}
+
+// Closes a page from openPage and gives its video a readable name.
+async function closePage(page) {
+  const video = page.video();
+  await page.context().close();
+  if (!video) return;
+  const file = path.join(evidenceDir, 'videos', `${videoNames.get(page) || 'page'}.webm`);
+  await video.saveAs(file);
+  await video.delete().catch(() => {});
+  await test.info().attach(path.basename(file), { path: file, contentType: 'video/webm' }).catch(() => {});
+}
+
+// A full-page screenshot of a step worth seeing, numbered in the order taken.
+async function snap(page, name) {
+  if (!recording) return;
+  shot += 1;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const file = path.join(evidenceDir, 'screenshots', `${path.basename(test.info().file, '.spec.js')}-${String(shot).padStart(2, '0')}-${slug}.png`);
+  await page.screenshot({ path: file, fullPage: true }).catch(() => {});
+  if (fs.existsSync(file)) await test.info().attach(name, { path: file, contentType: 'image/png' });
+}
+
 module.exports = {
-  backofficeApi,
+  backofficeApi, openPage, closePage, snap, recording, evidenceDir,
   baseURL, backofficeURL, isLocal, staff, admin, mailApi, runId, member,
   backofficeContext, saveState, loadState, waitForMail, logInMember, logInBackoffice,
 };

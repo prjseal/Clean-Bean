@@ -2,7 +2,7 @@
 
 **Target repository:** umbraco/Umbraco-CMS
 **Seen on:** Umbraco 17.5.1, SQLite, macOS, .NET 10. Not seen on 19.0.0 in the same test
-**Status:** not filed
+**Status:** not filed. Still there on 17.8.3: the workaround had to repair the cache in 3 of 6 first boots
 
 ## What happens
 

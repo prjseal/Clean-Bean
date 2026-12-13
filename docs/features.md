@@ -88,7 +88,15 @@ the kit.
 kit posts a small signed message to each address in `WebHookUrls` when content
 is published, unpublished, trashed or deleted, when a menu item is published
 and when a dictionary item is saved. The message is signed with HMAC SHA-256
-using `WebHookSecret`, in the `x-hub-signature-256` header.
+using `WebHookSecret`, in the `x-hub-signature-256` header. Nothing is sent
+until `WebHookSecret` is set: use a long random value, the same on both sites.
+
+**A Next.js site to try it with.** The `nextjs/` folder at the root of the
+repository is a small Next.js site that reads all four endpoints (menu, search,
+dictionary, contact form) and has the revalidation hook. Its own README says
+how to run it. `tools/test-nextjs.sh` starts it beside the dev site and proves
+the lot, down to a price changed in the backoffice appearing on the Next.js
+menu.
 
 ## Security (`CleanBean.Core`)
 
