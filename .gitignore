@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.DS_Store
+node_modules/
+
+# Packages built locally (tools/build-packages.sh)
+.artifacts/
+*.nupkg
+
+# The package export. Generated from the CleanBean.Site database by
+# tools/build-packages.sh and embedded in the CleanBean package; never committed.
+template/CleanBean/Migrations/package.zip
+
+# Local install test sites (tools/test-package-install.sh, tools/test-template-install.sh)
+/test-installation/
+/test-template-*/
+
+# The dev site's local state
+appsettings.Local.json
+appsettings-schema.json
+appsettings-schema.*.json
+umbraco-package-schema.json
+template/CleanBean.Site/umbraco/Data/
+template/CleanBean.Site/umbraco/Logs/
+template/CleanBean.Site/wwwroot/media/created-packages/
+
+# Playwright
+acceptance/test-results/
+acceptance/playwright-report/
+
+# Local environment secrets and Claude session state
+.env
+.claude/

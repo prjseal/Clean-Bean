@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <AssemblyVersion>19.0.0</AssemblyVersion>
+    <FileVersion>19.0.0.0</FileVersion>
+    <Version>19.0.0-beta01</Version>
+    <InformationalVersion>19.0.0</InformationalVersion>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Authors>Paul Seal</Authors>
+    <Product>CleanBean.Backoffice</Product>
+    <PackageId>CleanBean.Backoffice</PackageId>
+    <Title>CleanBean.Backoffice</Title>
+    <Description>Backoffice extensions for the Clean Bean starter kit for Umbraco: the Café section (orders and member messages) and authenticator app two-factor login</Description>
+    <PackageTags>umbraco;clean-bean;starter-kit;backoffice</PackageTags>
+    <PackageProjectUrl>https://github.com/prjseal/Clean-Bean</PackageProjectUrl>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <!-- Serve wwwroot/App_Plugins/* at /App_Plugins/*, where Umbraco looks for umbraco-package.json -->
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="19.0.0" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="19.0.0" />
+    <PackageReference Include="GoogleAuthenticator" Version="3.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CleanBean.Core\CleanBean.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../images/logo.png" Pack="true" PackagePath="\" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

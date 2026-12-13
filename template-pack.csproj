@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageVersion>19.0.0-beta01</PackageVersion>
+    <PackageType>Template</PackageType>
+    <PackageId>Umbraco.Community.Templates.CleanBean</PackageId>
+    <Title>Umbraco.Community.Templates.CleanBean</Title>
+    <Authors>Paul Seal</Authors>
+    <Description>Clean Bean starter kit template for Umbraco</Description>
+    <PackageTags>dotnet-new;templates;umbraco</PackageTags>
+    <TargetFramework>net11.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoWarn>$(NoWarn);NU5128;NU5100</NoWarn>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <Copyright>2026 Paul Seal</Copyright>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/prjseal/Clean-Bean</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <InformationalVersion>19.0.0</InformationalVersion>
+    <AssemblyVersion>19.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="template\**\*" Exclude="template\**\bin\**;template\**\obj\**;template\**\.vs\**;template\**\node_modules\**;template\CleanBean\**;template\CleanBean.sln;template\**\umbraco\Data\**;template\**\umbraco\Logs\**;template\**\appsettings-schema*.json;template\**\appsettings.Local.json" />
+    <Compile Remove="**\*" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="template\images\logo.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
