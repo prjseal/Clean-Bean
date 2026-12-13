@@ -97,6 +97,11 @@ Notes:
 
 ## Releases
 
+Both workflows run on the owner's Mac (`runs-on: [self-hosted, macOS]`), a
+self-hosted runner registered for this repository in `~/actions-runner-clean-bean`.
+A job uses the same ports as the local tools and stops whatever is listening
+on them, so do not start a workflow run while a local test is going.
+
 `.github/workflows/pr-build.yml` builds the packages and runs both install
 tests on every pull request. `.github/workflows/release-nuget.yml` publishes to
 nuget.org when a GitHub Release is published; the tag is the version. Only the
