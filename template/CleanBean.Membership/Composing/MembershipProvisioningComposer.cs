@@ -78,15 +78,27 @@ public class MembershipProvisioningHandler :
             return;
         }
 
-        try
+        // A lock error here means another connection committed between this
+        // one's read and its write. A new attempt reads afresh, so try again
+        // straight away before leaving it to the second pass.
+        for (var attempt = 1; ; attempt++)
         {
-            await EnsureCustomersGroupAsync();
-            await EnsurePublicAccessAsync();
-        }
-        catch (Exception ex)
-        {
-            // Never stop the site starting. The second pass tries again.
-            _logger.LogWarning(ex, "Membership provisioning could not finish while the site was starting. It runs again once the site has started.");
+            try
+            {
+                await EnsureCustomersGroupAsync();
+                await EnsurePublicAccessAsync();
+                return;
+            }
+            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
+            {
+                _logger.LogWarning("Membership provisioning hit a locked database while the site was starting (attempt {Attempt}); trying again.", attempt);
+            }
+            catch (Exception ex)
+            {
+                // Never stop the site starting. The second pass tries again.
+                _logger.LogWarning(ex, "Membership provisioning could not finish while the site was starting. It runs again once the site has started.");
+                return;
+            }
         }
     }
 

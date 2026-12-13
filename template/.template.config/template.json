@@ -25,6 +25,7 @@
             "**/node_modules/**",
             "CleanBean/**",
             "CleanBean.sln",
+            "CleanBean.Site/Controllers/PackageController.cs",
             "images/**",
             "**/umbraco/Data/**",
             "**/umbraco/Logs/**"

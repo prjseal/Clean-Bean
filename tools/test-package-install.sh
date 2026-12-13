@@ -37,15 +37,6 @@ stop_site() {
   if [ -n "$pids" ]; then kill $pids 2>/dev/null || true; sleep 2; fi
 }
 
-check() { # check <path> <text the page must contain>
-  local body status
-  body="$(curl -s -w '\n%{http_code}' "http://localhost:$HTTP_PORT$1")"
-  status="${body##*$'\n'}"
-  if [ "$status" != "200" ]; then echo "  FAIL $1 answered $status"; return 1; fi
-  if [ -n "${2:-}" ] && ! grep -q "$2" <<<"$body"; then echo "  FAIL $1 does not contain \"$2\""; return 1; fi
-  echo "  ok   $1"
-}
-
 FAILED=0
 for run in $(seq 1 "$RUNS"); do
   echo "== Package install $run of $RUNS (CleanBean $VERSION) =="
@@ -75,23 +66,12 @@ XML
   echo "  site answered after $(( $(date +%s) - START ))s"
 
   RUN_FAILED=0
-  check "/" "Clean Bean" || RUN_FAILED=1
-  check "/menu/" "Espresso" || RUN_FAILED=1
-  check "/about/" "" || RUN_FAILED=1
-  check "/contact/" "Send" || RUN_FAILED=1
-  check "/gallery/" "" || RUN_FAILED=1
-  check "/search/?q=coffee" "" || RUN_FAILED=1
-  check "/register/" "" || RUN_FAILED=1
-  check "/dashboard/" "Log in" || RUN_FAILED=1
-  check "/clean-bean/style.css" "" || RUN_FAILED=1
-  check "/App_Plugins/CafeInbox/umbraco-package.json" "Cafe.Section" || RUN_FAILED=1
-  check "/api/v1/menu/getMenu" "Espresso" || RUN_FAILED=1
-  STATUS="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$HTTP_PORT/no-such-page/")"
-  if [ "$STATUS" = "404" ]; then echo "  ok   /no-such-page/ is a 404"; else echo "  FAIL /no-such-page/ answered $STATUS"; RUN_FAILED=1; fi
+  "$ROOT/tools/check-site.sh" "$HTTP_PORT" || RUN_FAILED=1
 
   LOCKS="$(grep -c "database is locked" "$WORK/site.log" || true)"
   ERRORS="$(grep -c "\] \[*ERR\|ERR\]" "$WORK/site.log" || true)"
   echo "  log: $ERRORS error lines, $LOCKS mentions of 'database is locked'"
+  if [ "$LOCKS" != "0" ]; then cp "$WORK/site.log" "$ROOT/.artifacts/package-install-locked-$run.log"; fi
   if [ "$RUN_FAILED" != "0" ]; then FAILED=1; cp "$WORK/site.log" "$ROOT/.artifacts/package-install-failed-$run.log"; fi
 done
 

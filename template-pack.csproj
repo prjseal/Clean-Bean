@@ -24,7 +24,7 @@
     <AssemblyVersion>19.0.0</AssemblyVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="template\**\*" Exclude="template\**\bin\**;template\**\obj\**;template\**\.vs\**;template\**\node_modules\**;template\CleanBean\**;template\CleanBean.sln;template\**\umbraco\Data\**;template\**\umbraco\Logs\**;template\**\appsettings-schema*.json;template\**\appsettings.Local.json" />
+    <Content Include="template\**\*" Exclude="template\**\bin\**;template\**\obj\**;template\**\.vs\**;template\**\node_modules\**;template\CleanBean\**;template\CleanBean.sln;template\**\umbraco\Data\**;template\**\umbraco\Logs\**;template\**\appsettings-schema*.json;template\**\appsettings.Local.json;template\**\*.log;template\CleanBean.Site\Controllers\PackageController.cs" />
     <Compile Remove="**\*" />
     <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="template\images\logo.png" Pack="true" PackagePath="\" />

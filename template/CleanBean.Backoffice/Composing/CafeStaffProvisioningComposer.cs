@@ -26,8 +26,8 @@ public class CafeStaffProvisioningComposer : IComposer
     public void Compose(IUmbracoBuilder builder)
     {
         // Twice, for the same reason as MembershipProvisioningComposer: once
-        // while the site starts and nothing else is writing to the database,
-        // and again after it has started, retrying on a SQLite lock error.
+        // while the site starts, before it takes requests, and again after it
+        // has started, when the first pass could not finish.
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, CafeStaffProvisioningHandler>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, CafeStaffProvisioningHandler>();
     }
@@ -64,15 +64,27 @@ public class CafeStaffProvisioningHandler :
             return;
         }
 
-        try
+        // A lock error here means another connection committed between this
+        // one's read and its write. A new attempt reads afresh, so try again
+        // straight away before leaving it to the second pass.
+        for (var attempt = 1; ; attempt++)
         {
-            await EnsureStaffGroupAsync();
-            await EnsureAdminsHaveSectionAsync();
-        }
-        catch (Exception ex)
-        {
-            // Never stop the site starting. The second pass tries again.
-            _logger.LogWarning(ex, "Café staff provisioning could not finish while the site was starting. It runs again once the site has started.");
+            try
+            {
+                await EnsureStaffGroupAsync();
+                await EnsureAdminsHaveSectionAsync();
+                return;
+            }
+            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
+            {
+                _logger.LogWarning("Café staff provisioning hit a locked database while the site was starting (attempt {Attempt}); trying again.", attempt);
+            }
+            catch (Exception ex)
+            {
+                // Never stop the site starting. The second pass tries again.
+                _logger.LogWarning(ex, "Café staff provisioning could not finish while the site was starting. It runs again once the site has started.");
+                return;
+            }
         }
     }
 
@@ -83,8 +95,8 @@ public class CafeStaffProvisioningHandler :
             return;
         }
 
-        // Same startup SQLite lock race as membership provisioning: retry the
-        // whole (idempotent) job while the index rebuild holds the write lock.
+        // The search index rebuild can hold SQLite's write lock just after a
+        // first start, so retry the whole (idempotent) job on a lock error.
         for (var attempt = 1; ; attempt++)
         {
             try

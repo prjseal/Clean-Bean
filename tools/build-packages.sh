@@ -79,7 +79,7 @@ mkdir -p "$OUT"
 for project in CleanBean.Core CleanBean.Membership CleanBean.Backoffice CleanBean.Headless CleanBean; do
   dotnet pack "$ROOT/template/$project/$project.csproj" -c Release --nologo -v quiet -p:Version="$VERSION" -o "$OUT"
 done
-dotnet pack "$ROOT/template-pack.csproj" -c Release --nologo -v quiet -p:Version="$VERSION" -o "$OUT"
+dotnet pack "$ROOT/template-pack.csproj" -c Release --nologo -v quiet -p:PackageVersion="$VERSION" -o "$OUT"
 
 echo "Packages:"
 ls -1 "$OUT"

@@ -7,6 +7,7 @@ using Umbraco.Cms.Core.Migrations;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Scoping;
 using Umbraco.Cms.Core.Services;
+using CleanBean.Core.Composing;
 using Umbraco.Cms.Infrastructure.Migrations;
 using Umbraco.Cms.Infrastructure.Migrations.Upgrade;
 
@@ -27,6 +28,8 @@ public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoAppli
 {
     // Not "CleanBean": that is the name of the package's own import plan.
     public const string PlanName = "CafeTables";
+
+    private const int MaxAttempts = 4;
 
     private readonly IMigrationPlanExecutor _executor;
     private readonly ICoreScopeProvider _scopeProvider;
@@ -59,8 +62,30 @@ public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoAppli
             .To<AddOrderTable>("cleanbean-order")
             .To<AddMessageTable>("cleanbean-message");
 
+        // The upgrader reports a failed step in its result: it does not throw.
+        // A step can fail on a first start with SQLite's "database is locked",
+        // when another connection commits between this one's read and its
+        // write. A new attempt reads afresh, so it is tried a few times.
         var upgrader = new Upgrader(plan);
-        await upgrader.ExecuteAsync(_executor, _scopeProvider, _keyValueService);
-        _logger.LogInformation("Café tables migration: plan '{Plan}' is up to date.", PlanName);
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        {
+            ExecutedMigrationPlan result = await upgrader.ExecuteAsync(_executor, _scopeProvider, _keyValueService);
+            if (result.Successful)
+            {
+                _logger.LogInformation("Café tables migration: plan '{Plan}' is up to date.", PlanName);
+                return;
+            }
+
+            if (result.Exception is not null && StartupDatabase.IsLocked(result.Exception) && attempt < MaxAttempts)
+            {
+                _logger.LogWarning("Café tables migration hit a locked database (attempt {Attempt} of {MaxAttempts}); trying again.", attempt, MaxAttempts);
+                continue;
+            }
+
+            // Without its tables the site cannot store messages or orders, so
+            // stop the start: the next start runs the remaining steps.
+            throw new InvalidOperationException(
+                $"The '{PlanName}' migration plan failed at state '{result.FinalState}'.", result.Exception);
+        }
     }
 }
