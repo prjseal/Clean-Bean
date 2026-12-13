@@ -1,0 +1,100 @@
+/* ----- Dashboard ----- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 24px;
+}
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+.dashboard-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.dashboard-card__header h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -.01em;
+}
+.dashboard-card__order {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -.01em;
+}
+.dashboard-card__preview {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.dashboard-card__preview strong { color: var(--ink); }
+.dashboard-card__meta {
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-top: 8px;
+}
+.dashboard-card__cta {
+  align-self: flex-start;
+  margin-top: 22px;
+}
+.dashboard-card__status {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: 12px;
+  min-height: 1.2em;
+}
+
+/* Tier 1 only: the Recent orders card spans both columns. */
+.dashboard-card--wide { grid-column: 1 / -1; }
+.order-list { display: flex; flex-direction: column; }
+.order-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1.5px solid var(--ink);
+}
+.order-list__item:first-child { border-top: none; padding-top: 0; }
+.order-list__drink {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+}
+.order-list__item .dashboard-card__meta { margin-top: 4px; }
+/* Status chips: ink outline while waiting, accent fill when it's ready to
+   collect, muted once collected. Text colours keep AA contrast on paper. */
+.order-status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.order-status--ready { background: var(--accent); }
+.order-status--collected { border-color: var(--ink-muted); color: var(--body-muted); }
+
+.dashboard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1.5px solid var(--ink);
+}
+
+@media (max-width: 767px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+

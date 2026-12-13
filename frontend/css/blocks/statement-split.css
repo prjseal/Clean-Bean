@@ -1,0 +1,33 @@
+/* Block 05 — statement split: asymmetric 12 columns, baseline-aligned */
+.statement-split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px 32px;
+  align-items: end;
+}
+.statement-split__claim {
+  grid-column: 1 / 8;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.statement-split__body {
+  grid-column: 9 / 13;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--body-muted);
+}
+/* Variation: mirrored — body left, claim right */
+.statement-split--flip .statement-split__claim { grid-column: 6 / 13; grid-row: 1; }
+.statement-split--flip .statement-split__body { grid-column: 1 / 5; grid-row: 1; }
+
+@media (max-width: 767px) {
+  .statement-split { gap: 20px; }
+  .statement-split__claim,
+  .statement-split__body,
+  .statement-split--flip .statement-split__claim,
+  .statement-split--flip .statement-split__body { grid-column: 1 / -1; grid-row: auto; }
+}

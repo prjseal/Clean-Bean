@@ -1,0 +1,42 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<HeroBento>>
+@{
+    var content = Model.Content;
+    var images = content.Images?.ToList() ?? new List<MediaWithCrops>();
+    var heading = content.Heading;
+    var copy = content.Copy;
+    var flip = (Model.Settings as HeroBentoSettings)?.Flip == true;
+
+    var isFirstRootBlock = ViewData["isFirstRootBlock"] as bool? ?? false;
+    var isPageH1 = isFirstRootBlock && Umbraco.AssignedContentItem?.ContentType.Alias == "homePage";
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="hero-bento@(flip ? " hero-bento--flip" : "")" aria-labelledby="@headingId">
+  <div class="hero-bento__title-cell">
+    @if (isPageH1)
+    {
+        <h1 id="@headingId" class="hero-bento__title">@heading.NewlinesToBreaks()</h1>
+    }
+    else
+    {
+        <h2 id="@headingId" class="hero-bento__title">@heading.NewlinesToBreaks()</h2>
+    }
+    @if (!string.IsNullOrWhiteSpace(copy))
+    {
+        <p class="hero-bento__sub">@copy</p>
+    }
+  </div>
+  @if (images.Count > 0)
+  {
+      <figure class="hero-bento__cell hero-bento__cell--a">
+        @await Html.PartialAsync("Shared/_ResponsiveImage", images[0], new ViewDataDictionary(ViewData) { ["widths"] = new[] { 480, 800, 1200 }, ["sizes"] = "(max-width: 767px) 100vw, 60vw" })
+      </figure>
+  }
+  @if (images.Count > 1)
+  {
+      <figure class="hero-bento__cell hero-bento__cell--b">
+        @await Html.PartialAsync("Shared/_ResponsiveImage", images[1], new ViewDataDictionary(ViewData) { ["widths"] = new[] { 480, 800, 1264 }, ["sizes"] = "(max-width: 767px) 100vw, 60vw" })
+      </figure>
+  }
+</section>

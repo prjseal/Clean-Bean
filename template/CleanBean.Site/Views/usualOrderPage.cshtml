@@ -1,0 +1,161 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<UsualOrderPage>
+@inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
+@using System.Globalization
+@using CleanBean.Membership.Controllers
+@{
+    // Real "your usual" persistence via UsualOrderSurfaceController — the
+    // form posts to the member's own node (6 usual* properties on the
+    // Member type) and the controls pre-select the saved values. Until a
+    // member saves once, the controls sit on Tier 0's demo defaults.
+    // Ordering (and its pickup time) lives on the separate Place Order
+    // page — this page only saves preferences.
+    ViewData["header"] = "member";
+
+    var currentMember = await MemberManager.GetCurrentMemberAsync();
+    var publishedMember = currentMember is null ? null : MemberManager.AsPublishedMember(currentMember);
+
+    var eyebrow = Model.Eyebrow;
+    if (string.IsNullOrWhiteSpace(eyebrow)) { eyebrow = "Your usual"; }
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = "Set up your usual"; }
+    var subtitle = Model.Subtitle;
+    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Save your drink, milk, size, and extras."; }
+
+    // The member is read by alias on purpose: UsualOrderSurfaceController writes
+    // these properties with SetValue on IMember, which has no typed model.
+    var savedDrink = publishedMember?.Value<string>("usualDrink");
+    var hasUsual = !string.IsNullOrWhiteSpace(savedDrink);
+    var milk = hasUsual ? publishedMember!.Value<string>("usualMilk") : "Oat";
+    var size = hasUsual ? publishedMember!.Value<string>("usualSize") : "Regular";
+    var extraShot = !hasUsual || publishedMember!.Value<bool>("usualExtraShot");
+    var addBake = !hasUsual || publishedMember!.Value<bool>("usualAddBake");
+    var notes = hasUsual ? publishedMember!.Value<string>("usualNotes") : null;
+
+    // The drink options are the real drinks menu: the Menu page's
+    // drinksCategories blocks, each category a fieldset of MenuItem Library
+    // elements. Radio values are element key GUIDs; the saved usualDrink may
+    // be a GUID (post-change saves) or a legacy display name.
+    var drinkCategories = Model.DrinkCategories();
+    var allDrinks = drinkCategories.SelectMany(c => c.Items).ToList();
+
+    IPublishedElement? selectedDrink = null;
+    if (hasUsual)
+    {
+        selectedDrink = Guid.TryParse(savedDrink, out var savedKey)
+            ? allDrinks.FirstOrDefault(d => d.Key == savedKey)
+            : allDrinks.FirstOrDefault(d => d.Name == savedDrink);
+    }
+    selectedDrink ??= allDrinks.FirstOrDefault(d => d.Name == "Flat White") ?? allDrinks.FirstOrDefault();
+
+    var savedDrinkName = hasUsual
+        ? Guid.TryParse(savedDrink, out var summaryKey) ? Model.FindDrink(summaryKey)?.Name : savedDrink
+        : null;
+
+    // Shared with UsualOrderSurfaceController's server-side allowlist —
+    // change the options there, not here.
+    var milkOptions = CleanBean.Core.UsualOrderOptions.Milk;
+    var sizeOptions = CleanBean.Core.UsualOrderOptions.Size;
+
+    var saved = TempData["UsualSaved"] is not null;
+    var notesError = ViewData.FieldError("Notes");
+    var drinkError = ViewData.FieldError("Drink");
+    var formError = ViewData.FormError();
+}
+<main id="main" class="member-main">
+
+  <div class="member-intro">
+    <p class="section-label">@eyebrow</p>
+    <h1 class="member-title">@pageTitle</h1>
+    <p class="member-subtitle">@subtitle</p>
+  </div>
+
+  <section class="usual-card" aria-labelledby="usual-card-eyebrow">
+    <p class="usual-card__eyebrow" id="usual-card-eyebrow">Currently saved</p>
+    @await Html.PartialAsync("Site/_UsualSummary", publishedMember, new ViewDataDictionary(ViewData)
+    {
+        ["summaryClass"] = "usual-card__summary",
+        ["noteClass"] = "usual-card__note",
+        ["drinkName"] = savedDrinkName,
+    })
+  </section>
+
+  @using (Html.BeginUmbracoForm<UsualOrderSurfaceController>(nameof(UsualOrderSurfaceController.HandleSaveUsual), null, new { @class = "usual-form", id = "usual-form", novalidate = "novalidate" }))
+  {
+    @if (drinkCategories.Count == 0)
+    {
+      @* Can't happen on a seeded site, but a content gap shouldn't 500 or render an empty radio group.
+         Not a .usual-form__status — member.js grabs the form's first status line for its submit feedback. *@
+      <p class="usual-card__note">The drinks menu isn't available right now — check back soon.</p>
+    }
+    else
+    {
+      <div id="drink-options">
+        @foreach (var (categoryTitle, categoryItems) in drinkCategories)
+        {
+          <fieldset class="field-group">
+            <legend class="field-group__legend">@categoryTitle</legend>
+            <div class="option-list">
+              @foreach (var item in categoryItems)
+              {
+                var isSelected = selectedDrink is not null && item.Key == selectedDrink.Key;
+                var price = ((MenuItem)item).Price.ToString("0.00", CultureInfo.InvariantCulture);
+                <label class="option@(isSelected ? " is-selected" : null)">
+                  <input type="radio" name="drink" value="@item.Key.ToString("D")" checked="@isSelected">
+                  <span class="option__name">@item.Name</span>
+                  <span class="option__price">@price</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+        <p class="field__error" id="usual-drink-error" role="alert" hidden="@(drinkError is null)">@drinkError</p>
+      </div>
+    }
+
+    <div class="usual-form__row">
+      <div class="field">
+        <label class="field__label" for="usual-milk">Milk</label>
+        <select class="field__input" id="usual-milk" name="milk">
+          @foreach (var option in milkOptions)
+          {
+            <option selected="@(option == milk)">@option</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="usual-size">Size</label>
+        <select class="field__input" id="usual-size" name="size">
+          @foreach (var option in sizeOptions)
+          {
+            <option selected="@(option == size)">@option</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="field field--checkbox">
+      <input type="checkbox" id="usual-extra-shot" name="extra-shot" value="true" checked="@extraShot">
+      <label for="usual-extra-shot">Add an extra shot</label>
+    </div>
+
+    <div class="field field--checkbox">
+      <input type="checkbox" id="usual-bake" name="add-bake" value="true" checked="@addBake">
+      <label for="usual-bake">Add a Morning Bake</label>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="usual-notes">Notes for the barista <span class="field__label-optional">(optional)</span></label>
+      <textarea class="field__input" id="usual-notes" name="notes" rows="3" placeholder="e.g. allergy notes, cup preferences…"
+                aria-invalid="@(notesError is null ? null : "true")"
+                aria-describedby="@(notesError is null ? null : "usual-notes-error")">@notes</textarea>
+      <p class="field__error" id="usual-notes-error" role="alert" hidden="@(notesError is null)">@notesError</p>
+    </div>
+
+    <button class="btn btn--ink usual-form__submit" type="submit">
+      <span class="btn__label">Save as my usual</span>
+    </button>
+    <p class="usual-form__status@(saved ? " usual-form__status--success" : null)" role="status" aria-live="polite">@(formError ?? (saved ? "Saved as your usual." : null))</p>
+  }
+
+</main>

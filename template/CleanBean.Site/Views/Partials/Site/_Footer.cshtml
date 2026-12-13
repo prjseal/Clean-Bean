@@ -1,0 +1,25 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models
+@{
+    var siteSettings = Model?.RootChild<SiteSettings>();
+    var legalLinks = siteSettings?.LegalLinks;
+    var tagline = siteSettings?.Tagline ?? "Simple coffee, done properly.";
+}
+<footer class="site-footer">
+  <span class="site-footer__brand">
+    @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "site-footer__mark", ["width"] = "30", ["height"] = "26", ["fill"] = "var(--footer-muted)", ["steam"] = false })
+    © @DateTime.Now.Year Clean Bean
+  </span>
+  <nav class="site-footer__legal" aria-label="@Umbraco.GetDictionaryValueOrDefault("Navigation.Legal", "Legal")">
+    <ul>
+      @if (legalLinks is not null)
+      {
+          foreach (var link in legalLinks)
+          {
+              <li><a href="@link.Url">@link.Name</a></li>
+          }
+      }
+    </ul>
+  </nav>
+  <span>@tagline</span>
+</footer>

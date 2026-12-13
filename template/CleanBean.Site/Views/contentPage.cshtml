@@ -1,0 +1,79 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentPage>
+@using Umbraco.Cms.Core.Models.Blocks
+@{
+    // Shell heuristic: "page" when every root block is one of the
+    // legal-page/Gallery-node vocabulary (contentSection/faq/cta/gallery),
+    // else "bands" (the Sections node). Inference, not data — a future
+    // composition that misfires it gets an explicit shell-override property,
+    // not a renderer hack (plan §6 risk).
+    var pageContent = Model.PageContent;
+    var pageShellAliases = new HashSet<string> { "contentSection", "faq", "cta", "gallery" };
+    var isPageShell = pageContent is null || pageContent.All(b => pageShellAliases.Contains(b.Content.ContentType.Alias));
+    var shell = isPageShell ? "page" : "bands";
+
+    ViewData["header"] = "public";
+    ViewData["shell"] = shell;
+
+    var eyebrow = Model.Eyebrow;
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = Model.Name; }
+    var subtitle = Model.Subtitle;
+    var lastUpdated = Model.LastUpdated;
+    var hasLastUpdated = lastUpdated != default;
+
+    var hasGallery = pageContent?.Any(b => b.Content.ContentType.Alias == "gallery") == true;
+}
+@* Page-shell pages without a photo grid (the legal pages) get the centred reading column. *@
+<main id="main" class="@(shell == "page" ? (hasGallery ? "menu-page" : "menu-page menu-page--reading") : "sections-page")">
+
+  @if (shell == "bands")
+  {
+      <div class="sections-intro">
+        <div class="menu-page-intro">
+          @if (!string.IsNullOrWhiteSpace(eyebrow))
+          {
+              <p class="section-label">@eyebrow</p>
+          }
+          <h1 class="menu-page-intro__title">@pageTitle</h1>
+          @if (!string.IsNullOrWhiteSpace(subtitle))
+          {
+              <p class="menu-page-intro__subtitle">@subtitle</p>
+          }
+          @if (hasLastUpdated)
+          {
+              <p class="menu-page-intro__meta">Last updated <time datetime="@lastUpdated.ToString("yyyy-MM-dd")">@lastUpdated.ToString("d MMMM yyyy")</time></p>
+          }
+        </div>
+      </div>
+  }
+  else
+  {
+      <div class="menu-page-intro">
+        @if (!string.IsNullOrWhiteSpace(eyebrow))
+        {
+            <p class="section-label">@eyebrow</p>
+        }
+        <h1 class="menu-page-intro__title">@pageTitle</h1>
+        @if (!string.IsNullOrWhiteSpace(subtitle))
+        {
+            <p class="menu-page-intro__subtitle">@subtitle</p>
+        }
+        @if (hasLastUpdated)
+        {
+            <p class="menu-page-intro__meta">Last updated <time datetime="@lastUpdated.ToString("yyyy-MM-dd")">@lastUpdated.ToString("d MMMM yyyy")</time></p>
+        }
+      </div>
+  }
+
+  @await Html.GetBlockGridHtmlAsync(Model.PageContent)
+
+  @if (hasGallery)
+  {
+      @await Html.PartialAsync("StructuredData/_ImageGallery")
+  }
+  else
+  {
+      @await Html.PartialAsync("StructuredData/_WebPage")
+  }
+
+</main>

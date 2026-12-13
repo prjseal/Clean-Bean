@@ -1,0 +1,58 @@
+/* Self-hosted web fonts — derived from the latin-subset variable woff2
+   files Google Fonts serves for this site's two families, downloaded once
+   into 00-html-css-js/fonts/ and declared here instead of the old
+   fonts.googleapis.com stylesheet <link>. Self-hosting removes the
+   render-blocking third-party CSS request (and the third party itself —
+   privacy.html/cookies.html reflect this; keep them in sync if fonts ever
+   change). One file per family replaces what looked like seven weights of
+   Google-served CSS.
+
+   Both files were then slimmed with fontTools for the Lighthouse-100 work
+   (fonts sit on the LCP critical path; every KB counts under simulated
+   4G). Reproduce from the Google-served latin woff2 files with:
+
+     python3 -m fontTools.varLib.instancer bricolage.woff2 opsz=36 wght=500:800 -o out.woff2
+     pyftsubset out.woff2 --unicodes="U+0020-007E,U+00A0-00FF,U+0152-0153,U+2013-2014,U+2018-2019,U+201C-201D,U+2026" --layout-features='*' --flavor=woff2 --output-file=bricolage-grotesque-latin.woff2
+     python3 -m fontTools.varLib.instancer hanken.woff2 wght=400:700 -o hanken-grotesk-latin.woff2
+
+   Two deliberate trade-offs, both revertible by re-downloading the
+   originals: (1) weight ranges are cut to what the site uses (Bricolage
+   500–800, Hanken 400–700); (2) Bricolage's optical-size axis is PINNED
+   at opsz=36 — halving the file — so very large display text renders a
+   touch wider/rounder and tiny text a touch lighter than true optical
+   sizing would. It stays unmistakably Bricolage at every size the site
+   uses; the drift only shows in a direct A/B. Bricolage is also
+   glyph-subset to Latin-1 + typographic punctuation — safe because it's
+   the display face and headings are site-authored; Hanken (which renders
+   user-typed member content) keeps the full latin subset.
+
+   URLs are root-absolute (/fonts/…) on purpose: esbuild leaves absolute
+   paths untouched when bundling to style.css at the site root
+   (build:css passes --external:/fonts/* for exactly this), and every
+   way this site is served (Netlify publish dir, the a11y/lighthouse/
+   screenshot tool servers, python3 -m http.server from 00-html-css-js/)
+   treats 00-html-css-js/ as the document root.
+
+   font-display: swap matches the old &display=swap behavior: text paints
+   immediately in the fallback, then swaps. unicode-range means anything
+   outside each file's coverage falls back to system fonts rather than
+   rendering tofu. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 500 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0152-0153, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

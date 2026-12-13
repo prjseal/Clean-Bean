@@ -1,0 +1,120 @@
+/* ===== Logo variations (brand reference page) ===== */
+.logo-lab-main {
+  padding: 64px var(--page-inset) 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.logo-lab-intro { max-width: 640px; }
+.logo-lab-intro .section-label { margin-bottom: 14px; }
+.logo-lab-intro__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+.logo-lab-intro__subtitle { font-size: 16px; line-height: 1.6; color: var(--body-muted); }
+
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+}
+
+.logo-variant {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.logo-variant__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 32px 24px;
+  background: var(--paper);
+}
+.logo-variant__stage--ink { background: var(--ink); }
+
+.logo-variant__body { padding: 22px 24px 26px; border-top: 2px solid var(--ink); }
+.logo-variant__index {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+.logo-variant__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -.01em;
+  margin-bottom: 8px;
+}
+.logo-variant__desc { font-size: 14px; line-height: 1.55; color: var(--body-muted); }
+.logo-variant__use { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 12px; }
+.logo-variant__use span { font-weight: 400; color: var(--body-muted); }
+
+.lockup { display: flex; align-items: center; gap: 14px; }
+.lockup--reverse { flex-direction: row-reverse; }
+/* The full mark's steam wisps pad its top with near-empty space, so its
+   inked cup shape sits visually lower than the wordmark once flexbox
+   centers the two boxes on their true geometric middle; nudge it up to
+   optically match the wordmark's cap-height. */
+.lockup__mark--tall { transform: translateY(-3px); }
+.lockup--stacked { flex-direction: column; text-align: center; gap: 10px; }
+.lockup--compact { gap: 8px; }
+.lockup--hero { flex-direction: column; text-align: center; gap: 14px; }
+.lockup--badge { gap: 16px; }
+.lockup--display { gap: 10px; }
+
+.lockup__word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.lockup--stacked .lockup__word { font-size: 18px; }
+.lockup--compact .lockup__word { font-size: 14px; }
+.lockup--hero .lockup__word { font-size: 30px; }
+.lockup--on-ink .lockup__word { color: var(--paper); }
+.lockup--display .lockup__word {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: .04em;
+  font-size: 24px;
+}
+
+.lockup__tagline {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lockup__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+@media (max-width: 1199px) {
+  .logo-lab-main { padding: 48px var(--gutter) 64px; gap: 36px; }
+}
+
+@media (max-width: 767px) {
+  .logo-grid { grid-template-columns: 1fr; }
+  .logo-lab-intro__title { font-size: 32px; }
+}
+

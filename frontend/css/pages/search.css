@@ -1,0 +1,84 @@
+/* ===== Search (Tier 1's /search page only — Tier 0 has no search page) ===== */
+/* The query field and its button on one row, the button aligned to the
+   input's baseline; stacks below the 767px breakpoint. Reuses the .field
+   pattern unchanged. */
+.search-form { display: flex; align-items: flex-end; gap: 12px; }
+.search-form .field { flex: 1; }
+.search-results__count { margin-top: 20px; }
+
+/* Filter buttons: real submit buttons (form="search-form", name="type"), so
+   choosing one is a GET request. aria-current marks the active filter. */
+.search-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.search-filters__button {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover { background: var(--ink); color: var(--paper); }
+  &[aria-current="true"] { background: var(--ink); color: var(--paper); }
+}
+
+/* Page results as cards. */
+.search-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.search-card {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.search-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+
+  &:hover { text-decoration: underline; }
+}
+.search-card__description { margin-top: 8px; font-size: 15px; color: var(--body-muted); }
+.search-card__url { margin-top: 10px; font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
+
+/* "See all N pages →" — a submit button styled as a text link. */
+.search-more {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+}
+.search-paging { margin-top: 16px; }
+
+/* Menu results: a small category heading per group, and rows without the
+   Menu page's 01/02/03 numbers (_MenuRow's hideIndex). */
+.search-category {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent-text);
+  margin: 28px 0 8px;
+
+  & a { color: inherit; }
+  & a:hover { text-decoration: underline; }
+}
+.menu-row--no-index { grid-template-columns: minmax(0, 1fr) auto; }
+
+@media (max-width: 767px) {
+  .search-form { flex-direction: column; align-items: stretch; }
+}

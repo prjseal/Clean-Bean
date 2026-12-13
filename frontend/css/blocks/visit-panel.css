@@ -1,0 +1,42 @@
+/* Block 12 — visit panel: named template areas */
+.visit-panel {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "label   hours"
+    "address hours"
+    "cta     hours";
+  gap: 0 48px;
+}
+.visit-panel__label { grid-area: label; margin-bottom: 18px; }
+.visit-panel__address {
+  grid-area: address;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.visit-panel__hours { grid-area: hours; font-size: 16px; line-height: 2; font-weight: 500; }
+.visit-panel__hours-row { display: flex; justify-content: space-between; max-width: 300px; }
+.visit-panel__hours-row dd { color: var(--ink-muted); }
+.visit-panel__cta { grid-area: cta; align-self: end; justify-self: start; margin-top: 28px; }
+/* Variation: mirrored — hours pinned on the left */
+.visit-panel--flip {
+  grid-template-columns: 1fr 1.2fr;
+  grid-template-areas:
+    "hours label"
+    "hours address"
+    "hours cta";
+}
+
+@media (max-width: 767px) {
+  .visit-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas: "label" "address" "hours" "cta";
+  }
+  .visit-panel__hours { margin-top: 20px; }
+}

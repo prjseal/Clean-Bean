@@ -1,0 +1,100 @@
+/* ----- Messages ----- */
+.message-thread {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.message-thread__list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 32px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+/* Tier 1: a member with no messages yet sees a prompt, not an empty box. */
+.message-thread__list:empty { display: none; }
+.message-thread__empty { padding: 32px; font-size: 15px; line-height: 1.6; color: var(--body-muted); }
+.message { display: flex; gap: 12px; max-width: 100%; }
+.message--member {
+  flex-direction: row-reverse;
+  text-align: right;
+
+  .message__avatar { background: var(--accent); color: var(--ink); }
+  .message__meta { justify-content: flex-end; }
+}
+
+.message__avatar {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.message__bubble { max-width: 78%; }
+.message__meta {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.message__bubble .message__body {
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+}
+/* Must stay declared after .message__bubble .message__body above — equal
+   specificity, source order decides which background/color wins */
+.message--member .message__body {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.message-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 2px solid var(--ink);
+}
+.message-compose__input {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+}
+.message-compose__send { flex-shrink: 0; }
+.message-compose__status {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0 24px 18px;
+  min-height: 1.2em;
+}
+
+@media (max-width: 767px) {
+  .message-thread__list { padding: 22px; }
+  .message-compose { padding: 16px; }
+  .message-compose__status { padding: 0 16px 16px; }
+  .message__bubble { max-width: 88%; }
+}

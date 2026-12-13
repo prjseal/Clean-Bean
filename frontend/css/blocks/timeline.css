@@ -1,0 +1,38 @@
+/* Block 13 — timeline: one grid for the whole list; each li joins it via
+   display: contents so both columns share tracks down every row */
+.timeline {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.timeline__row { display: contents; }
+.timeline__time,
+.timeline__event { padding: 18px 0; border-top: 1.5px solid var(--ink); }
+.timeline__row:last-child .timeline__time,
+.timeline__row:last-child .timeline__event { border-bottom: 1.5px solid var(--ink); }
+.timeline__time {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent-text);
+  padding-top: 22px;
+}
+.timeline__event {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -.01em;
+}
+.timeline__note {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--body-muted);
+}
+/* Variation: compact rows — times and events only, no notes */
+.timeline--compact .timeline__time,
+.timeline--compact .timeline__event { padding: 12px 0; }
+.timeline--compact .timeline__time { padding-top: 15px; }
+.timeline--compact .timeline__event { font-size: 17px; }

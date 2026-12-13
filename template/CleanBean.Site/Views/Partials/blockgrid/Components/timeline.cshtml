@@ -1,0 +1,32 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Timeline>>
+@{
+    var rows = Model.Areas.FirstOrDefault(a => a.Alias == "rows");
+    var compact = (Model.Settings as TimelineSettings)?.Compact == true;
+    var listClass = "timeline" + (compact ? " timeline--compact" : "");
+    var isPage = (ViewData["shell"] as string ?? "bands") == "page";
+}
+<section class="@(isPage ? "page-section" : "band")" aria-label="A day at Clean Bean">
+  <ol class="@listClass" role="list">
+    @if (rows is not null)
+    {
+        foreach (var row in rows)
+        {
+            var rowContent = (TimelineItem)row.Content;
+            var time = rowContent.Time;
+            var eventText = rowContent.Event;
+            var note = rowContent.Note;
+            <li class="timeline__row">
+              <span class="timeline__time">@time</span>
+              <span class="timeline__event">
+                @eventText
+                @if (!compact && !string.IsNullOrWhiteSpace(note))
+                {
+                    <span class="timeline__note">@note</span>
+                }
+              </span>
+            </li>
+        }
+    }
+  </ol>
+</section>

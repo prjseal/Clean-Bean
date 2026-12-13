@@ -1,0 +1,44 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Hero>>
+@{
+    var content = Model.Content;
+    var image = content.Image;
+    var eyebrow = content.Eyebrow;
+    if (string.IsNullOrWhiteSpace(eyebrow))
+    {
+        eyebrow = Umbraco.AssignedContentItem?.RootChild<SiteSettings>()?.Tagline ?? "Simple coffee, done properly.";
+    }
+    var heading = content.Heading;
+
+    var isFirstRootBlock = ViewData["isFirstRootBlock"] as bool? ?? false;
+    var isHomePage = Umbraco.AssignedContentItem?.ContentType.Alias == "homePage";
+    var isPageH1 = isFirstRootBlock && isHomePage;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="hero" aria-labelledby="@headingId">
+  @if (image is not null)
+  {
+      @await Html.PartialAsync("Shared/_ResponsiveImage", image, new ViewDataDictionary(ViewData)
+      {
+          ["cssClass"] = "hero__image",
+          ["widths"] = new[] { 480, 800, 1168 },
+          ["sizes"] = "(max-width: 767px) 100vw, 75vw",
+          ["eager"] = isFirstRootBlock,
+          ["fetchPriorityHigh"] = isFirstRootBlock,
+      })
+  }
+  <div class="hero__overlay" aria-hidden="true"></div>
+  <div class="hero__content">
+    @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "hero__mark", ["width"] = "72", ["height"] = "63", ["fill"] = "var(--paper)", ["steam"] = true })
+    <p class="hero__eyebrow">@eyebrow</p>
+    @if (isPageH1)
+    {
+        <h1 id="@headingId" class="hero__title">@heading.NewlinesToBreaks()</h1>
+    }
+    else
+    {
+        <h2 id="@headingId" class="hero__title">@heading.NewlinesToBreaks()</h2>
+    }
+  </div>
+</section>

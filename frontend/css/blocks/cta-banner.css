@@ -1,0 +1,27 @@
+/* Block 15 — banner CTA: flexible text track + auto button track */
+.cta-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 48px;
+  align-items: center;
+}
+.cta-banner__heading {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.cta-banner__body { margin-top: 10px; font-size: 16px; font-weight: 500; }
+/* Variation: stacked and centered */
+.cta-banner--center {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 24px;
+}
+
+@media (max-width: 767px) {
+  .cta-banner { grid-template-columns: 1fr; justify-items: start; }
+  .cta-banner--center { justify-items: center; }
+}

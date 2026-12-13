@@ -1,0 +1,30 @@
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<HeroSplit>>
+@{
+    var content = Model.Content;
+    var image = content.Image;
+    var heading = content.Heading;
+    var copy = content.Copy;
+    var flip = (Model.Settings as HeroSplitSettings)?.Flip == true;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="hero-split@(flip ? " hero-split--flip" : "")" aria-labelledby="@headingId">
+  <div class="hero-split__content">
+    <h2 id="@headingId" class="hero-split__title">@heading.NewlinesToBreaks()</h2>
+    @if (!string.IsNullOrWhiteSpace(copy))
+    {
+        <p class="hero-split__sub">@copy</p>
+    }
+  </div>
+  @if (image is not null)
+  {
+      <figure class="hero-split__figure">
+        @await Html.PartialAsync("Shared/_ResponsiveImage", image, new ViewDataDictionary(ViewData)
+        {
+            ["widths"] = new[] { 480, 800, 1264 },
+            ["sizes"] = "(max-width: 767px) 100vw, 60vw",
+        })
+      </figure>
+  }
+</section>

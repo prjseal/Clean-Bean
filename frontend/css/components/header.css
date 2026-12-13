@@ -1,0 +1,128 @@
+/* ===== Header / nav ===== */
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px var(--page-inset);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand__word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+/* Same optical-centering fix as .lockup__mark--tall (see logo-variations
+   CSS section below): the steam wisps pad the mark's viewBox top with
+   near-empty space, so its inked cup sits visually lower than the
+   wordmark once flexbox centers the two on their true geometric middle. */
+.brand__mark--tall { transform: translateY(-3px); }
+
+/* Holds only the mobile nav toggle, so it renders only ≤767px */
+.site-header__right { display: none; align-items: center; gap: 18px; order: 3; margin-left: auto; }
+
+.site-nav {
+  order: 2;
+  margin-left: auto; /* one header row: brand left, nav right, centered on the same line */
+}
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Submenu (WAI disclosure-nav pattern): the parent stays a real link, the
+   adjacent chevron button owns the open state via aria-expanded, and CSS
+   reads that state through :has() — a dropdown panel here on desktop, an
+   inline accordion inside the mobile overlay (see the 767px query). */
+.site-nav li { position: relative; }
+.site-nav__parent { display: flex; align-items: center; gap: 6px; }
+.submenu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+.submenu-toggle__chevron { display: block; }
+.submenu-toggle[aria-expanded="true"] .submenu-toggle__chevron { transform: rotate(180deg); }
+.site-nav__sub {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translate(-50%, -6px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 132px;
+  padding: 16px 20px;
+  background: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px rgba(14, 23, 48, .25);
+  z-index: 40;
+}
+.site-nav li:has(.submenu-toggle[aria-expanded="true"]) > .site-nav__sub {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.site-nav__sub a { color: var(--paper); font-size: 14px; }
+.site-nav__sub :focus-visible { outline-color: var(--paper); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .submenu-toggle__chevron { transition: transform var(--dur-quick) var(--ease-out); }
+  .site-nav__sub {
+    transition: opacity var(--dur-quick) var(--ease-out),
+                transform var(--dur-quick) var(--ease-out),
+                visibility var(--dur-quick);
+  }
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav-toggle__box { display: flex; flex-direction: column; gap: 4px; }
+.nav-toggle__bar { width: 20px; height: 2px; background: var(--ink); display: block; }
+
+
+@media (max-width: 1199px) {
+  .site-header__inner { padding-top: 32px; padding-bottom: 32px; }
+}
+
+/* ===== Closed banner =====
+   One line above the header, shown by the Umbraco site when Site Settings'
+   "Show Closed Banner" is ticked (the words are the General.CurrentlyClosed
+   dictionary item). The static pages never show it. Paper on ink, like the
+   footer, so it reads as a notice rather than part of the page. */
+.closed-banner {
+  margin: 0;
+  padding: 12px var(--page-inset);
+  background: var(--ink);
+  color: var(--paper);
+  /* The accent edge keeps it apart from an ink hero below it, which is
+     where it lands under the fixed mobile header. */
+  border-bottom: 3px solid var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+  text-align: center;
+}

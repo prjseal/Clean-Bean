@@ -1,0 +1,29 @@
+/* Block 03 — statement hero: centered content column, type only */
+.hero-statement {
+  display: grid;
+  grid-template-columns: 1fr min(880px, 100%) 1fr;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  min-height: 420px;
+}
+.hero-statement > * { grid-column: 2; }
+.hero-statement__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: .95;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.hero-statement__sub { margin-top: 18px; font-size: 17px; color: var(--on-ink-body); }
+/* Variation: ranged left instead of centered */
+.hero-statement--left { justify-items: start; text-align: left; }
+
+@media (max-width: 1199px) {
+  .hero-statement { min-height: 360px; }
+}
+
+@media (max-width: 767px) {
+  .hero-statement { min-height: 320px; }
+}

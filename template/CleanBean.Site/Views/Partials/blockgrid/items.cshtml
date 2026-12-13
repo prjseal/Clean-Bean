@@ -1,0 +1,65 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<IEnumerable<BlockGridItem>>
+@functions {
+    // Consecutive ColumnSpan<12 items are Tier 0's one sub-12 pairing
+    // (VisitPanel + Newsletter) and share one <div class="visit-newsletter">;
+    // everything else renders standalone. ViewData["isFirstRootBlock"] drives
+    // the hero/heroStack eager-image contract. Keeps the stock try/catch
+    // "could not render" fallback.
+    async Task<IHtmlContent> RenderComponentAsync(BlockGridItem item, bool isFirstRootBlock)
+    {
+        var partialViewName = "blockgrid/Components/" + item.Content.ContentType.Alias;
+        var itemViewData = new ViewDataDictionary(ViewData) { ["isFirstRootBlock"] = isFirstRootBlock };
+        try
+        {
+            return await Html.PartialAsync(partialViewName, item, itemViewData);
+        }
+        catch (InvalidOperationException)
+        {
+            return new HtmlString(
+                "<p><strong>Could not render component of type: " + item.Content.ContentType.Alias + "</strong>" +
+                "<br/>This likely happened because the partial view <em>" + partialViewName + "</em> could not be found.</p>");
+        }
+    }
+
+    List<List<BlockGridItem>> GroupSub12Runs(List<BlockGridItem> items)
+    {
+        var groups = new List<List<BlockGridItem>>();
+        foreach (var item in items)
+        {
+            var lastGroup = groups.Count > 0 ? groups[groups.Count - 1] : null;
+            if (item.ColumnSpan < 12 && lastGroup is not null && lastGroup[0].ColumnSpan < 12)
+            {
+                lastGroup.Add(item);
+            }
+            else
+            {
+                groups.Add(new List<BlockGridItem> { item });
+            }
+        }
+        return groups;
+    }
+}
+@{
+    if (Model?.Any() != true) { return; }
+    var groups = GroupSub12Runs(Model.ToList());
+    var renderedCount = 0;
+}
+@foreach (var group in groups)
+{
+    if (group.Count > 1)
+    {
+        <div class="visit-newsletter">
+            @foreach (var item in group)
+            {
+                @await RenderComponentAsync(item, renderedCount == 0)
+                renderedCount++;
+            }
+        </div>
+    }
+    else
+    {
+        @await RenderComponentAsync(group[0], renderedCount == 0)
+        renderedCount++;
+    }
+}

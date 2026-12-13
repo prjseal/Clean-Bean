@@ -1,0 +1,56 @@
+/* ===== Prose (long-form text) ===== */
+/* .page-section__body is a per-paragraph class with no support for lists,
+   sub-headings, or mid-sentence links — fine for the short sections on
+   about/contact, not for policy pages. .prose is the wrapper for real
+   long-form copy (privacy.html, terms.html, etc.): it restores the list
+   styles and link treatment that base.css resets, scoped so the resets
+   keep doing their job everywhere else. */
+.prose {
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--body-muted);
+}
+/* Inside a reading page the column itself sets the width (menu-page.css). */
+.menu-page--reading .prose { max-width: none; }
+.prose p + p,
+.prose ul + p,
+.prose ol + p {
+  margin-top: 14px;
+}
+.prose ul,
+.prose ol {
+  margin-top: 14px;
+  padding-left: 22px;
+}
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 8px; }
+.prose li::marker { color: var(--ink-muted); }
+.prose a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* Class-driven per the project heading rule — the element can be an h3 (or
+   whatever level fits the page outline) and read identically. */
+.prose__heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-top: 28px;
+  margin-bottom: 10px;
+}
+.prose > .prose__heading:first-child { margin-top: 0; }
+
+@media (max-width: 767px) {
+  .prose__heading { font-size: 19px; }
+}

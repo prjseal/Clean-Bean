@@ -1,0 +1,74 @@
+/* ===== Sections catalog (sections.html) ===== */
+/* Every block's heading style is class-driven, never element-driven: the
+   same block can open a page (its heading is the h1) or sit mid-page (an
+   h2) and look identical. On this page the h1 is the intro's, so every
+   section heading is an h2.
+   The bare block classes deliberately carry no padding or background —
+   about.html/contact.html compose them inside a padded .menu-page main —
+   so their full-bleed band framing here is scoped under .sections-page.
+   Div-rooted blocks are the <section> themselves; list/figure-rooted
+   blocks (.feature-grid, .stats-band, .menu-cards, .mosaic, .timeline,
+   .pullquote) sit inside a plain section.band (section.gallery >
+   ul.gallery__grid precedent). The home page's own six sections keep
+   their index.html classes, which already own their padding. */
+
+.sections-intro { padding: 64px var(--page-inset) 0; }
+
+.sections-page > .hero-split,
+.sections-page > .hero-statement,
+.sections-page > .hero-bento,
+.sections-page > .statement-split,
+.sections-page > .media-overlap,
+.sections-page > .visit-panel,
+.sections-page > .faq-grid,
+.sections-page > .cta-banner,
+.sections-page > .band { padding: 72px var(--page-inset); }
+
+/* Paper bands rule against their neighbours */
+.sections-page > .hero-split,
+.sections-page > .hero-bento,
+.sections-page > .statement-split,
+.sections-page > .media-overlap,
+.sections-page > .visit-panel,
+.sections-page > .visit,
+.sections-page > .faq-grid,
+.sections-page > .band { border-top: 2px solid var(--ink); }
+
+/* Ink / accent surfaces — must stay after the border-top rule above
+   (equal specificity; later wins for border-top: none) */
+.sections-page > .hero-statement,
+.sections-page > .band--ink { background: var(--ink); color: var(--paper); border-top: none; }
+.sections-page > .cta-banner { background: var(--accent); color: var(--ink); }
+
+/* Hairline between adjacent same-surface base/variation pairs, so they
+   read as two sections rather than one tall band */
+.sections-page > .hero-statement + .hero-statement,
+.sections-page > .band--ink + .band--ink { border-top: 1px solid var(--on-ink-muted); }
+.sections-page > .cta-banner + .cta-banner { border-top: 1.5px solid var(--ink); }
+
+/* The photo hero runs full-bleed here, like index.html's .hero — so its
+   text follows the page inset (lining up with the logo and every other
+   band) rather than the card's own 48px padding */
+.sections-page > .hero-stack { border-radius: 0; }
+.sections-page > .hero-stack .hero-stack__content { padding-inline: var(--page-inset); }
+
+/* The menu-cards band's "View full menu" line */
+.band__footnote { margin-top: 24px; }
+
+@media (max-width: 1199px) {
+  .sections-intro,
+  .sections-page > .hero-split,
+  .sections-page > .hero-statement,
+  .sections-page > .hero-bento,
+  .sections-page > .statement-split,
+  .sections-page > .media-overlap,
+  .sections-page > .visit-panel,
+  .sections-page > .faq-grid,
+  .sections-page > .cta-banner,
+  .sections-page > .band {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .sections-intro { padding-bottom: 0; }
+}
+

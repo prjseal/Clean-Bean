@@ -1,0 +1,41 @@
+/* Block 14 — FAQ: two top-aligned columns of native <details> — an open
+   answer never stretches its neighbour */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.faq { border: 1.5px solid var(--ink); border-radius: var(--radius); }
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.faq__question::-webkit-details-marker { display: none; }
+.faq__question::after {
+  content: "+" / "";
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--accent-text);
+}
+/* Must stay declared after .faq__question::after above — equal specificity,
+   source order decides which "content" wins */
+.faq[open] .faq__question::after { content: "–" / ""; }
+.faq__answer { padding: 0 22px 20px; font-size: 15px; line-height: 1.6; color: var(--body-muted); }
+/* Variation: single narrow column. The cap goes on the column, not the
+   element, so a full-bleed band (sections page) keeps its padding and its
+   divider across the whole width. */
+.faq-grid--single { grid-template-columns: minmax(0, 560px); }
+
+@media (max-width: 767px) {
+  .faq-grid { grid-template-columns: 1fr; }
+}

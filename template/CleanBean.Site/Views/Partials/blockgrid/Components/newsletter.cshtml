@@ -1,0 +1,18 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Newsletter>>
+@{
+    // No content properties — renders entirely from SiteSettings, so
+    // placing the block places the single source (content-models-plan §7.3).
+    var siteSettings = Umbraco.AssignedContentItem?.RootChild<SiteSettings>();
+    var heading = siteSettings?.NewsletterHeading ?? "The weekly note.";
+    var body = siteSettings?.NewsletterBody;
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="newsletter" aria-labelledby="@headingId">
+  <h2 id="@headingId" class="newsletter__heading">@heading</h2>
+  @if (!string.IsNullOrWhiteSpace(body))
+  {
+      <p class="newsletter__body">@body</p>
+  }
+  @await Html.PartialAsync("Shared/_NewsletterForm")
+</section>

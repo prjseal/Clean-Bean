@@ -1,0 +1,135 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MemberDashboardPage>
+@inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
+@inject CleanBean.Core.Services.OrderService OrderService
+@inject CleanBean.Core.Services.MessageService MessageService
+@{
+    // Member dashboard behind Public Access (Customers group) — greets the
+    // real member and shows their saved usual, their latest message and
+    // their recent orders with each one's status (from Clean Bean's own
+    // tables). Ordering lives on the Place Order page (the card's CTA links
+    // there).
+    ViewData["header"] = "member";
+
+    var rootChildren = Model.RootChildren().ToList();
+    var usualOrderPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "usualOrderPage");
+    var placeOrderPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "placeOrderPage");
+    var messagesPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "messagesPage");
+    var menuPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "menuPage");
+    var homeUrl = Model.Root()?.Url();
+
+    var currentMember = await MemberManager.GetCurrentMemberAsync();
+    var publishedMember = currentMember is null ? null : MemberManager.AsPublishedMember(currentMember);
+
+    // usualDrink holds a MenuItem element key (or a legacy display name) —
+    // resolve it here, from the content node, for _UsualSummary.
+    // The member is read by alias on purpose: UsualOrderSurfaceController writes
+    // these properties with SetValue on IMember, which has no typed model.
+    var savedDrink = publishedMember?.Value<string>("usualDrink");
+    var savedDrinkName = string.IsNullOrWhiteSpace(savedDrink)
+        ? null
+        : Guid.TryParse(savedDrink, out var savedDrinkKey) ? Model.FindDrink(savedDrinkKey)?.Name : savedDrink;
+
+    var recentOrders = currentMember is null ? [] : OrderService.ForMember(currentMember.Key, 3);
+    var latestMessage = currentMember is null ? null : MessageService.Thread(currentMember.Key).LastOrDefault();
+    var unread = currentMember is null ? 0 : MessageService.UnreadByMember(currentMember.Key);
+
+    var memberName = currentMember?.Name;
+    var firstName = string.IsNullOrWhiteSpace(memberName) ? "there" : memberName.Trim().Split(' ')[0];
+
+    var eyebrow = Model.Eyebrow;
+    if (string.IsNullOrWhiteSpace(eyebrow)) { eyebrow = "Dashboard"; }
+    var subtitle = Model.Subtitle;
+    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Here's what's new since your last visit."; }
+}
+<main id="main" class="member-main">
+
+  <div class="member-intro">
+    <p class="section-label">@eyebrow</p>
+    <h1 class="member-title">Welcome back, @(firstName).</h1>
+    <p class="member-subtitle">@subtitle</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="dashboard-card" aria-labelledby="usual-heading">
+      <div class="dashboard-card__header">
+        <h2 id="usual-heading">Your usual</h2>
+        @if (usualOrderPage is not null)
+        {
+            <a class="text-link text-link--small" href="@usualOrderPage.Url()">Edit →</a>
+        }
+      </div>
+      @await Html.PartialAsync("Site/_UsualSummary", publishedMember, new ViewDataDictionary(ViewData)
+      {
+          ["summaryClass"] = "dashboard-card__order",
+          ["noteClass"] = "dashboard-card__meta",
+          ["drinkName"] = savedDrinkName,
+      })
+      @if (placeOrderPage is not null)
+      {
+          <a class="btn btn--ink dashboard-card__cta" href="@placeOrderPage.Url()">
+            <span class="btn__label">Order your usual</span>
+          </a>
+      }
+    </section>
+
+    <section class="dashboard-card" aria-labelledby="messages-heading">
+      <div class="dashboard-card__header">
+        <h2 id="messages-heading">Messages</h2>
+        @if (unread > 0)
+        {
+            <span class="nav-badge">@unread new</span>
+        }
+      </div>
+      @if (latestMessage is null)
+      {
+          <p class="dashboard-card__preview">No messages yet. Ask about an order, flag an allergy, or just say hello.</p>
+      }
+      else
+      {
+          <p class="dashboard-card__preview"><strong>@(latestMessage.FromStaff ? "Clean Bean" : "You"):</strong> "@latestMessage.Body"</p>
+          <p class="dashboard-card__meta"><time datetime="@CafeTime.Iso(latestMessage.CreatedUtc)">@CafeTime.Format(latestMessage.CreatedUtc)</time></p>
+      }
+      @if (messagesPage is not null)
+      {
+          <a class="btn btn--outline dashboard-card__cta" href="@messagesPage.Url()">
+            <span class="btn__label">Open messages</span>
+          </a>
+      }
+    </section>
+
+    <section class="dashboard-card dashboard-card--wide" aria-labelledby="orders-heading">
+      <div class="dashboard-card__header">
+        <h2 id="orders-heading">Recent orders</h2>
+      </div>
+      @if (recentOrders.Count == 0)
+      {
+          <p class="dashboard-card__preview">Nothing ordered yet. Your orders and their progress show up here.</p>
+      }
+      else
+      {
+          <ul class="order-list">
+            @foreach (var order in recentOrders)
+            {
+                var statusClass = "order-status order-status--" + order.Status.ToLowerInvariant();
+                <li class="order-list__item">
+                  <div>
+                    <p class="order-list__drink">@order.Size @order.DrinkName</p>
+                    <p class="dashboard-card__meta">Pickup @order.Pickup.ToLowerInvariant() · ordered <time datetime="@CafeTime.Iso(order.CreatedUtc)">@CafeTime.Format(order.CreatedUtc)</time></p>
+                  </div>
+                  <span class="@statusClass">@Umbraco.GetDictionaryValueOrDefault("Orders.Status" + order.Status, order.Status)</span>
+                </li>
+            }
+          </ul>
+      }
+    </section>
+  </div>
+
+  <nav class="dashboard-links" aria-label="Quick links">
+    @if (menuPage is not null)
+    {
+        <a class="text-link dashboard-links__item" href="@menuPage.Url()">Browse the full menu →</a>
+    }
+    <a class="text-link dashboard-links__item" href="@homeUrl#visit">Opening hours &amp; location →</a>
+  </nav>
+
+</main>

@@ -1,0 +1,46 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.PublishedContent
+@{
+    var metaTitle = (Model as ISeoComposition)?.MetaTitle;
+    var pageTitle = (Model as IPageHeaderComposition)?.PageTitle;
+    var isHome = Model?.ContentType.Alias == "homePage";
+    var tagline = Model?.RootChild<SiteSettings>()?.Tagline ?? "Simple coffee, done properly.";
+
+    var title = !string.IsNullOrWhiteSpace(metaTitle)
+        ? metaTitle
+        : isHome
+            ? $"Clean Bean — {tagline}"
+            : $"{(!string.IsNullOrWhiteSpace(pageTitle) ? pageTitle : Model?.Name)} — Clean Bean";
+
+    var metaDescription = (Model as ISeoComposition)?.MetaDescription;
+    var ogTitle = (Model as IOpenGraphComposition)?.OgTitle;
+    var ogTitleValue = !string.IsNullOrWhiteSpace(ogTitle) ? ogTitle : title;
+    var ogImage = (Model as IOpenGraphComposition)?.OgImage;
+    var noIndex = (Model as ISeoComposition)?.NoIndex ?? false;
+    var noFollow = (Model as ISeoComposition)?.NoFollow ?? false;
+    var canonicalUrlOverride = (Model as ISeoComposition)?.CanonicalUrlOverride;
+}
+<title>@title</title>
+@if (!string.IsNullOrWhiteSpace(metaDescription))
+{
+    <meta name="description" content="@metaDescription">
+}
+@if (noIndex || noFollow)
+{
+    <meta name="robots" content="@(noIndex ? "noindex" : "index"),@(noFollow ? "nofollow" : "follow")">
+}
+@if (!string.IsNullOrWhiteSpace(canonicalUrlOverride))
+{
+    <link rel="canonical" href="@canonicalUrlOverride">
+}
+<meta property="og:title" content="@ogTitleValue">
+@if (!string.IsNullOrWhiteSpace(metaDescription))
+{
+    <meta property="og:description" content="@metaDescription">
+}
+@if (ogImage is not null)
+{
+    // Absolute: social sites can't resolve a relative og:image.
+    <meta property="og:image" content="@ogImage.GetCropUrl(width: 1200, furtherOptions: "format=webp", urlMode: UrlMode.Absolute)">
+}

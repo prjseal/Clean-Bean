@@ -1,0 +1,9 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+<header class="auth-header">
+  <div class="auth-header__inner">
+    <a class="brand" href="@Model?.Root()?.Url()" aria-label="Clean Bean — home">
+      @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "brand__mark brand__mark--tall", ["width"] = "40", ["height"] = "35", ["fill"] = "var(--ink)", ["steam"] = true })
+      <span class="brand__word">Clean Bean</span>
+    </a>
+  </div>
+</header>

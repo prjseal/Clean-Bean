@@ -1,0 +1,192 @@
+﻿@using CleanBean.Core.Services
+@using Umbraco.Cms.Core.Models.PublishedContent
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<SearchPage>
+@inject ISiteSearchService SiteSearch
+@{
+    // No Tier 0 markup exists for this page (it's new in the Umbraco build),
+    // so it reuses the menu page shell, the .field/.btn form pattern and the
+    // menu row markup, plus css/pages/search.css for the filters and cards.
+    // Search runs on Umbraco Search (ISearcher) via SiteSearchService:
+    // menu items from the Elements Library, pages from the published index.
+    //
+    // Everything is a GET form: the filter buttons sit outside the <form>
+    // and submit it through their form="search-form" attribute, adding
+    // type=all|menu|pages to the URL alongside q. The main Search button
+    // has no name, so a new search always starts on "All".
+    ViewData["header"] = "public";
+
+    var eyebrow = Model.Eyebrow;
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = Model.Name; }
+    var subtitle = Model.Subtitle;
+
+    var label = Umbraco.GetDictionaryValueOrDefault("Search.Label", "Search the menu and pages");
+    var placeholder = Umbraco.GetDictionaryValueOrDefault("Search.Placeholder", "Try “sourdough” or “opening times”");
+    var searchAction = Umbraco.GetDictionaryValueOrDefault("Search.Action", "Search");
+
+    var term = (Context.Request.Query["q"].ToString() ?? string.Empty).Trim();
+    if (term.Length > 100) { term = term[..100]; }
+    _ = int.TryParse(Context.Request.Query["page"], out var pageNumber);
+    pageNumber = Math.Max(pageNumber, 1);
+    var type = Context.Request.Query["type"].ToString() switch
+    {
+        "menu" => "menu",
+        "pages" => "pages",
+        _ => "all",
+    };
+
+    // "All" shows the top few pages as cards with a button through to the
+    // rest; "Pages" pages through them all. "Menu" still runs the page
+    // query (one result) because its total feeds the Pages button's count.
+    const int PagePreviewCount = 3;
+    var results = type switch
+    {
+        "pages" => await SiteSearch.SearchAsync(term, Model, pageNumber),
+        "menu" => await SiteSearch.SearchAsync(term, Model, 1, 1),
+        _ => await SiteSearch.SearchAsync(term, Model, 1, PagePreviewCount),
+    };
+
+    var menuUrl = Model.RootChild<MenuPage>()?.Url() ?? "/menu/";
+    var menuCount = results.MenuItems.Count;
+    var pagesCount = results.PagesTotal;
+    var total = menuCount + pagesCount;
+    var menuGroups = results.MenuItems.GroupBy(hit => hit.AnchorId).ToList();
+    var showMenu = type is "all" or "menu";
+    var showPages = type is "all" or "pages";
+
+    string PageLink(int page) => $"?q={Uri.EscapeDataString(term)}&type=pages" + (page > 1 ? $"&page={page}" : "");
+
+    // The page's address without the scheme, e.g. "example.com/menu".
+    static string DisplayUrl(string url) =>
+        url.Replace("https://", "").Replace("http://", "").TrimEnd('/');
+}
+<main id="main" class="menu-page">
+
+  <div class="menu-page-intro">
+    @if (!string.IsNullOrWhiteSpace(eyebrow))
+    {
+        <p class="section-label">@eyebrow</p>
+    }
+    <h1 class="menu-page-intro__title">@pageTitle</h1>
+    @if (!string.IsNullOrWhiteSpace(subtitle))
+    {
+        <p class="menu-page-intro__subtitle">@subtitle</p>
+    }
+  </div>
+
+  <section class="page-section" aria-label="@label">
+    <form id="search-form" class="search-form" method="get" role="search">
+      <div class="field">
+        <label class="field__label" for="search-input">@label</label>
+        <input class="field__input" id="search-input" name="q" type="search" placeholder="@placeholder" value="@term" maxlength="100">
+      </div>
+      <button class="btn btn--ink" type="submit">
+        <span class="btn__label">@searchAction</span>
+      </button>
+    </form>
+
+    @if (term.Length > 0)
+    {
+        <p class="menu-page-intro__meta search-results__count" role="status">
+          @if (total > 0)
+          {
+              @($"{total} {(total == 1 ? "result" : "results")} for “{term}”.")
+          }
+          else
+          {
+              @string.Format(Umbraco.GetDictionaryValueOrDefault("Search.NoResults", "No results for “{0}”."), term)
+          }
+        </p>
+
+        if (total > 0)
+        {
+            <div class="search-filters" role="group" aria-label="Show results from">
+              @foreach (var (value, text, count) in new[] { ("all", "All", total), ("menu", "Menu", (long)menuCount), ("pages", "Pages", pagesCount) })
+              {
+                  <button class="search-filters__button" type="submit" form="search-form" name="type" value="@value"
+                          aria-current="@(type == value ? "true" : null)">@text (@count)</button>
+              }
+            </div>
+        }
+    }
+  </section>
+
+  @if (term.Length > 0 && total > 0)
+  {
+      if (showPages && pagesCount > 0)
+      {
+          <section class="page-section" aria-labelledby="search-pages-heading">
+            <h2 id="search-pages-heading" class="section-label">Pages (@pagesCount)</h2>
+            <ul class="search-cards">
+              @foreach (var hit in results.Pages)
+              {
+                  // The page's Name, not its pageTitle: titles are headlines
+                  // ("Simple coffee, done properly." on Home), names say
+                  // which page it is.
+                  var description = (hit as ISeoComposition)?.MetaDescription;
+                  var url = hit.Url();
+                  <li class="search-card">
+                    <a class="search-card__title" href="@url">@hit.Name</a>
+                    @if (!string.IsNullOrWhiteSpace(description))
+                    {
+                        <p class="search-card__description">@description</p>
+                    }
+                    <p class="search-card__url">@DisplayUrl(hit.Url(mode: UrlMode.Absolute))</p>
+                  </li>
+              }
+            </ul>
+            @if (type == "all" && pagesCount > results.Pages.Count)
+            {
+                <button class="search-more" type="submit" form="search-form" name="type" value="pages">See all @pagesCount pages →</button>
+            }
+            @if (type == "pages" && results.PageCount > 1)
+            {
+                <nav aria-label="Search result pages">
+                  <p class="menu-page-intro__meta search-paging">
+                    @if (results.Page > 1)
+                    {
+                        <a class="text-link" href="@PageLink(results.Page - 1)">← Previous</a>
+                    }
+                    Page @results.Page of @results.PageCount
+                    @if (results.Page < results.PageCount)
+                    {
+                        <a class="text-link" href="@PageLink(results.Page + 1)">Next →</a>
+                    }
+                  </p>
+                </nav>
+            }
+          </section>
+      }
+      else if (type == "pages")
+      {
+          <p class="page-section menu-page-intro__meta">No pages match “@term”.</p>
+      }
+
+      if (showMenu && menuCount > 0)
+      {
+          <section class="page-section" aria-labelledby="search-menu-heading">
+            <h2 id="search-menu-heading" class="section-label">On the menu (@menuCount)</h2>
+            @foreach (var group in menuGroups)
+            {
+                var items = group.ToList();
+                var first = items[0];
+                var categoryHeadingId = "search-" + first.AnchorId;
+                <h3 id="@categoryHeadingId" class="search-category">
+                  <a href="@menuUrl#@first.AnchorId">@first.Category</a>
+                </h3>
+                <ul class="menu-list" aria-labelledby="@categoryHeadingId">
+                  @for (var i = 0; i < items.Count; i++)
+                  {
+                      @await Html.PartialAsync("Shared/_MenuRow", items[i].Item, new ViewDataDictionary(ViewData) { ["compact"] = true, ["hideIndex"] = true, ["isLast"] = i == items.Count - 1 })
+                  }
+                </ul>
+            }
+          </section>
+      }
+      else if (type == "menu")
+      {
+          <p class="page-section menu-page-intro__meta">Nothing on the menu matches “@term”.</p>
+      }
+  }
+
+</main>

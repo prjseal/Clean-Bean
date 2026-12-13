@@ -1,0 +1,22 @@
+/* Theming for the PhotoSwipe CDN stylesheet (loaded unlayered, before
+   style.css, on gallery.html/index.html/sections.html). Deliberately
+   imported WITHOUT a layer() in main.css: unlayered author styles beat
+   unlayered CDN styles by source order, but wrapping this in a layer would
+   hand the cascade back to PhotoSwipe's own defaults regardless of import
+   order. Never add a layer() to this import. */
+.pswp {
+  --pswp-bg: var(--ink-deep);
+  --pswp-icon-color: var(--paper);
+  --pswp-icon-color-secondary: var(--on-ink-muted);
+}
+.pswp__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--on-ink-body);
+  text-align: center;
+  padding: 8px 16px 20px;
+}

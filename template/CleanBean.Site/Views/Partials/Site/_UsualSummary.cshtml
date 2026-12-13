@@ -1,0 +1,54 @@
+@model Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent?
+@using Umbraco.Extensions
+@{
+    // Renders the member's saved usual as summary + note lines, with the
+    // same composition rules as Tier 0's member.js (milk "None" drops out,
+    // extra shot is a fragment, add-bake is the note). Pickup time is not
+    // part of the saved usual — it belongs to the ordering step.
+    // Model is the member as published content (AsPublishedMember), or null
+    // when nothing is saved yet. Callers pass the two line classes via
+    // ViewData so the dashboard card and the usual-order card can share it,
+    // plus "drinkName" — the saved usualDrink GUID resolved to its Library
+    // item's name (callers do the lookup; a published member can't reach the
+    // content tree). Fallbacks: a saved non-GUID value is a legacy display
+    // name, shown as-is; a GUID the caller couldn't resolve (item deleted
+    // from the Library) renders as nothing-saved.
+    // The member is read by alias on purpose: UsualOrderSurfaceController writes
+    // these properties with SetValue on IMember, which has no typed model.
+    var summaryClass = ViewData["summaryClass"] as string ?? "usual-card__summary";
+    var noteClass = ViewData["noteClass"] as string ?? "usual-card__note";
+
+    var rawDrink = Model?.Value<string>("usualDrink");
+    var drink = ViewData["drinkName"] as string;
+    if (string.IsNullOrWhiteSpace(drink) && !string.IsNullOrWhiteSpace(rawDrink) && !Guid.TryParse(rawDrink, out _))
+    {
+        drink = rawDrink;
+    }
+    var hasUsual = !string.IsNullOrWhiteSpace(drink);
+}
+@if (hasUsual)
+{
+    var milk = Model?.Value<string>("usualMilk");
+    var size = Model?.Value<string>("usualSize");
+    var extraShot = Model?.Value<bool>("usualExtraShot") ?? false;
+    var addBake = Model?.Value<bool>("usualAddBake") ?? false;
+
+    var summaryParts = new[]
+    {
+        drink,
+        string.IsNullOrWhiteSpace(milk) || milk == "None" ? null : $"{milk} milk",
+        extraShot ? "Extra shot" : null,
+        size,
+    }.Where(p => !string.IsNullOrWhiteSpace(p));
+
+    <p class="@summaryClass">@string.Join(" · ", summaryParts)</p>
+    @if (addBake)
+    {
+        <p class="@noteClass">Plus a Morning Bake.</p>
+    }
+}
+else
+{
+    <p class="@summaryClass">Nothing saved yet</p>
+    <p class="@noteClass">Set up your usual once and order it in a tap.</p>
+}

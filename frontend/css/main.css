@@ -1,0 +1,81 @@
+/* Source of truth for 00-html-css-js/style.css — bundled by esbuild
+   (npm run build:css from the repo root; Netlify runs this on deploy).
+   Layer order is the cascade contract:
+     - Each directory below is one layer; later layers win regardless of
+       selector specificity.
+     - overrides/ (the mobile nav/header takeover) must stay LAST among the
+       layered imports — it has to out-cascade pages/member.css's desktop
+       nav colors at ≤767px however that gets specific.
+     - The bundled PhotoSwipe/Leaflet package CSS and this project's own
+       vendor/ overrides for them are deliberately UNLAYERED and must stay
+       last of all, package CSS before its matching override file: unlayered
+       rules beat layered rules regardless of specificity, and among
+       same-specificity unlayered rules the later one in source order wins
+       — so the override files only out-cascade the package defaults because
+       they're imported after them, right here. Layering any of these four
+       imports would hand the cascade back to the package defaults
+       regardless of import order. Never add layer() to them, never
+       reorder them. */
+@layer tokens, base, components, sections, blocks, pages, overrides;
+
+/* @font-face rules are unaffected by cascade layers — fonts.css sits first
+   simply so the font files are discovered as early as possible. */
+@import url("./fonts.css") layer(tokens);
+
+@import url("./tokens.css") layer(tokens);
+
+@import url("./base.css") layer(base);
+
+@import url("./components/buttons.css") layer(components);
+@import url("./components/forms.css") layer(components);
+@import url("./components/header.css") layer(components);
+@import url("./components/footer.css") layer(components);
+
+@import url("./sections/hero.css") layer(sections);
+@import url("./sections/intro.css") layer(sections);
+@import url("./sections/menu.css") layer(sections);
+@import url("./sections/about.css") layer(sections);
+@import url("./sections/gallery.css") layer(sections);
+@import url("./sections/visit-newsletter.css") layer(sections);
+
+@import url("./blocks/hero-stack.css") layer(blocks);
+@import url("./blocks/hero-split.css") layer(blocks);
+@import url("./blocks/hero-statement.css") layer(blocks);
+@import url("./blocks/hero-bento.css") layer(blocks);
+@import url("./blocks/statement-split.css") layer(blocks);
+@import url("./blocks/feature-grid.css") layer(blocks);
+@import url("./blocks/media-overlap.css") layer(blocks);
+@import url("./blocks/stats-band.css") layer(blocks);
+@import url("./blocks/menu-cards.css") layer(blocks);
+@import url("./blocks/mosaic.css") layer(blocks);
+@import url("./blocks/pullquote.css") layer(blocks);
+@import url("./blocks/visit-panel.css") layer(blocks);
+@import url("./blocks/timeline.css") layer(blocks);
+@import url("./blocks/faq.css") layer(blocks);
+@import url("./blocks/cta-banner.css") layer(blocks);
+
+@import url("./pages/menu-page.css") layer(pages);
+@import url("./pages/logo-lab.css") layer(pages);
+@import url("./pages/sections-page.css") layer(pages);
+@import url("./pages/page-sections.css") layer(pages);
+@import url("./pages/prose.css") layer(pages);
+@import url("./pages/search.css") layer(pages);
+@import url("./pages/auth.css") layer(pages);
+@import url("./pages/member.css") layer(pages);
+@import url("./pages/dashboard.css") layer(pages);
+@import url("./pages/messages.css") layer(pages);
+@import url("./pages/usual-order.css") layer(pages);
+
+@import url("./overrides/mobile-nav.css") layer(overrides);
+
+/* UNLAYERED — see the note above. Never wrap these in layer(), never
+   reorder: each package's own CSS must precede its override file.
+   leaflet.css references marker-icon.png/layers.png/layers-2x.png — the
+   stock default-marker and layer-control images this project doesn't use
+   (script.js always passes a custom SVG L.divIcon, and no L.control.layers
+   is ever created) — build:css passes --loader:.png=empty so esbuild drops
+   them instead of erroring or shipping dead image output. */
+@import url("photoswipe/dist/photoswipe.css");
+@import url("./vendor/photoswipe.css");
+@import url("leaflet/dist/leaflet.css");
+@import url("./vendor/leaflet.css");

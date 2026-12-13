@@ -1,0 +1,81 @@
+/* ===== Menu page (full menu) ===== */
+.menu-page { padding: 64px var(--page-inset) 96px; }
+
+.menu-page-intro { max-width: 640px; margin-bottom: 56px; }
+.menu-page-intro .section-label { margin-bottom: 14px; }
+
+/* Reading pages (the legal pages and the 404): the intro, every section
+   and the closing banner share one centred column, so long-form text
+   keeps a comfortable line length with even margins either side instead
+   of sitting in a narrow left-hand strip of a 1328px page. Declared after
+   .menu-page-intro so its width wins; the .prose cap is lifted to fill
+   the column (prose.css). */
+.menu-page--reading > * { max-width: 720px; margin-inline: auto; }
+.menu-page-intro__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+.menu-page-intro__subtitle { font-size: 16px; line-height: 1.6; color: var(--body-muted); }
+/* Small meta line under the intro — the legal pages' "Last updated" date. */
+.menu-page-intro__meta {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.menu-group { margin-top: 64px; }
+.menu-group:first-of-type { margin-top: 0; }
+.menu-group > .section-label { display: block; margin-bottom: 8px; }
+
+.menu-category { margin-top: 40px; }
+.menu-category:first-of-type { margin-top: 20px; }
+.menu-category__header { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.menu-category__icon { flex-shrink: 0; }
+.menu-category__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -.01em;
+}
+.menu-category__note { font-size: 14px; color: var(--body-muted); margin: 6px 0 18px 62px; }
+
+.menu-row--compact { padding: 15px 0; }
+.menu-row--compact .menu-row__index { font-size: 13px; }
+.menu-row__name-group { display: flex; flex-direction: column; gap: 3px; }
+.menu-row--compact .menu-row__name { font-size: 19px; }
+.menu-row__meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.menu-row--compact .menu-row__price { font-size: 16px; }
+.menu-row__tag {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+  border: 1.5px solid var(--accent-text);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+
+@media (max-width: 1199px) {
+  .menu-page { padding-top: 32px; padding-bottom: 32px; }
+}
+
+@media (max-width: 767px) {
+  .menu-page-intro__title { font-size: 32px; }
+  .menu-category__header { gap: 10px; }
+  .menu-category__icon { width: 36px; height: 36px; }
+  .menu-category__title { font-size: 21px; }
+  .menu-category__note { margin-left: 46px; }
+}
+

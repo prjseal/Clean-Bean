@@ -8,6 +8,11 @@
 
   <ItemGroup>
     <PackageReference Include="Umbraco.Cms" Version="19.0.0" />
+    <!-- Debug (development) only. It supplies Razor runtime compilation, so a
+         view edited while the site runs recompiles on the next request.
+         Release builds precompile every view (RazorCompileOnBuild below) and
+         run on the committed models in CleanBean.Models. -->
+    <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="19.0.0" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="uSync" Version="19.0.0" />
     <ProjectReference Include="..\CleanBean.Core\CleanBean.Core.csproj" />
     <ProjectReference Include="..\CleanBean.Membership\CleanBean.Membership.csproj" />
@@ -31,4 +36,19 @@
     <!-- Keep the local appsettings.json override out of publish output -->
     <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Umbraco.Cms.Targets adds wwwroot\media\** to DefaultItemExcludes (user
+         uploads don't normally deploy), but the demo photos behind the media
+         library are committed here. Without this they would be missing from a
+         published site. -->
+    <Content Include="wwwroot\media\**" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Views compile with the project, against the committed models in
+         CleanBean.Models, so a broken view fails the build. -->
+    <RazorCompileOnBuild>true</RazorCompileOnBuild>
+    <RazorCompileOnPublish>true</RazorCompileOnPublish>
+  </PropertyGroup>
 </Project>

@@ -1,0 +1,52 @@
+/* Block 01 — photo hero: photo, scrim and content share grid-area 1/1
+   (the grid replacement for .hero's absolute positioning). height (not
+   min-height) matches index.html's .hero exactly, capping it instead of
+   letting it grow with the section's own width (very visible once bands
+   started bleeding past 1440px). grid-template-rows: 100% is load-bearing
+   here, not decorative: with only an implicit auto row, the grid still
+   sizes that row to the image's intrinsic aspect ratio regardless of the
+   container's own height — overflow: hidden then clips the excess, but
+   .hero-stack__content's align-self: end aligns to the bottom of that
+   oversized row, landing well below the visible, clipped box. Pinning the
+   row to 100% forces it (and the img's height: 100%) to resolve against
+   the container's real height instead. */
+.hero-stack {
+  display: grid;
+  grid-template-rows: 100%;
+  height: 640px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hero-stack__media,
+.hero-stack__scrim,
+.hero-stack__content { grid-area: 1 / 1; }
+.hero-stack__media { width: 100%; height: 100%; object-fit: cover; }
+.hero-stack__scrim {
+  background: linear-gradient(to top, rgba(14, 23, 48, .92) 0%, rgba(14, 23, 48, .5) 45%, rgba(14, 23, 48, 0) 80%);
+  pointer-events: none;
+}
+.hero-stack__content { align-self: end; padding: 48px; padding-inline: calc(48px + var(--page-bleed)); color: var(--paper); }
+.hero-stack__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: .95;
+  letter-spacing: -.03em;
+}
+.hero-stack__sub { margin-top: 14px; font-size: 17px; color: var(--on-ink-body); max-width: 480px; }
+/* Variation: content centered mid-photo, flat scrim so the middle reads */
+.hero-stack--center {
+  .hero-stack__content {
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+  }
+  .hero-stack__sub { margin-left: auto; margin-right: auto; }
+  .hero-stack__scrim { background: rgba(14, 23, 48, .55); }
+}
+
+@media (max-width: 767px) {
+  /* Matches .hero's own ≤767px height rule exactly */
+  .hero-stack { height: 56vw; }
+  .hero-stack__content { padding: 28px 24px; }
+}

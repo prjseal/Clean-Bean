@@ -1,0 +1,41 @@
+/* ===== Footer ===== */
+.site-footer {
+  background: var(--ink);
+  color: var(--footer-muted);
+  padding: 26px var(--page-inset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site-footer__brand { display: flex; align-items: center; gap: 12px; }
+/* Same optical-centering fix as .brand__mark--tall/.lockup__mark--tall:
+   this mark reuses the tall viewBox (built to leave room for steam wisps
+   this instance doesn't draw), so its cup sits low in an otherwise-empty
+   box once flexbox centers mark and text on their true geometric middle. */
+.site-footer__mark { transform: translateY(-3px); }
+/* Legal links row — sits between the brand credit and the tagline in the
+   footer's one space-between flex row (stacking with the rest at ≤767px).
+   Links inherit --footer-muted (AA on ink); the underline is what marks
+   them as links against the same-colored footer text around them. */
+.site-footer__legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.site-footer__legal a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+
+@media (max-width: 1199px) {
+  .site-footer { padding-top: 32px; padding-bottom: 32px; }
+}
+
+@media (max-width: 767px) {
+  .site-footer { flex-direction: column; align-items: flex-start; }
+}

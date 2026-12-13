@@ -1,0 +1,128 @@
+/* ===== Auth pages (login, register, password reset) ===== */
+.auth-header { border-bottom: 2px solid var(--ink); }
+.auth-header__inner { display: flex; align-items: center; padding: 26px var(--page-inset); }
+
+.auth-main {
+  display: flex;
+  justify-content: center;
+  padding: 64px var(--gutter) 88px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 44px;
+}
+.auth-card--message { text-align: center; }
+.auth-card__icon { display: flex; justify-content: center; margin-bottom: 24px; }
+
+.auth-card__eyebrow {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+.auth-card__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 38px;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+}
+.auth-card__subtitle,
+.auth-card__body {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--body-muted);
+  margin-top: 14px;
+}
+.auth-card__subtitle strong,
+.auth-card__body strong { color: var(--ink); }
+.auth-card--message .btn { margin-top: 30px; }
+
+.auth-form { margin-top: 32px; display: flex; flex-direction: column; gap: 22px; }
+
+.password-field { position: relative; display: flex; }
+.password-field .field__input { padding-right: 48px; }
+.password-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--ink-muted);
+  display: flex;
+}
+.password-toggle:hover { opacity: .7; }
+.password-toggle[aria-pressed="true"] { color: var(--ink); }
+.password-toggle .icon-eye-off { display: none; }
+.password-toggle[aria-pressed="true"] .icon-eye { display: none; }
+.password-toggle[aria-pressed="true"] .icon-eye-off { display: block; }
+
+.requirements { margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
+.requirement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.requirement__icon { flex-shrink: 0; display: flex; }
+.requirement .icon-check { display: none; }
+.requirement.is-met { color: var(--ink); }
+.requirement.is-met .icon-dot { display: none; }
+.requirement.is-met .icon-check { display: block; }
+
+.auth-form__submit { width: 100%; justify-content: center; margin-top: 6px; }
+.auth-form__status { font-size: 14px; font-weight: 600; min-height: 1.2em; line-height: 1.5; }
+/* Success after a real post (Tier 1's contact form), the same step up as
+   .usual-form__status--success. */
+.auth-form__status--success { font-size: 16px; font-weight: 700; color: var(--accent-text); }
+
+.auth-card__footer {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.text-link--small { font-size: 13px; }
+
+.auth-card__footer--secondary {
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: none;
+  color: var(--ink-muted);
+}
+
+.auth-card__note {
+  margin-top: 28px;
+  padding: 16px 18px;
+  border: 1.5px dashed var(--ink-muted);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--body-muted);
+}
+
+.resend-row { margin-top: 18px; display: flex; justify-content: center; }
+
+@media (max-width: 1199px) {
+  .auth-header__inner { padding: 20px var(--gutter); }
+  .auth-main { padding: 48px var(--gutter) 64px; }
+}
+
+@media (max-width: 767px) {
+  .auth-card { padding: 32px 24px; }
+  .auth-card__title { font-size: 30px; }
+}

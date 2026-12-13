@@ -1,0 +1,15 @@
+{
+  "name": "clean-bean-frontend",
+  "private": true,
+  "description": "CSS and JavaScript source for the Clean Bean starter kit. The built files are committed in template/CleanBean.Site/wwwroot/clean-bean/.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4",
+    "photoswipe": "5.4.4"
+  }
+}

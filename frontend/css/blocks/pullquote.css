@@ -1,0 +1,24 @@
+/* Block 11 — pull quote: 1fr / min() / 1fr centering frame */
+.pullquote {
+  display: grid;
+  grid-template-columns: 1fr min(760px, 100%) 1fr;
+  text-align: center;
+  margin: 0;
+}
+.pullquote > * { grid-column: 2; }
+.pullquote__text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.pullquote__source { margin-top: 20px; font-weight: 700; font-size: 15px; color: var(--accent); }
+/* Variation: ranged left with an accent rule */
+.pullquote--left {
+  text-align: left;
+
+  .pullquote__text { border-left: 3px solid var(--accent); padding-left: 28px; }
+  .pullquote__source { padding-left: 31px; }
+}

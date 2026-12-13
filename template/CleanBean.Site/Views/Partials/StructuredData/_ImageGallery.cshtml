@@ -1,0 +1,44 @@
+@using System.Text.Json
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentPage>
+@{
+    var pageContent = Model.PageContent;
+    var galleryBlock = pageContent?.Select(b => b.Content).OfType<Gallery>().FirstOrDefault();
+    var items = galleryBlock?.Items;
+
+    var metaTitle = Model.MetaTitle;
+    var name = !string.IsNullOrWhiteSpace(metaTitle) ? metaTitle : $"{Model.Name} — Clean Bean";
+    var description = Model.MetaDescription;
+
+    var images = new List<object>();
+    if (items is not null)
+    {
+        foreach (var galleryItem in items)
+        {
+            var photo = (galleryItem.Content as GalleryItem)?.Photo;
+            if (photo is null) { continue; }
+            var media = photo.Content as Image;
+            images.Add(new Dictionary<string, object?>
+            {
+                ["@type"] = "ImageObject",
+                ["contentUrl"] = photo.GetCropUrl(width: 1200, furtherOptions: "format=webp"),
+                ["name"] = media?.Caption ?? media?.AltText,
+            });
+        }
+    }
+
+    var jsonLd = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "ImageGallery",
+        ["name"] = name,
+        ["image"] = images,
+    };
+    if (!string.IsNullOrWhiteSpace(description)) { jsonLd["description"] = description; }
+
+    var json = JsonSerializer.Serialize(jsonLd, new JsonSerializerOptions { WriteIndented = true });
+}
+<script type="application/ld+json">
+@Html.Raw(json)
+</script>

@@ -1,0 +1,7 @@
+@{
+    var cssClass = ViewData["cssClass"] as string;
+}
+<svg class="@(string.IsNullOrEmpty(cssClass) ? null : cssClass)" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M16 10h10l4 12-7 5c2 6 8 12 14 14l5-7 12 4v10a4 4 0 0 1-4 4C28 52 12 36 12 14a4 4 0 0 1 4-4z" fill="var(--ink)"/>
+  <path d="M40 12c6 2 10 6 12 12" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+</svg>

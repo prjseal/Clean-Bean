@@ -1,0 +1,34 @@
+@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<AboutBand>>
+@{
+    var content = Model.Content;
+    var eyebrow = content.Eyebrow;
+    var heading = content.Heading;
+    var body = content.Body;
+    var stats = Model.Areas.FirstOrDefault(a => a.Alias == "stats");
+    var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
+}
+<section class="about" aria-labelledby="@headingId">
+  <div class="about__intro">
+    @if (!string.IsNullOrWhiteSpace(eyebrow))
+    {
+        <p class="section-label section-label--on-ink">@eyebrow</p>
+    }
+    <h2 id="@headingId" class="about__heading">@heading</h2>
+  </div>
+  <div class="about__details">
+    <p class="about__body">@body</p>
+    @if (stats is not null && stats.Any())
+    {
+        <div class="stats">
+          @foreach (var stat in stats)
+          {
+              var statItem = (StatItem)stat.Content;
+              var statNumber = statItem.Number;
+              var statLabel = statItem.Label;
+              <p class="stat"><span class="stat__number">@statNumber</span><span class="stat__label">@statLabel</span></p>
+          }
+        </div>
+    }
+  </div>
+</section>

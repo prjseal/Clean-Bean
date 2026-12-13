@@ -1,0 +1,11 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@{
+    // The "Currently closed" notice above the header. Site Settings'
+    // showClosedBanner switches it on; the words are the
+    // General.CurrentlyClosed dictionary item, so staff can reword it.
+    var showBanner = Umbraco.AssignedContentItem?.RootChild<SiteSettings>()?.ShowClosedBanner ?? false;
+}
+@if (showBanner)
+{
+    <p class="closed-banner">@Umbraco.GetDictionaryValueOrDefault("General.CurrentlyClosed", "We're closed at the moment. Our opening hours are on the contact page.")</p>
+}

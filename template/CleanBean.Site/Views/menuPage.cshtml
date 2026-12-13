@@ -1,0 +1,46 @@
+﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MenuPage>
+@using Umbraco.Cms.Core.Models.Blocks
+@{
+    ViewData["header"] = "public";
+
+    var eyebrow = Model.Eyebrow;
+    var pageTitle = Model.PageTitle;
+    if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = Model.Name; }
+    var subtitle = Model.Subtitle;
+
+    var foodCategories = Model.FoodCategories;
+    var drinksCategories = Model.DrinksCategories;
+}
+<main id="main" class="menu-page">
+
+  <div class="menu-page-intro">
+    @if (!string.IsNullOrWhiteSpace(eyebrow))
+    {
+        <p class="section-label">@eyebrow</p>
+    }
+    <h1 class="menu-page-intro__title">@pageTitle</h1>
+    @if (!string.IsNullOrWhiteSpace(subtitle))
+    {
+        <p class="menu-page-intro__subtitle">@subtitle</p>
+    }
+  </div>
+
+  <section class="menu-group" aria-labelledby="food-heading">
+    <h2 id="food-heading" class="section-label">Food</h2>
+    @if (foodCategories is not null)
+    {
+        @await Html.GetBlockListHtmlAsync(foodCategories)
+    }
+  </section>
+
+  <section class="menu-group" aria-labelledby="drinks-heading">
+    <h2 id="drinks-heading" class="section-label">Drinks</h2>
+    @if (drinksCategories is not null)
+    {
+        @await Html.GetBlockListHtmlAsync(drinksCategories)
+    }
+  </section>
+
+  @* TODO: menuPage.specials (Menu Item Picker) — no Tier 0 markup exists for a specials band; render once a design exists. *@
+
+</main>

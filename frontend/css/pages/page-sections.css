@@ -1,0 +1,31 @@
+/* ===== About & contact pages ===== */
+/* Both pages reuse the .menu-page/.menu-page-intro shell (the menu.html /
+   gallery.html precedent) and compose their content from the sections-
+   catalog block vocabulary above; these classes are only the glue —
+   vertical rhythm between blocks plus an eyebrow + title + body lockup. */
+.page-section { margin-top: 88px; }
+.menu-page-intro + .page-section { margin-top: 0; } /* the intro's own margin-bottom does the spacing */
+.page-section > .section-label { display: block; margin-bottom: 12px; }
+.page-section__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  margin-bottom: 28px;
+  text-wrap: balance;
+}
+.page-section__body {
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--body-muted);
+}
+.page-section__body + .page-section__body { margin-top: 14px; }
+.hours + .page-section__body { margin-top: 20px; }
+
+@media (max-width: 767px) {
+  .page-section { margin-top: 64px; }
+  .page-section__title { font-size: 26px; }
+}
+

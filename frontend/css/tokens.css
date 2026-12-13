@@ -1,0 +1,40 @@
+/* ===== Design tokens ===== */
+:root {
+  --ink: #17203f;
+  --ink-deep: #0e1730;
+  --paper: #f2efe6;
+  --body-muted: #3a4360;
+  --ink-muted: #5a6485;
+  --on-ink-body: #c4cadd;
+  --on-ink-muted: #9aa0b5;
+  --footer-muted: #8a92ad; /* 5.2:1 on --ink — #7a83a0 sat at 4.24, under AA */
+  --accent: #e29caa;
+  --accent-text: #962c41;
+
+  --gutter: 56px;
+  --radius: 4px;
+
+  --page-max: 1440px;
+  /* Surplus beyond the page measure, split per side. Resolves to 0px until the
+     viewport passes --page-max, so nothing below 1440px moves. The percentage
+     resolves against .page — only use these where .page is the containing block. */
+  --page-bleed: max(0px, calc((100% - var(--page-max)) / 2));
+  --page-inset: calc(var(--gutter) + var(--page-bleed));
+  /* Same surplus, for a panel whose containing block is half the page width
+     (the .visit / .newsletter grid columns) */
+  --page-bleed-half: max(0px, calc(100% - var(--page-max) / 2));
+
+  --font-display: 'Bricolage Grotesque', Georgia, serif;
+  --font-body: 'Hanken Grotesk', -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Motion — anything that animates uses these and opts in inside a
+     prefers-reduced-motion: no-preference block */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-quick: 250ms;
+  --dur-slow: 450ms;
+}
+
+
+@media (max-width: 1199px) {
+  :root { --gutter: 32px; }
+}

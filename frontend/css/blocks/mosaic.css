@@ -1,0 +1,34 @@
+/* Block 10 — mosaic gallery: bento spans, one 2×2 feature cell.
+   Three columns on purpose: the 2×2 feature + 5 singles = 9 cells, a
+   perfect 3×3 — four columns would orphan the last photo on its own row. */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 220px;
+  gap: 12px;
+}
+.mosaic figure { margin: 0; height: 100%; }
+.mosaic a { display: block; height: 100%; }
+.mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius);
+}
+.mosaic__item--feature { grid-column: span 2; grid-row: span 2; }
+/* Variation: feature cell on the right — the singles auto-flow around it */
+.mosaic--flip .mosaic__item--feature { grid-column: 2 / 4; grid-row: 1 / 3; }
+
+@media (max-width: 1199px) {
+  .mosaic { grid-auto-rows: 180px; }
+}
+
+@media (max-width: 767px) {
+  /* 2 cols: feature fills rows 1–2, five singles follow — the last one
+     goes full-width so the wall still ends on a clean edge */
+  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 150px; }
+  .mosaic li:last-child { grid-column: 1 / -1; }
+  /* the flip variant's explicit right-hand placement has no 3rd column here */
+  .mosaic--flip .mosaic__item--feature { grid-column: span 2; grid-row: auto / span 2; }
+}

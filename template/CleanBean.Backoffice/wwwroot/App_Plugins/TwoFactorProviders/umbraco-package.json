@@ -1,0 +1,16 @@
+{
+  
+  "name": "Authenticator app two-factor login",
+  "version": "1.0.0",
+  "extensions": [
+    {
+      "type": "mfaLoginProvider",
+      "alias": "UmbracoUserAppAuthenticator",
+      "name": "UmbracoUserAppAuthenticator",
+      "forProviderName": "UmbracoUserAppAuthenticator",
+      "meta": {
+        "label": "Authenticator app"
+      }
+    }
+  ]
+}

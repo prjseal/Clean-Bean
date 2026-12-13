@@ -1,0 +1,175 @@
+/* The ≤767px fixed/auto-hiding header + full-screen nav overlay system.
+   Kept as one file, imported in its own layer AFTER pages/, because its
+   mobile .site-nav recolors (aria-current, logout) must win over both the
+   public .site-nav and the member-area .member-nav base rules regardless
+   of specificity — @layer order, not source order/specificity, is what
+   makes that safe now. Never split this file or move it earlier. */
+@media (max-width: 767px) {
+  .site-header__inner { justify-content: space-between; }
+  .brand { gap: 10px; }
+  .brand__word { font-size: 16px; }
+
+  /* Fixed + auto-hiding header: below this width the header would otherwise
+     scroll away with the page, leaving no way back to the nav short of
+     scrolling all the way back to the top. nav.js hides it on downward
+     scroll and reveals it again on the next upward scroll (or near the top),
+     so the toggle stays a scroll-up away instead. Fixed rather than sticky —
+     .page has overflow: hidden (for clipping decorative elements), which
+     breaks position: sticky on a descendant; fixed positioning isn't
+     affected by an ancestor's overflow (no ancestor here sets transform/
+     filter/will-change, so it stays pinned to the viewport, not .page). */
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50; /* above in-flow content, below the overlay's 60 and the toggle's 70 */
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+  }
+  .site-header--hidden { transform: translateY(-100%); }
+  /* Taking the header out of flow means the page's own first section would
+     render underneath it — reserve its height (measured at this breakpoint)
+     the same way .site-nav's own top padding already clears it below.
+     Scoped to pages that actually carry .site-header — auth pages use
+     .auth-header instead, which stays in flow and needs no compensation. */
+  .page:has(> .site-header) { padding-top: 101px; }
+
+  /* The toggle stays above the open overlay and doubles as its close button */
+  .site-header__right { display: flex; order: 2; position: relative; z-index: 70; }
+  .nav-toggle { display: flex; }
+  .nav-toggle__label { min-width: 44px; text-align: left; } /* fits both "Menu" and "Close" so the bars don't shift */
+
+  /* Open state: everything sits on the ink overlay, so bars/label flip to
+     paper and the burger becomes an X (bars are 20×2 with 4px gaps, so the
+     outer bars meet the middle at ±6px) */
+  .nav-toggle[aria-expanded="true"] { color: var(--paper); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar { background: var(--paper); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nav-toggle[aria-expanded="true"]:focus-visible { outline-color: var(--paper); }
+
+  /* Mobile nav: full-screen ink takeover instead of the old in-flow list
+     that pushed the page down. nav.js locks body scroll (body.nav-open),
+     inerts the rest of the page, and closes on Escape/link click. */
+  .site-nav {
+    order: 3;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60; /* above the page, below .skip-link's 100 */
+    background: var(--ink);
+    color: var(--paper);
+    padding: 108px var(--gutter) 48px; /* clears the header row where the toggle sits */
+    overflow-y: auto; /* short/landscape viewports can still reach every link */
+  }
+  .site-nav:not(.is-open) { pointer-events: none; } /* don't eat taps mid exit-animation */
+  .site-nav.is-open { display: block; }
+  /* Items stack centered in the overlay */
+  .site-nav ul { flex-direction: column; align-items: center; gap: 14px; }
+  .site-nav a,
+  .site-nav .member-nav__logout {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(34px, 10vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+  /* On-ink recolors — the desktop member-nav colors (--accent-text/--ink-muted)
+     both fail AA against ink */
+  .site-nav a[aria-current="page"] { color: var(--accent); }
+  .site-nav .member-nav__logout { color: var(--on-ink-muted); }
+  .site-nav .nav-badge { min-width: 26px; height: 26px; font-size: 14px; margin-left: 12px; }
+  .site-nav.is-open :focus-visible { outline-color: var(--paper); }
+
+  /* Submenu becomes an inline accordion: the li's second grid row animates
+     0fr→1fr (the modern to-content-height technique), the chevron sits
+     right of its link, and sub links step down in size/color to read as a
+     second level. */
+  .site-nav li { position: static; }
+  .site-nav li:has(.site-nav__sub) {
+    display: grid;
+    grid-template-rows: auto 0fr;
+    justify-items: center;
+  }
+  .site-nav li:has(.submenu-toggle[aria-expanded="true"]) { grid-template-rows: auto 1fr; }
+  .site-nav__parent { gap: 16px; }
+  .submenu-toggle__chevron { width: 16px; height: 11px; }
+  .site-nav__sub {
+    position: static;
+    transform: none;
+    opacity: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .site-nav li:has(.submenu-toggle[aria-expanded="true"]) > .site-nav__sub { transform: none; }
+  .site-nav__sub li:first-child { margin-top: 14px; }
+  .site-nav__sub a { font-size: clamp(20px, 6vw, 26px); font-weight: 700; color: var(--on-ink-body); }
+
+  body.nav-open { overflow: hidden; }
+
+  /* All nav motion, opt-in only. Reduced motion (or no @starting-style
+     support) gets the same overlay opening and closing instantly. */
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header { transition: transform var(--dur-quick) var(--ease-out); }
+
+    .nav-toggle__bar {
+      transition: transform var(--dur-quick) var(--ease-out),
+                  opacity var(--dur-quick) var(--ease-out),
+                  background var(--dur-quick) var(--ease-out);
+    }
+
+    /* Overlay reveal: a circle wiped out from the toggle's corner. Entry
+       animates via @starting-style; on exit, display only flips to none
+       once the circle has collapsed (allow-discrete). */
+    .site-nav {
+      clip-path: circle(160% at calc(100% - 64px) 44px);
+      transition: clip-path var(--dur-slow) var(--ease-out),
+                  display var(--dur-slow) allow-discrete;
+    }
+    .site-nav:not(.is-open) { clip-path: circle(0% at calc(100% - 64px) 44px); }
+    @starting-style {
+      .site-nav.is-open { clip-path: circle(0% at calc(100% - 64px) 44px); }
+    }
+
+    /* Staggered link reveal — nth-child keeps it item-count-agnostic
+       (8 public links, 4 member links) with no markup changes; extend the
+       list below if the nav ever grows past 8 */
+    .site-nav li {
+      transition: opacity var(--dur-quick) var(--ease-out),
+                  transform var(--dur-quick) var(--ease-out);
+      transition-delay: calc(120ms + var(--stagger, 0) * 45ms);
+    }
+    .site-nav li:nth-child(2) { --stagger: 1; }
+    .site-nav li:nth-child(3) { --stagger: 2; }
+    .site-nav li:nth-child(4) { --stagger: 3; }
+    .site-nav li:nth-child(5) { --stagger: 4; }
+    .site-nav li:nth-child(6) { --stagger: 5; }
+    .site-nav li:nth-child(7) { --stagger: 6; }
+    .site-nav li:nth-child(8) { --stagger: 7; }
+    @starting-style {
+      .site-nav.is-open li { opacity: 0; transform: translateY(16px); }
+    }
+    /* A li with a submenu also animates its accordion row (grid-template-rows
+       gets no stagger delay — it must respond to the chevron instantly) */
+    .site-nav li:has(.site-nav__sub) {
+      transition: opacity var(--dur-quick) var(--ease-out) calc(120ms + var(--stagger, 0) * 45ms),
+                  transform var(--dur-quick) var(--ease-out) calc(120ms + var(--stagger, 0) * 45ms),
+                  grid-template-rows var(--dur-quick) var(--ease-out);
+    }
+
+    /* Exit: quick unstaggered fade while the circle swallows the panel */
+    .site-nav:not(.is-open) li { opacity: 0; transition-duration: 150ms; transition-delay: 0s; }
+  }
+}

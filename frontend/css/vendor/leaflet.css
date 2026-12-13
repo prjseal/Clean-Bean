@@ -1,0 +1,81 @@
+/* Theming for the Leaflet CDN stylesheet (loaded unlayered, before
+   style.css, on index.html/contact.html/sections.html). .visit__map-frame
+   IS the element Leaflet stamps .leaflet-container onto at init, so even
+   this frame's own background/font rules must out-cascade leaflet.css —
+   the whole map subsection lives here, not just the .leaflet-* descendant
+   overrides. Deliberately imported WITHOUT a layer() in main.css: unlayered
+   author styles beat unlayered CDN styles by source order, but wrapping
+   this in a layer would hand the cascade back to Leaflet's own defaults
+   regardless of import order. Never add a layer() to this import, and
+   never split this file — the frame/container coupling must stay whole. */
+.visit__map-frame {
+  position: relative;
+  z-index: 0; /* Leaflet's own controls/panes go up to z-index:1000 — without
+                 this the frame never becomes a stacking context of its own,
+                 so those values compare directly against page chrome like
+                 the fixed mobile header and win, painting over it */
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+.visit__map-frame .leaflet-tile-pane { filter: grayscale(1) contrast(1.05); }
+.visit__map-frame .leaflet-control-attribution {
+  background: rgba(242, 239, 230, .85);
+  color: var(--ink-muted);
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.visit__map-frame .leaflet-control-attribution a { color: var(--ink-muted); }
+.visit__map-frame .leaflet-bar { border-color: var(--ink); box-shadow: none; }
+.visit__map-frame .leaflet-bar a {
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.visit__map-frame .leaflet-bar a:hover { background: var(--ink); color: var(--paper); }
+.visit__map-pin {
+  cursor: pointer;
+  filter: drop-shadow(0 2px 3px rgba(23, 32, 63, .5));
+}
+.visit__map-frame .leaflet-popup-content-wrapper {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.visit__map-frame .leaflet-popup-content { margin: 12px 14px; }
+.visit__map-frame .leaflet-popup-tip {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: none;
+}
+.visit__map-frame .leaflet-popup-close-button {
+  color: var(--ink-muted) !important;
+  font-size: 18px !important;
+  padding: 4px 6px 0 0 !important;
+}
+.visit__map-frame .leaflet-popup-close-button:hover { color: var(--ink) !important; }
+.visit__map-popup__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+}
+.visit__map-popup__address {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--body-muted);
+}
+.visit__map-popup__hours {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 500;
+}
+.visit__map-popup__hours div { display: flex; justify-content: space-between; gap: 16px; }
+.visit__map-popup__hours dd { color: var(--ink-muted); }
+.visit__map-link { margin-top: 10px; font-size: 14px; }
