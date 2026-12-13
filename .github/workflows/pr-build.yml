@@ -1,0 +1,83 @@
+name: PR - Build packages and test both installs
+
+# Builds every package, then proves both ways of installing the starter kit:
+# the CleanBean package into a brand new Umbraco site, and the dotnet new
+# template under a different project name. Each must pass the acceptance suite.
+
+on:
+  pull_request:
+    branches: [main, 'dev/**']
+  workflow_dispatch:
+
+concurrency:
+  group: pr-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Build the front-end assets
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the Umbraco project template
+        run: |
+          UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' template/CleanBean.Core/CleanBean.Core.csproj)"
+          echo "Umbraco $UMBRACO_VERSION"
+          dotnet new install "Umbraco.Templates::$UMBRACO_VERSION"
+          dotnet dev-certs https
+
+      - name: Build the packages
+        run: tools/build-packages.sh
+
+      - name: Install the acceptance suite and start the mail sink
+        working-directory: acceptance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          nohup node mail-sink.js > ../.artifacts/mail-sink.log 2>&1 &
+
+      - name: Test the package install (three fresh installs, then the acceptance suite)
+        run: tools/test-package-install.sh 3 --acceptance
+
+      - name: Test the template install (as MyCafe, then the acceptance suite)
+        run: tools/test-template-install.sh MyCafe --acceptance
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-packages
+          path: .artifacts/nuget/*.nupkg
+          if-no-files-found: error
+
+      - name: Upload logs and the test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: |
+            .artifacts/*.log
+            .artifacts/package-install/*.log
+            .artifacts/template-install/*.log
+            acceptance/playwright-report/
+          if-no-files-found: ignore

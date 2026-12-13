@@ -1,0 +1,109 @@
+# Clean Bean feature guide
+
+What the starter kit does and where each part lives. Project names are the
+ones in this repository. In a site made from the template they carry your own
+project name.
+
+## Content model
+
+- **Home** is the root page. Every other page is a child of it, including
+  **Site Settings**, which holds the navigation extras, the footer, the
+  address, opening hours and social links.
+- Pages are built in a **Block Grid**. There are 23 blocks: heroes (five
+  kinds), intro, content section, feature grid, stats band, pull quote, team,
+  timeline, FAQ, gallery, mosaic, menu teaser, menu cards, visit panel, call to
+  action, newsletter and more. The "Sections" page shows each one.
+- Views are in `CleanBean.Site/Views`, one partial per block under
+  `Views/Partials/blockgrid/Components`.
+- UI text (button labels, form messages) comes from **Dictionary** items, so an
+  editor can change it. The items are written in English (United Kingdom).
+
+## The menu and the Library
+
+Each food or drink is a **Menu Item** element in Umbraco 19's Library, with a
+price, calories, a calorie note and a dietary tag (V or VE). **Menu Category**
+blocks on the Menu page pick items from the Library, so one item can appear in
+several places and has one price everywhere. A member's usual order picks from
+the same items.
+
+## Search
+
+`/search/` searches pages and menu items with Umbraco Search. Menu items live
+in blocks, so the kit turns on indexing of block elements. The service is
+`SiteSearchService` in `CleanBean.Core`.
+
+## Contact form
+
+The form on the Contact page validates on the server, stores the message in
+the `cleanBeanContactSubmission` table, then emails it to the address in
+`Cafe:ContactForm:To` with Reply-To set to the visitor. Storing comes first, so
+a message is never lost if the email fails. Posts are rate limited per visitor.
+
+## Member area (`CleanBean.Membership`)
+
+- Register, log in, log out, forgotten password and reset by emailed link.
+- A dashboard, **Your Usual** (drink, milk, size, extra shot, a bake, notes),
+  **Place Order** (orders the saved usual), **Messages** (a thread with the
+  café) and **Member Perks**.
+- The member pages are protected for the "Customers" member group. The group
+  and the protection are created on start, in code, because neither a package
+  nor uSync carries them.
+- The usual order is stored on the member, in six properties the kit adds to
+  the Member type.
+- Deleting a member deletes their orders and messages.
+- Passwords need eight characters with a letter and a digit, and a locked out
+  member waits ten minutes. Both are defaults set in code: any value you put
+  under `Umbraco:CMS:Security` wins.
+
+## Café section (`CleanBean.Backoffice`)
+
+A backoffice section with two dashboards. **Orders** lists members' orders and
+moves each from Received to Ready to Collected. **Messages** lists the threads
+and lets staff reply; the member sees the reply with an unread badge.
+
+The section is given to the "Café staff" user group (which sees nothing else)
+and to Administrators. Its API is at `/umbraco/cafe-inbox/api/v1` and needs a
+backoffice login with the section.
+
+The same project adds authenticator app two-factor login for backoffice users.
+A user turns it on from their profile.
+
+## Headless API (`CleanBean.Headless`)
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /api/v1/menu/getMenu` | The menu: food and drinks, categories and items |
+| `GET /api/v1/search/getSearchResults?searchQuery=` | Matching menu items and a page of matching pages |
+| `GET /api/v1/dictionary/getDictionaryTranslations?culture=` | Every dictionary item in one language |
+| `POST /api/v1/contact/postContactForm` | Stores and emails a contact message, as the page's form does |
+
+They are listed in the backoffice's API documentation under "Café headless
+API". Umbraco's own Content Delivery API is separate and is not switched on by
+the kit.
+
+**Next.js revalidation.** With `NextJs:Revalidate:Enabled` set to `true`, the
+kit posts a small signed message to each address in `WebHookUrls` when content
+is published, unpublished, trashed or deleted, when a menu item is published
+and when a dictionary item is saved. The message is signed with HMAC SHA-256
+using `WebHookSecret`, in the `x-hub-signature-256` header.
+
+## Security (`CleanBean.Core`)
+
+- Security headers on every response (`X-Content-Type-Options: nosniff` and
+  `X-Frame-Options: DENY`). Turn them off with `Cafe:Security:Headers` if your
+  host already sends them.
+- HTTPS redirection and HSTS when `Umbraco:CMS:Global:UseHttps` is on.
+- Rate limits on the contact form and on the member forms.
+- A branded 404 page (the "Page Not Found" page in the content tree) and a
+  branded error page when `Hosting:Debug` is off.
+- The Kestrel `Server` header is removed.
+
+All of it is registered by composers in the library projects, so it works in a
+package install with nothing added to `Program.cs`.
+
+## CSS and JavaScript
+
+The source is in `frontend/` (plain CSS in layers, plain JavaScript modules,
+two self-hosted fonts). `npm run build` there bundles it with esbuild into
+`CleanBean.Site/wwwroot/clean-bean/`. The built files are committed, so you
+only need Node to change the design.

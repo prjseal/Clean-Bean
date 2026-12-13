@@ -35,3 +35,4 @@ acceptance/playwright-report/
 # Local environment secrets and Claude session state
 .env
 .claude/
+template/CleanBean.Models/ood.flag
