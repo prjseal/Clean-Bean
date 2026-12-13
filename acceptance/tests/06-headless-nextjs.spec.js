@@ -34,7 +34,8 @@ test('the search finds menu items and pages', async ({ page }) => {
   await expect(page.locator(`${id('search-result')}[data-result-type="menu-item"]`).first()).toBeVisible();
   await expect(page.locator(id('search-menu-items'))).toContainText('Latte');
 
-  await page.fill(id('search-input'), `nothing-${runId}`);
+  // One made up word: a real word, even with a suffix, matches on Umbraco 19.
+  await page.fill(id('search-input'), `zqxjv${runId}`);
   await page.click(id('search-submit'));
   await expect(page.locator(id('search-no-results'))).toBeVisible();
 });
@@ -73,18 +74,23 @@ test('a price changed in the backoffice reaches the Next.js menu', async ({ page
   await logInBackoffice(backoffice, admin);
   const api = backofficeApi(backoffice);
 
+  // A menu item is a Library element on Umbraco 19 and a content node on 17.
+  const probe = await api(`/umbraco/management/api/v1/element/${espresso}`);
+  const kind = probe.status === 200 ? 'element' : 'document';
+  const item = `/umbraco/management/api/v1/${kind}/${espresso}`;
+
   const setPrice = async (price) => {
-    const doc = await api(`/umbraco/management/api/v1/document/${espresso}`);
-    expect(doc.status, doc.text).toBe(200);
-    const saved = await api(`/umbraco/management/api/v1/document/${espresso}`, 'PUT', {
-      template: doc.body.template,
-      values: doc.body.values.map((v) => ({ alias: v.alias, culture: v.culture, segment: v.segment, value: v.alias === 'price' ? price : v.value })),
-      variants: doc.body.variants.map((v) => ({ culture: v.culture, segment: v.segment, name: v.name })),
+    const current = await api(item);
+    expect(current.status, current.text).toBe(200);
+    const saved = await api(item, 'PUT', {
+      ...(kind === 'document' ? { template: current.body.template } : {}),
+      values: current.body.values.map((v) => ({ alias: v.alias, culture: v.culture ?? null, segment: v.segment ?? null, value: v.alias === 'price' ? price : v.value })),
+      variants: current.body.variants.map((v) => ({ culture: v.culture ?? null, segment: v.segment ?? null, name: v.name })),
     });
     expect(saved.status, saved.text).toBe(200);
-    const published = await api(`/umbraco/management/api/v1/document/${espresso}/publish`, 'PUT', { publishSchedules: [{ culture: null }] });
+    const published = await api(`${item}/publish`, 'PUT', { publishSchedules: [{ culture: null }] });
     expect(published.status, published.text).toBe(200);
-    return doc.body.values.find((v) => v.alias === 'price')?.value;
+    return current.body.values.find((v) => v.alias === 'price')?.value;
   };
 
   const original = await setPrice(9.99);

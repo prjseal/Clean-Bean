@@ -16,6 +16,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FEED="$ROOT/.artifacts/nuget"
 WORK="${WORK_DIR:-$ROOT/.artifacts/package-install}"
+
+# The Umbraco template is one per machine, whatever the branch, so make
+# sure it is the version this branch builds against.
+UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' "$ROOT/template/CleanBean.Core/CleanBean.Core.csproj")"
+dotnet new install "Umbraco.Templates::$UMBRACO_VERSION" --force > /dev/null
 HTTP_PORT="${HTTP_PORT:-39291}"
 HTTPS_PORT="${HTTPS_PORT:-44491}"
 RUNS=1; ACCEPTANCE=0; KEEP=0
