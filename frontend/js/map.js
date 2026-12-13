@@ -1,5 +1,5 @@
 // The Leaflet visit map, split out of script.js so Leaflet's weight (the
-// bulk of the old script.js bundle) never loads with the page at all —
+// heaviest dependency by far) never loads with the page at all:
 // script.js injects <script src="map.js"> only once #visit-map is about to
 // scroll into view. By the time this file runs the map element is known to
 // exist and be near the viewport, so it initialises immediately (still
@@ -58,7 +58,7 @@ import L from 'leaflet';
   // #visit-map is aria-hidden (the address/hours text above it, plus the
   // "View larger map" link outside it, are the accessible version of this
   // content), so nothing Leaflet renders inside it should be reachable by
-  // keyboard Tab — mouse clicks on the zoom buttons/popup still work fine,
+  // keyboard Tab. Mouse clicks on the zoom buttons/popup still work fine,
   // tabindex="-1" only pulls them out of sequential keyboard navigation.
   // The zoom/attribution controls exist as soon as the map does, but the
   // popup's close button is created lazily on open, so it needs its own pass.

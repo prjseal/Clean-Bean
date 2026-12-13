@@ -1,7 +1,7 @@
 /* ===== About & contact pages ===== */
-/* Both pages reuse the .menu-page/.menu-page-intro shell (the menu.html /
-   gallery.html precedent) and compose their content from the sections-
-   catalog block vocabulary above; these classes are only the glue —
+/* Both pages reuse the .menu-page/.menu-page-intro shell (as the Menu and
+   Gallery pages do) and compose their content from the sections-
+   catalog block vocabulary above; these classes are only the glue:
    vertical rhythm between blocks plus an eyebrow + title + body lockup. */
 .page-section { margin-top: 88px; }
 .menu-page-intro + .page-section { margin-top: 0; } /* the intro's own margin-bottom does the spacing */

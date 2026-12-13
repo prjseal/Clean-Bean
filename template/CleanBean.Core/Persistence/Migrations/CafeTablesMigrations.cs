@@ -5,7 +5,7 @@ namespace CleanBean.Core.Persistence.Migrations;
 // One migration per table. Each checks TableExists first, so a step that
 // half-ran (or a database restored from elsewhere) doesn't fail on a second
 // attempt. New tables or columns get a new step added to the end of the plan
-// in CafeTablesMigrationComposer — never edit a step that has shipped.
+// in CafeTablesMigrationComposer. Never edit a step that has shipped.
 
 public class AddContactSubmissionTable : AsyncMigrationBase
 {

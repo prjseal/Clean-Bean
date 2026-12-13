@@ -6,8 +6,8 @@ using Umbraco.Cms.Core.Security;
 namespace CleanBean.Backoffice.Composing;
 
 /// <summary>
-/// Registers the authenticator-app 2FA provider for backoffice users
-/// (security review F7). See <see cref="UmbracoUserAppAuthenticator"/>.
+/// Registers the authenticator-app 2FA provider for backoffice users.
+/// See <see cref="UmbracoUserAppAuthenticator"/>.
 /// </summary>
 public class TwoFactorAuthComposer : IComposer
 {

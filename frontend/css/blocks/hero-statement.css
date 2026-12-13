@@ -1,4 +1,4 @@
-/* Block 03 — statement hero: centered content column, type only */
+/* Block 03, statement hero: centered content column, type only */
 .hero-statement {
   display: grid;
   grid-template-columns: 1fr min(880px, 100%) 1fr;

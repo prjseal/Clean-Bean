@@ -1,7 +1,7 @@
-/* Theming for the PhotoSwipe CDN stylesheet (loaded unlayered, before
-   style.css, on gallery.html/index.html/sections.html). Deliberately
+/* Theming for PhotoSwipe's own stylesheet (imported unlayered in main.css,
+   just before this file). Deliberately
    imported WITHOUT a layer() in main.css: unlayered author styles beat
-   unlayered CDN styles by source order, but wrapping this in a layer would
+   unlayered package styles by source order, but wrapping this in a layer would
    hand the cascade back to PhotoSwipe's own defaults regardless of import
    order. Never add a layer() to this import. */
 .pswp {

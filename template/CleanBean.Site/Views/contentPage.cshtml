@@ -3,9 +3,9 @@
 @{
     // Shell heuristic: "page" when every root block is one of the
     // legal-page/Gallery-node vocabulary (contentSection/faq/cta/gallery),
-    // else "bands" (the Sections node). Inference, not data — a future
+    // else "bands" (the Sections node). Inference, not data: a future
     // composition that misfires it gets an explicit shell-override property,
-    // not a renderer hack (plan §6 risk).
+    // not a renderer hack.
     var pageContent = Model.PageContent;
     var pageShellAliases = new HashSet<string> { "contentSection", "faq", "cta", "gallery" };
     var isPageShell = pageContent is null || pageContent.All(b => pageShellAliases.Contains(b.Content.ContentType.Alias));

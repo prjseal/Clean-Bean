@@ -3,8 +3,8 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Gallery>>
 @{
     // Renders its own nested Gallery Items Grid (a separate Block Grid, not
-    // an area of the parent) — the same block, unchanged, whether it's a
-    // tight teaser row or the full mosaic (content-models-plan §7.3).
+    // an area of the parent): the same block, unchanged, whether it's a
+    // tight teaser row or the full mosaic.
     var content = Model.Content;
     var title = content.Title;
     var items = content.Items;
@@ -12,8 +12,8 @@
     var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
 
     // The first gallery/mosaic grid on the page is the PhotoSwipe primary
-    // (id="gallery"); every later one opts in via data-lightbox — shared
-    // across block types via a request-scoped flag (decision 5).
+    // (id="gallery"); every later one opts in via data-lightbox, shared
+    // across block types via a request-scoped flag.
     var lightboxAssigned = Context.Items["GalleryLightboxAssigned"] as bool? ?? false;
     var isPrimaryGrid = !lightboxAssigned;
     Context.Items["GalleryLightboxAssigned"] = true;

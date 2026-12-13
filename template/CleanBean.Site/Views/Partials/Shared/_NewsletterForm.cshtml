@@ -1,7 +1,7 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<object>
 @{
     // Model-agnostic; the "newsletter-form"/"newsletter-email" ids are
-    // literal js/script.js hooks, not derived — one newsletter form per page.
+    // literal js/script.js hooks, not derived: one newsletter form per page.
     var placeholder = Umbraco.GetDictionaryValueOrDefault("Forms.EmailPlaceholder", "you@email.com");
     var joinLabel = Umbraco.GetDictionaryValueOrDefault("Forms.Join", "Join");
 }

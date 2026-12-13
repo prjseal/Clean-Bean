@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CleanBean.Membership.Models;
 
 /// <summary>
-/// Binds Tier 0's register form fields; error copy matches auth.js exactly.
+/// Binds the register form's fields; error copy matches auth.js exactly.
 /// The password policy is split: config enforces length 8 + digit
 /// (Umbraco:CMS:Security:MemberPassword), the regex here adds "at least one
 /// letter", which Identity's PasswordOptions can't express.
@@ -22,15 +22,15 @@ public class RegisterFormModel
     [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).{8,}$", ErrorMessage = "Password doesn’t meet the requirements below.")]
     public string Password { get; set; } = string.Empty;
 
-    // FromForm keeps Tier 0's hyphenated field name and makes the ModelState
+    // FromForm keeps the markup's hyphenated field name and makes the ModelState
     // key match it, so the view can look errors up by the markup's own name.
     [FromForm(Name = "confirm-password")]
     [Required(ErrorMessage = "Confirm your password.")]
     [Compare(nameof(Password), ErrorMessage = "Passwords don’t match.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    // Plain bool — the Razor checkbox renders value="true" so "on" never
+    // Plain bool: the Razor checkbox renders value="true" so "on" never
     // reaches the binder. Required-ness is checked in the controller to keep
-    // auth.js's exact copy on the terms field.
+    // the same message as auth.js on the terms field.
     public bool Terms { get; set; }
 }

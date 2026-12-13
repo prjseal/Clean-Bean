@@ -20,7 +20,7 @@
   margin-bottom: 16px;
 }
 .menu-page-intro__subtitle { font-size: 16px; line-height: 1.6; color: var(--body-muted); }
-/* Small meta line under the intro — the legal pages' "Last updated" date. */
+/* Small meta line under the intro: the legal pages' "Last updated" date. */
 .menu-page-intro__meta {
   margin-top: 12px;
   font-size: 14px;

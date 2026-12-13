@@ -35,7 +35,7 @@ public static class CafeTime
         };
     }
 
-    // "Europe/London" on Linux and macOS; Windows (the live server) also
+    // "Europe/London" on Linux and macOS; Windows also
     // resolves IANA ids through ICU, which the site ships with.
     private static TimeZoneInfo FindLondon()
     {

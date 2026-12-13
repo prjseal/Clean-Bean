@@ -1,10 +1,10 @@
 ﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
 @using CleanBean.Membership.Controllers
 @{
-    // Real login via MemberAuthSurfaceController.HandleLogin — Tier 0's
-    // .auth-card markup with the form wrapped in BeginUmbracoForm (the only
-    // markup delta: action/method + antiforgery/ufprt inputs; auth.js keys
-    // its live mode off the action attribute). Public Access renders this
+    // Real login via MemberAuthSurfaceController.HandleLogin: the design's
+    // .auth-card markup with the form wrapped in BeginUmbracoForm (which adds
+    // action/method + antiforgery/ufprt inputs; auth.js submits the form
+    // natively when it has an action attribute). Public Access renders this
     // same view *at* protected URLs, so the controller returns members to
     // wherever they were headed.
     ViewData["header"] = "auth";

@@ -3,12 +3,12 @@
 @using System.Globalization
 @using CleanBean.Membership.Controllers
 @{
-    // Real "your usual" persistence via UsualOrderSurfaceController — the
+    // Real "your usual" persistence via UsualOrderSurfaceController: the
     // form posts to the member's own node (6 usual* properties on the
     // Member type) and the controls pre-select the saved values. Until a
-    // member saves once, the controls sit on Tier 0's demo defaults.
+    // member saves once, the controls sit on the design's defaults.
     // Ordering (and its pickup time) lives on the separate Place Order
-    // page — this page only saves preferences.
+    // page: this page only saves preferences.
     ViewData["header"] = "member";
 
     var currentMember = await MemberManager.GetCurrentMemberAsync();
@@ -51,7 +51,7 @@
         ? Guid.TryParse(savedDrink, out var summaryKey) ? Model.FindDrink(summaryKey)?.Name : savedDrink
         : null;
 
-    // Shared with UsualOrderSurfaceController's server-side allowlist —
+    // Shared with UsualOrderSurfaceController's server-side allowlist:
     // change the options there, not here.
     var milkOptions = CleanBean.Core.UsualOrderOptions.Milk;
     var sizeOptions = CleanBean.Core.UsualOrderOptions.Size;
@@ -84,7 +84,7 @@
     @if (drinkCategories.Count == 0)
     {
       @* Can't happen on a seeded site, but a content gap shouldn't 500 or render an empty radio group.
-         Not a .usual-form__status — member.js grabs the form's first status line for its submit feedback. *@
+         Not a .usual-form__status: member.js grabs the form's first status line for its submit feedback. *@
       <p class="usual-card__note">The drinks menu isn't available right now — check back soon.</p>
     }
     else

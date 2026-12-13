@@ -3,13 +3,13 @@
 // file can be included on every member page without checking which page it's
 // on. (The mobile nav toggle lives in the shared nav.js.)
 //
-// The usual-order form follows auth.js's live/simulated convention: Tier 1's
+// The usual-order form follows auth.js's live/simulated convention: the
 // Razor page wraps it in BeginUmbracoForm (always an action attribute), so
-// it submits natively with a busy label; Tier 0's static form has no action
-// and keeps simulating. The Place Order page's #order-form (Tier 1 only) and
+// it submits natively with a busy label; a plain HTML form has no action
+// and simulates. The Place Order page's #order-form and
 // the messages compose form follow the same convention: on the Umbraco site
 // they post for real (orders and messages are stored in custom tables);
-// Tier 0's compose form and its dashboard order button simulate.
+// without an action, the compose form and the dashboard order button simulate.
 
 // ----- Shared helper: run a fake network delay, toggling a submit button -----
 function simulateMemberSubmit(button, busyLabel, done) {
@@ -40,7 +40,7 @@ function simulateMemberSubmit(button, busyLabel, done) {
   });
 })();
 
-// ----- Place order: order form (Tier 1's /place-order page) -----
+// ----- Place order: order form (the Place Order page) -----
 (() => {
   const form = document.getElementById('order-form');
   if (!form) return;

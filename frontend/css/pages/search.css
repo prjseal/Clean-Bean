@@ -1,4 +1,4 @@
-/* ===== Search (Tier 1's /search page only — Tier 0 has no search page) ===== */
+/* ===== Search (the /search page) ===== */
 /* The query field and its button on one row, the button aligned to the
    input's baseline; stacks below the 767px breakpoint. Reuses the .field
    pattern unchanged. */
@@ -47,7 +47,7 @@
 .search-card__description { margin-top: 8px; font-size: 15px; color: var(--body-muted); }
 .search-card__url { margin-top: 10px; font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
 
-/* "See all N pages →" — a submit button styled as a text link. */
+/* "See all N pages →": a submit button styled as a text link. */
 .search-more {
   font: inherit;
   font-size: 13px;

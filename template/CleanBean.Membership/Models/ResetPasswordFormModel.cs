@@ -7,7 +7,7 @@ namespace CleanBean.Membership.Models;
 /// Binds the reset-password form: the new password pair plus the hidden
 /// email/token carried over from the emailed reset link's query string.
 /// Email/token emptiness is checked in the controller (form-level
-/// invalid-link error), not by Required attributes — a missing token is a
+/// invalid-link error), not by Required attributes: a missing token is a
 /// broken link, not a field the user can fix.
 /// </summary>
 public class ResetPasswordFormModel

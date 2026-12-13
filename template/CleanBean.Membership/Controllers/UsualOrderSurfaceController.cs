@@ -19,7 +19,7 @@ namespace CleanBean.Membership.Controllers;
 
 /// <summary>
 /// Persists the "your usual" form to the 6 usual* properties on the
-/// member's own node (see the Member type in uSync/v19/MemberTypes).
+/// member's own node (see the Member type in CleanBean.Site/uSync/v19/MemberTypes).
 /// </summary>
 public class UsualOrderSurfaceController : SurfaceController
 {
@@ -45,8 +45,7 @@ public class UsualOrderSurfaceController : SurfaceController
     }
 
     // Scoped to the Customers group so the controller's authorization can't
-    // silently diverge from the page gating if more groups ever exist
-    // (security review F13).
+    // silently diverge from the page gating if more groups ever exist.
     [UmbracoMemberAuthorize("", SiteContent.CustomersGroup, "")]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -60,8 +59,8 @@ public class UsualOrderSurfaceController : SurfaceController
             ModelState.AddModelError("Drink", "Choose a drink from the menu.");
         }
 
-        // Milk/size must be options the form actually renders (F14 —
-        // defense-in-depth and data hygiene; output is encoded regardless).
+        // Milk/size must be options the form actually renders (defence in
+        // depth and data hygiene; output is encoded regardless).
         // Form-level errors: both are selects the view has no per-field
         // error slot for, and only a tampered POST can fail this.
         if (!UsualOrderOptions.Milk.Contains(model.Milk, StringComparer.Ordinal))
@@ -88,9 +87,8 @@ public class UsualOrderSurfaceController : SurfaceController
 
         // Sentinel for content-model drift: SetValue throws on an unknown
         // property alias, so a Member type that never received the usual*
-        // properties (an environment whose uSync import hasn't run — the
-        // live white-screen incident) must fail as a friendly form error,
-        // not a 500.
+        // properties (an environment whose uSync import hasn't run) must
+        // fail as a friendly form error, not a 500.
         if (!member.HasProperty("usualDrink"))
         {
             _logger.LogError(

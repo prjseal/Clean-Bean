@@ -1,4 +1,4 @@
-/* Block 14 — FAQ: two top-aligned columns of native <details> — an open
+/* Block 14, FAQ: two top-aligned columns of native <details>: an open
    answer never stretches its neighbour */
 .faq-grid {
   display: grid;
@@ -27,7 +27,7 @@
   line-height: 1;
   color: var(--accent-text);
 }
-/* Must stay declared after .faq__question::after above — equal specificity,
+/* Must stay declared after .faq__question::after above: equal specificity,
    source order decides which "content" wins */
 .faq[open] .faq__question::after { content: "–" / ""; }
 .faq__answer { padding: 0 22px 20px; font-size: 15px; line-height: 1.6; color: var(--body-muted); }

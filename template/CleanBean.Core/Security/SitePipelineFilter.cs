@@ -3,7 +3,7 @@ using Umbraco.Cms.Web.Common.ApplicationBuilder;
 namespace CleanBean.Core.Security;
 
 /// <summary>
-/// What the tutorial site did in Program.cs, as an Umbraco pipeline filter, so a
+/// The site's request pipeline additions, as an Umbraco pipeline filter, so a
 /// package install gets it with no edits to the host site's Program.cs: the
 /// branded 500 page, HSTS and the HTTPS redirect, the security response
 /// headers, and the rate limiter. Registered by

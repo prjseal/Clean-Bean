@@ -2,13 +2,13 @@
 // Every handler below guards on the element it needs, so this one file can be
 // included on every auth page without checking which page it's on.
 //
-// Live vs simulated forms: Tier 1's Razor pages wrap these same forms in
-// BeginUmbracoForm, which always emits an action attribute — Tier 0's static
-// forms never have one. Each form handler keys off form.hasAttribute('action'):
+// Live vs simulated forms: the site's Razor pages wrap these forms in
+// BeginUmbracoForm, which always emits an action attribute. A plain HTML
+// form has none. Each form handler keys off form.hasAttribute('action'):
 // live forms keep the client-side validation as progressive enhancement
 // (invalid → preventDefault + the same error UI), then submit natively with a
-// busy label (no preventDefault, no pre-submit disable — a disabled control
-// wouldn't post); simulated forms behave exactly as before.
+// busy label (no preventDefault, no pre-submit disable: a disabled control
+// wouldn't post); forms with no action only simulate a submit.
 
 function setFieldError(input, errorEl, message) {
   if (message) {

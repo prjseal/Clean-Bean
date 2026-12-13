@@ -1,11 +1,11 @@
-/* Block 01 — photo hero: photo, scrim and content share grid-area 1/1
+/* Block 01, photo hero: photo, scrim and content share grid-area 1/1
    (the grid replacement for .hero's absolute positioning). height (not
-   min-height) matches index.html's .hero exactly, capping it instead of
+   min-height) matches the home page's .hero exactly, capping it instead of
    letting it grow with the section's own width (very visible once bands
    started bleeding past 1440px). grid-template-rows: 100% is load-bearing
    here, not decorative: with only an implicit auto row, the grid still
    sizes that row to the image's intrinsic aspect ratio regardless of the
-   container's own height — overflow: hidden then clips the excess, but
+   container's own height. overflow: hidden then clips the excess, but
    .hero-stack__content's align-self: end aligns to the bottom of that
    oversized row, landing well below the visible, clipped box. Pinning the
    row to 100% forces it (and the img's height: 100%) to resolve against

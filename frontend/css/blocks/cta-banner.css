@@ -1,4 +1,4 @@
-/* Block 15 — banner CTA: flexible text track + auto button track */
+/* Block 15, banner CTA: flexible text track + auto button track */
 .cta-banner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

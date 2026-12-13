@@ -1,9 +1,9 @@
 @{
     // The cup-mark logo, parameterised so the header/hero/footer instances
-    // (Tier 0's three duplicated sizes/fills) share one markup source.
+    // (three sizes/fills) share one markup source.
     // ViewData: "class", "width", "height", "fill" (a CSS var(...) string),
-    // "steam" (bool — the footer's compact mark drops the wisps).
-    // Deliberately no @@inherits/@@model — this partial is invoked from
+    // "steam" (bool: the footer's compact mark drops the wisps).
+    // Deliberately no @@inherits/@@model: this partial is invoked from
     // both IPublishedContent (headers/footer) and BlockGridItem (hero)
     // contexts and only ever reads ViewData, so it stays model-agnostic
     // and is always called via the (name, ViewDataDictionary) overload.

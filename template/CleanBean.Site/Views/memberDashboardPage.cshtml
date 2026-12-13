@@ -3,7 +3,7 @@
 @inject CleanBean.Core.Services.OrderService OrderService
 @inject CleanBean.Core.Services.MessageService MessageService
 @{
-    // Member dashboard behind Public Access (Customers group) — greets the
+    // Member dashboard behind Public Access (Customers group): greets the
     // real member and shows their saved usual, their latest message and
     // their recent orders with each one's status (from Clean Bean's own
     // tables). Ordering lives on the Place Order page (the card's CTA links
@@ -20,7 +20,7 @@
     var currentMember = await MemberManager.GetCurrentMemberAsync();
     var publishedMember = currentMember is null ? null : MemberManager.AsPublishedMember(currentMember);
 
-    // usualDrink holds a MenuItem element key (or a legacy display name) —
+    // usualDrink holds a MenuItem element key (or a legacy display name):
     // resolve it here, from the content node, for _UsualSummary.
     // The member is read by alias on purpose: UsualOrderSurfaceController writes
     // these properties with SetValue on IMember, which has no typed model.

@@ -4,9 +4,9 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<ContentSection>>
 @{
     // The simple label + title + prose block for linear content (legal
-    // pages, NotFoundPage's "ways back" copy) — always the .page-section
+    // pages, NotFoundPage's "ways back" copy): always the .page-section
     // shape, the same shape whether it sits under a "page" or "bands" shell,
-    // since that's already its native Tier 0 form.
+    // since that's already its native form.
     var content = Model.Content;
     var sectionLabel = content.SectionLabel;
     var title = content.Title;

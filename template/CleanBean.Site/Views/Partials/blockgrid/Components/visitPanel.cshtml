@@ -1,8 +1,8 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<VisitPanel>>
 @{
-    // No content properties — renders entirely from SiteSettings
-    // (content-models-plan §7.3). "flip" is VisitPanelSettings' toggle.
+    // No content properties: renders entirely from SiteSettings.
+    // "flip" is VisitPanelSettings' toggle.
     var flip = (Model.Settings as VisitPanelSettings)?.Flip == true;
     var siteSettings = Umbraco.AssignedContentItem?.RootChild<SiteSettings>();
     var address = siteSettings is not null
@@ -11,7 +11,7 @@
     var headingId = "heading-" + Model.ContentKey.ToString("N")[..8];
 
     // id="visit" is the anchor the member dashboard links to (Home#visit).
-    // Only the first Visit Panel on a page gets it — the Sections page has
+    // Only the first Visit Panel on a page gets it: the Sections page has
     // three, and a repeated id is invalid HTML.
     var isFirstVisit = !Context.Items.ContainsKey("visitPanelIdUsed");
     Context.Items["visitPanelIdUsed"] = true;

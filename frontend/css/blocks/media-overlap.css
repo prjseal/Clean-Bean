@@ -1,4 +1,4 @@
-/* Block 07 — media + text overlap: card and photo share 12-grid columns */
+/* Block 07, media + text overlap: card and photo share 12-grid columns */
 .media-overlap {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -52,7 +52,7 @@
   .media-overlap--flip { grid-template-columns: 1fr; }
   .media-overlap__figure,
   .media-overlap--flip .media-overlap__figure { grid-column: 1 / -1; grid-row: 1; }
-  /* Card tucks up over the photo's bottom edge — the overlap survives the
+  /* Card tucks up over the photo's bottom edge: the overlap survives the
      single-column collapse, just vertically instead of horizontally */
   .media-overlap__card,
   .media-overlap--flip .media-overlap__card {

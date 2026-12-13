@@ -16,8 +16,8 @@
   letter-spacing: -.02em;
   text-transform: uppercase;
 }
-/* Same optical-centering fix as .lockup__mark--tall (see logo-variations
-   CSS section below): the steam wisps pad the mark's viewBox top with
+/* Same optical-centering fix as .lockup__mark--tall (see
+   pages/logo-lab.css): the steam wisps pad the mark's viewBox top with
    near-empty space, so its inked cup sits visually lower than the
    wordmark once flexbox centers the two on their true geometric middle. */
 .brand__mark--tall { transform: translateY(-3px); }
@@ -39,7 +39,7 @@
 
 /* Submenu (WAI disclosure-nav pattern): the parent stays a real link, the
    adjacent chevron button owns the open state via aria-expanded, and CSS
-   reads that state through :has() — a dropdown panel here on desktop, an
+   reads that state through :has(): a dropdown panel here on desktop, an
    inline accordion inside the mobile overlay (see the 767px query). */
 .site-nav li { position: relative; }
 .site-nav__parent { display: flex; align-items: center; gap: 6px; }
@@ -112,7 +112,7 @@
 /* ===== Closed banner =====
    One line above the header, shown by the Umbraco site when Site Settings'
    "Show Closed Banner" is ticked (the words are the General.CurrentlyClosed
-   dictionary item). The static pages never show it. Paper on ink, like the
+   dictionary item). Paper on ink, like the
    footer, so it reads as a notice rather than part of the page. */
 .closed-banner {
   margin: 0;

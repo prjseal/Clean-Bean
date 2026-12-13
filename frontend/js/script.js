@@ -1,10 +1,10 @@
 // Public-site JS: the visit-map loader, the newsletter form, and the
 // contact form. Each handler guards on the element it needs (the same
 // pattern as auth.js/member.js), so the one file is safe to include on any
-// public page whatever mix of those features it carries — today that's
-// index.html and sections.html (map + newsletter) and contact.html
+// public page whatever mix of those features it carries: today that's
+// the Home and Sections pages (map + newsletter) and the Contact page
 // (map + contact form). The Leaflet map itself lives in map.js, loaded on
-// demand below — Leaflet is by far the heaviest dependency, so it must
+// demand below: Leaflet is by far the heaviest dependency, so it must
 // never sit in this bundle.
 
 // ----- Visit map loader -----
@@ -12,12 +12,12 @@
   const mapEl = document.getElementById('visit-map');
   if (!mapEl) return;
 
-  // The map code (map.js, which bundles Leaflet) loads — and OpenStreetMap
-  // tiles are requested — only once the map is about to scroll into view.
+  // The map code (map.js, which bundles Leaflet) loads, and OpenStreetMap
+  // tiles are requested, only once the map is about to scroll into view.
   // The map sits far below the fold on every page that has one, so eager
   // loading spent Leaflet's whole bundle and tile bandwidth on visits that
-  // never reached it — and made OSM a load-time third-party request
-  // (privacy.html/cookies.html now promise it only fires on scroll; keep
+  // never reached it, and made OSM a load-time third-party request
+  // (the Privacy and Cookies pages promise it only fires on scroll; keep
   // them in sync if this changes).
   const loadMap = () => {
     const script = document.createElement('script');
@@ -78,7 +78,7 @@
   });
 })();
 
-// ----- Contact form (contact.html) -----
+// ----- Contact form (the Contact page) -----
 (() => {
   const form = document.getElementById('contact-form');
   if (!form) return;
@@ -87,8 +87,8 @@
   const sendButton = form.querySelector('.btn--ink');
   const sendLabel = sendButton.querySelector('.btn__label');
   // Same live/simulated convention as auth.js: the Umbraco site's Razor form
-  // has an action and posts for real after these checks; Tier 0's static
-  // form has none and keeps the simulation below.
+  // has an action and posts for real after these checks; a plain HTML
+  // form has none and gets the simulation below.
   const isLive = form.hasAttribute('action');
 
   form.addEventListener('submit', (event) => {

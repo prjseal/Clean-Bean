@@ -21,9 +21,9 @@ namespace CleanBean.Membership.Controllers;
 
 /// <summary>
 /// Login/logout. Hand-rolled instead of the stock UmbLoginController so
-/// Tier 0's markup and error copy stay exact — and because the stock
+/// the design's markup and error copy stay exact, and because the stock
 /// controller depends on INavigationQueryService, which isn't registered in
-/// this template's container (see Extensions/PublishedContentExtensions.cs).
+/// the site's service container.
 /// </summary>
 public class MemberAuthSurfaceController : SurfaceController
 {
@@ -60,7 +60,7 @@ public class MemberAuthSurfaceController : SurfaceController
         {
             // Public Access renders this login form *at* the protected URL (a
             // rewrite, not a redirect), so when the posted-to path isn't the
-            // login page's own URL the member came from a gated page — return
+            // login page's own URL the member came from a gated page: return
             // them to it. Otherwise they logged in at /log-in directly.
             var loginPageUrl = UmbracoContext.Content?.GetById(SiteContent.LoginPage)?.Url();
             if (loginPageUrl is not null

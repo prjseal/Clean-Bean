@@ -1,9 +1,9 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
 @{
-    // ViewData["header"]: "public" (default) | "member" | "auth" — switches
-    // the header partial and the script include set (decision 6: fixed per
+    // ViewData["header"]: "public" (default) | "member" | "auth": switches
+    // the header partial and the script include set (fixed per
     // family, never hand-tuned per page). ViewData["shell"] ("bands"/"page")
-    // is set by page templates and simply flows through to block partials —
+    // is set by page templates and simply flows through to block partials:
     // this layout never reads it.
     var header = ViewData["header"] as string ?? "public";
 }

@@ -1,4 +1,4 @@
-/* Block 02 — split hero: 12 columns, content 1–6 / photo 7–12 */
+/* Block 02, split hero: 12 columns, content 1 to 6 / photo 7 to 12 */
 .hero-split {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -8,7 +8,7 @@
 .hero-split__content { grid-column: 1 / 7; align-self: center; padding: 24px 0; }
 /* position: relative + the img's position: absolute below decouples the
    photo from the shared grid row's auto-sizing. Without it, .hero-split's
-   single implicit row is auto-sized from both items' content — and since
+   single implicit row is auto-sized from both items' content, and since
    height: 100% on a grid item with no definite row height resolves via
    the photo's own intrinsic aspect ratio, a wide photo column (once the
    full-bleed fix let this section's own width grow past ~1440px) inflates
@@ -46,14 +46,14 @@
 
 @media (max-width: 767px) {
   .hero-split { grid-template-columns: 1fr; gap: 20px; min-height: 0; }
-  /* photo above text — the --flip selectors repeat so the variant's
+  /* photo above text: the --flip selectors repeat so the variant's
      higher-specificity desktop columns collapse too */
   .hero-split__figure,
   .hero-split--flip .hero-split__figure { grid-column: 1 / -1; grid-row: 1; }
   .hero-split__content,
   .hero-split--flip .hero-split__content { grid-column: 1 / -1; grid-row: 2; padding: 4px 0 0; }
   /* Back to normal flow: content and figure are now separate rows (not a
-     shared one), so the photo's own aspect ratio is what should size it —
+     shared one), so the photo's own aspect ratio is what should size it:
      the desktop-only bug above can't happen here. */
   .hero-split__figure { position: static; }
   .hero-split__figure img { position: static; }

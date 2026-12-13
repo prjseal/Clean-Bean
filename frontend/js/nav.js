@@ -1,7 +1,7 @@
 // Shared full-screen mobile nav controller, included on every page that
-// carries the .site-header nav — public (#primary-nav) and member
-// (#member-nav) alike. The two headers deliberately share markup (see
-// docs/tier0/design-system.md), so one controller covers both by resolving the nav from the
+// carries the .site-header nav, public (#primary-nav) and member
+// (#member-nav) alike. The two headers deliberately share markup,
+// so one controller covers both by resolving the nav from the
 // toggle's aria-controls. Guarded like auth.js, so it's safe to include
 // anywhere; pages without a nav toggle just no-op.
 (() => {
@@ -14,7 +14,7 @@
   const mobile = window.matchMedia('(max-width: 767px)');
 
   // Everything focusable that is NOT the toggle or the nav. The nav sits
-  // inside .page/header, so .page itself can't be inerted — instead inert
+  // inside .page/header, so .page itself can't be inerted. Instead, inert
   // the four elements around it. With these unreachable, the only tab stops
   // left while the overlay is open are the toggle and the nav links, so no
   // focus-trap loop is needed, and inert also hides the page from
@@ -27,7 +27,7 @@
 
   // Submenu disclosures (WAI disclosure-nav pattern): each parent keeps its
   // real link, and the adjacent chevron button owns the open state via
-  // aria-expanded — CSS reads it through :has() to show the desktop dropdown
+  // aria-expanded: CSS reads it through :has() to show the desktop dropdown
   // or expand the mobile accordion. Only one submenu open at a time.
   const subToggles = Array.from(nav.querySelectorAll('.submenu-toggle'));
   const openSubmenu = () => subToggles.find((btn) => btn.getAttribute('aria-expanded') === 'true');
@@ -74,8 +74,8 @@
     }
   });
 
-  // Any link click closes the overlay — required for same-page anchor links
-  // (e.g. contact.html's own Location/Opening times submenu entries), which
+  // Any link click closes the overlay: required for same-page anchor links
+  // (e.g. the Contact page's own Location/Opening times submenu entries), which
   // don't navigate away. Runs before the default action, so the scroll lock
   // is released before the browser scrolls.
   nav.addEventListener('click', (event) => {
@@ -93,10 +93,10 @@
   });
 
   // Auto-hide/show the sticky mobile header on scroll (CSS pins it via
-  // position: sticky — see style.css). Below 767px the header would
+  // position: sticky, see css/overrides/mobile-nav.css). Below 767px the header would
   // otherwise stay pinned on screen permanently and eat space, but hiding it
   // outright would strand the toggle with no way back to the nav short of
-  // scrolling all the way to the top — so it hides on downward scroll and
+  // scrolling all the way to the top, so it hides on downward scroll and
   // reveals again on the very next upward scroll, or once back near the top.
   let lastScrollY = window.scrollY;
   let scrollTicking = false;

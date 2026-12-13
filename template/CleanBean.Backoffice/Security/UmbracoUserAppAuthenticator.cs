@@ -22,12 +22,12 @@ public class TwoFactorAuthInfo : ISetupTwoFactorModel
 
 /// <summary>
 /// Authenticator-app (TOTP) two-factor provider for backoffice users, per
-/// the official "Two-factor Authentication" docs (security review F7).
+/// the official "Two-factor Authentication" docs.
 /// Registered by <see cref="Composing.TwoFactorAuthComposer"/>; the matching
 /// mfaLoginProvider manifest in wwwroot/App_Plugins/TwoFactorProviders surfaces it in
 /// the backoffice's built-in enable-2FA UI (user profile → Security). Works
 /// with Google/Microsoft Authenticator and compatible TOTP apps. Enabling it
-/// per account stays a user action in the backoffice — this only makes the
+/// per account stays a user action in the backoffice: this only makes the
 /// provider available.
 /// </summary>
 public class UmbracoUserAppAuthenticator : ITwoFactorProvider

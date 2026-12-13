@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace CleanBean.Membership.Models;
 
 /// <summary>
-/// Binds Tier 0's login form fields (email/password/remember); error copy
+/// Binds the login form's fields (email/password/remember); error copy
 /// matches auth.js's client-side messages exactly.
 /// </summary>
 public class LoginFormModel

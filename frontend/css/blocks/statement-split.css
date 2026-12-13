@@ -1,4 +1,4 @@
-/* Block 05 — statement split: asymmetric 12 columns, baseline-aligned */
+/* Block 05, statement split: asymmetric 12 columns, baseline-aligned */
 .statement-split {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -20,7 +20,7 @@
   line-height: 1.65;
   color: var(--body-muted);
 }
-/* Variation: mirrored — body left, claim right */
+/* Variation: mirrored: body left, claim right */
 .statement-split--flip .statement-split__claim { grid-column: 6 / 13; grid-row: 1; }
 .statement-split--flip .statement-split__body { grid-column: 1 / 5; grid-row: 1; }
 

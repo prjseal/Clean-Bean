@@ -1,4 +1,4 @@
-/* Block 12 — visit panel: named template areas */
+/* Block 12, visit panel: named template areas */
 .visit-panel {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -23,7 +23,7 @@
 .visit-panel__hours-row { display: flex; justify-content: space-between; max-width: 300px; }
 .visit-panel__hours-row dd { color: var(--ink-muted); }
 .visit-panel__cta { grid-area: cta; align-self: end; justify-self: start; margin-top: 28px; }
-/* Variation: mirrored — hours pinned on the left */
+/* Variation: mirrored: hours pinned on the left */
 .visit-panel--flip {
   grid-template-columns: 1fr 1.2fr;
   grid-template-areas:

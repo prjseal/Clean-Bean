@@ -1,7 +1,7 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<object>
 @{
-    // Model-agnostic (object) — called from both block partials
+    // Model-agnostic (object): called from both block partials
     // (visitPanel, BlockGridItem model) and page templates (contactPage,
     // IPublishedContent model); everything it needs comes from SiteSettings.
     var openingHours = Umbraco.AssignedContentItem?.RootChild<SiteSettings>()?.OpeningHours;

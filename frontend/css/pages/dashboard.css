@@ -52,7 +52,7 @@
   min-height: 1.2em;
 }
 
-/* Tier 1 only: the Recent orders card spans both columns. */
+/* The Recent orders card spans both columns. */
 .dashboard-card--wide { grid-column: 1 / -1; }
 .order-list { display: flex; flex-direction: column; }
 .order-list__item {

@@ -1,13 +1,13 @@
-/* Self-hosted web fonts — derived from the latin-subset variable woff2
-   files Google Fonts serves for this site's two families, downloaded once
-   into 00-html-css-js/fonts/ and declared here instead of the old
+/* Self-hosted web fonts: derived from the latin-subset variable woff2
+   files Google Fonts serves for this site's two families, kept in
+   frontend/fonts/ and declared here instead of a
    fonts.googleapis.com stylesheet <link>. Self-hosting removes the
-   render-blocking third-party CSS request (and the third party itself —
-   privacy.html/cookies.html reflect this; keep them in sync if fonts ever
-   change). One file per family replaces what looked like seven weights of
+   render-blocking third-party CSS request (and the third party itself:
+   the Privacy and Cookies pages reflect this; keep them in sync if fonts
+   ever change). One file per family replaces what looked like seven weights of
    Google-served CSS.
 
-   Both files were then slimmed with fontTools for the Lighthouse-100 work
+   Both files were then slimmed with fontTools
    (fonts sit on the LCP critical path; every KB counts under simulated
    4G). Reproduce from the Google-served latin woff2 files with:
 
@@ -17,23 +17,21 @@
 
    Two deliberate trade-offs, both revertible by re-downloading the
    originals: (1) weight ranges are cut to what the site uses (Bricolage
-   500–800, Hanken 400–700); (2) Bricolage's optical-size axis is PINNED
-   at opsz=36 — halving the file — so very large display text renders a
+   500 to 800, Hanken 400 to 700); (2) Bricolage's optical-size axis is PINNED
+   at opsz=36, halving the file, so very large display text renders a
    touch wider/rounder and tiny text a touch lighter than true optical
    sizing would. It stays unmistakably Bricolage at every size the site
    uses; the drift only shows in a direct A/B. Bricolage is also
-   glyph-subset to Latin-1 + typographic punctuation — safe because it's
+   glyph-subset to Latin-1 + typographic punctuation: safe because it's
    the display face and headings are site-authored; Hanken (which renders
    user-typed member content) keeps the full latin subset.
 
    URLs are root-absolute (/fonts/…) on purpose: esbuild leaves absolute
-   paths untouched when bundling to style.css at the site root
-   (build:css passes --external:/fonts/* for exactly this), and every
-   way this site is served (Netlify publish dir, the a11y/lighthouse/
-   screenshot tool servers, python3 -m http.server from 00-html-css-js/)
-   treats 00-html-css-js/ as the document root.
+   paths untouched when bundling to style.css
+   (build.mjs marks /fonts/* as external for exactly this), and build.mjs
+   then rewrites them to /clean-bean/fonts/, where the site serves them.
 
-   font-display: swap matches the old &display=swap behavior: text paints
+   font-display: swap means text paints
    immediately in the fallback, then swaps. unicode-range means anything
    outside each file's coverage falls back to system fonts rather than
    rendering tofu. */

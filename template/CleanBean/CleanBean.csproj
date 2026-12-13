@@ -32,7 +32,19 @@
     <ProjectReference Include="..\CleanBean.Headless\CleanBean.Headless.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="build\**\*.*" Pack="true" PackagePath="buildTransitive" />
+    <!-- The views and front-end assets have one home, the dev site. They are
+         packed from there and copied into the host site by build\CleanBean.targets. -->
+    <None Include="..\CleanBean.Site\Views\**\*.*" Pack="true" PackagePath="Views" Link="Views\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="..\CleanBean.Site\wwwroot\clean-bean\**\*.*" Pack="true" PackagePath="wwwroot\clean-bean" Link="wwwroot\clean-bean\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Migrations\package.zip" Condition="Exists('Migrations\package.zip')" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="../images/logo.png" Pack="true" PackagePath="\" />
     <None Include="../../README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
+  <!-- package.zip is exported from the CleanBean.Site database by tools/build-packages.sh and is not committed. A build without it works, but a pack must not ship without it. -->
+  <Target Name="EnsurePackageZipExists" BeforeTargets="GenerateNuspec">
+    <Error Condition="!Exists('Migrations\package.zip')" Text="Migrations\package.zip is missing. Run tools/build-packages.sh, which exports it from CleanBean.Site." />
+  </Target>
 </Project>

@@ -1,24 +1,24 @@
-/* Source of truth for 00-html-css-js/style.css — bundled by esbuild
-   (npm run build:css from the repo root; Netlify runs this on deploy).
+/* Source of truth for the site's style.css, bundled by esbuild into
+   template/CleanBean.Site/wwwroot/clean-bean/ (npm run build in frontend/).
    Layer order is the cascade contract:
      - Each directory below is one layer; later layers win regardless of
        selector specificity.
      - overrides/ (the mobile nav/header takeover) must stay LAST among the
-       layered imports — it has to out-cascade pages/member.css's desktop
+       layered imports: it has to out-cascade pages/member.css's desktop
        nav colors at ≤767px however that gets specific.
      - The bundled PhotoSwipe/Leaflet package CSS and this project's own
        vendor/ overrides for them are deliberately UNLAYERED and must stay
        last of all, package CSS before its matching override file: unlayered
        rules beat layered rules regardless of specificity, and among
-       same-specificity unlayered rules the later one in source order wins
-       — so the override files only out-cascade the package defaults because
+       same-specificity unlayered rules the later one in source order wins,
+       so the override files only out-cascade the package defaults because
        they're imported after them, right here. Layering any of these four
        imports would hand the cascade back to the package defaults
        regardless of import order. Never add layer() to them, never
        reorder them. */
 @layer tokens, base, components, sections, blocks, pages, overrides;
 
-/* @font-face rules are unaffected by cascade layers — fonts.css sits first
+/* @font-face rules are unaffected by cascade layers: fonts.css sits first
    simply so the font files are discovered as early as possible. */
 @import url("./fonts.css") layer(tokens);
 
@@ -68,12 +68,12 @@
 
 @import url("./overrides/mobile-nav.css") layer(overrides);
 
-/* UNLAYERED — see the note above. Never wrap these in layer(), never
+/* UNLAYERED: see the note above. Never wrap these in layer(), never
    reorder: each package's own CSS must precede its override file.
-   leaflet.css references marker-icon.png/layers.png/layers-2x.png — the
+   leaflet.css references marker-icon.png/layers.png/layers-2x.png, the
    stock default-marker and layer-control images this project doesn't use
-   (script.js always passes a custom SVG L.divIcon, and no L.control.layers
-   is ever created) — build:css passes --loader:.png=empty so esbuild drops
+   (map.js always passes a custom SVG L.divIcon, and no L.control.layers
+   is ever created), so build.mjs sets the .png loader to empty and esbuild drops
    them instead of erroring or shipping dead image output. */
 @import url("photoswipe/dist/photoswipe.css");
 @import url("./vendor/photoswipe.css");

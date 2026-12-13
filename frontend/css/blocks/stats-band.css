@@ -1,4 +1,4 @@
-/* Block 08 — stats band: auto-fit columns, ruled left edges (the homepage
+/* Block 08, stats band: auto-fit columns, ruled left edges (the homepage
    .stats is flex; this on-ink band is its grid sibling) */
 .stats-band {
   display: grid;

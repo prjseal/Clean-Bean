@@ -2,11 +2,10 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<Team>>
 @{
-    // No Tier 0 markup exists for team bios (a deliberate addition beyond
-    // Tier 0 — content-models-plan §11 decision 7); reuses the
+    // Team bios have no markup of their own in the design, so this reuses the
     // feature-grid/feature-card vocabulary rather than inventing new CSS.
-    // baristaBio's name property is aliased personName, not name — Umbraco
-    // reserves "name" for the built-in content Name (CLAUDE.md deviation).
+    // baristaBio's name property is aliased personName, not name: Umbraco
+    // reserves "name" for the built-in content Name.
     var content = Model.Content;
     var heading = content.Heading;
     var people = Model.Areas.FirstOrDefault(a => a.Alias == "people");

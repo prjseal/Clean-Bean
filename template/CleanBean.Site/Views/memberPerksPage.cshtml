@@ -2,7 +2,7 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @{
     // Public access restricted to the Customers member group, provisioned
-    // in code at startup (Composing/MembershipProvisioningComposer.cs).
+    // in code at startup (CleanBean.Membership/Composing/MembershipProvisioningComposer.cs).
     // Same page/bands shell heuristic as contentPage; no JSON-LD.
     var pageContent = Model.PageContent;
     var pageShellAliases = new HashSet<string> { "contentSection", "faq", "cta", "gallery" };

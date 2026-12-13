@@ -2,10 +2,10 @@
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MediaWithCrops>
 @{
     // ViewData: "widths" (int[], required), "sizes" (string, default "100vw"),
-    // "alt" (string override — falls back to the media's own altText),
+    // "alt" (string override, falls back to the media's own altText),
     // "cssClass" (string?), "eager" (bool), "fetchPriorityHigh" (bool),
-    // "decodingSync" (bool). Focal-point-only, width-scaled WebP — no named
-    // crops anywhere in this model (content-models-plan §9).
+    // "decodingSync" (bool). Focal-point-only, width-scaled WebP: no named
+    // crops anywhere in this model.
     if (Model is null) { return; }
 
     var widths = ViewData["widths"] as int[] ?? new[] { 480, 800, 1200 };

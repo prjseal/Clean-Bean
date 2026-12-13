@@ -3,10 +3,10 @@
 .member-nav a[aria-current="page"] { color: var(--accent-text); }
 .member-nav__logout { color: var(--ink-muted); }
 
-/* Tier 1's real logout is a POST — Razor wraps a <button.member-nav__logout>
+/* The logout is a POST: Razor wraps a <button.member-nav__logout>
    in a .member-nav__logout-form; display:contents keeps the form box out of
    the nav's flex layout, and the button reset makes the button read exactly
-   like the nav links (all harmless for Tier 0's plain <a> logout). */
+   like the nav links (all harmless for a plain <a> logout). */
 .member-nav__logout-form { display: contents; }
 .member-nav__logout {
   background: none;

@@ -1,7 +1,7 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<IEnumerable<BlockGridItem>>
 @functions {
-    // Consecutive ColumnSpan<12 items are Tier 0's one sub-12 pairing
+    // Consecutive ColumnSpan<12 items are the design's one sub-12 pairing
     // (VisitPanel + Newsletter) and share one <div class="visit-newsletter">;
     // everything else renders standalone. ViewData["isFirstRootBlock"] drives
     // the hero/heroStack eager-image contract. Keeps the stock try/catch

@@ -3,7 +3,7 @@
 @inject Umbraco.Cms.Core.Security.IMemberManager MemberManager
 @{
     // The trailing nav item renders from membership state, not the nav
-    // model (content-models plan decision 6): logged out → Log in, logged
+    // model: logged out → Log in, logged
     // in → an account link to the dashboard.
     var rootChildren = Model?.RootChildren() ?? Enumerable.Empty<IPublishedContent>();
     var loginPage = rootChildren.FirstOrDefault(c => c.ContentType.Alias == "loginPage");

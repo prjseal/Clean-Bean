@@ -1,7 +1,7 @@
 // Loader for the PhotoSwipe lightbox: pages with a gallery include this
 // tiny file, and the real init (lightbox.js, which bundles all of
 // PhotoSwipe) is injected only once a gallery grid is about to scroll into
-// view — the same on-demand pattern as script.js's map loader. Grids are
+// view, the same on-demand pattern as script.js's map loader. Grids are
 // plain <a href="full-image"> links underneath, so a click that lands
 // before lightbox.js does simply opens the image, exactly like the no-JS
 // fallback. The generous rootMargin makes that window effectively

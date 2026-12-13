@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace CleanBean.Core.Extensions;
 
 /// <summary>
-/// Renders ModelState into Tier 0's form UI contract: per-field
+/// Renders ModelState into the design's form UI contract: per-field
 /// .field__error + aria-invalid/aria-describedby (auth.js's setFieldError
 /// shape) and the form-level .auth-form__status line. Lookups are
 /// case-insensitive because model properties bind as "Email" while the

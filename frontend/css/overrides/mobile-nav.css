@@ -2,8 +2,8 @@
    Kept as one file, imported in its own layer AFTER pages/, because its
    mobile .site-nav recolors (aria-current, logout) must win over both the
    public .site-nav and the member-area .member-nav base rules regardless
-   of specificity — @layer order, not source order/specificity, is what
-   makes that safe now. Never split this file or move it earlier. */
+   of specificity: @layer order, not source order/specificity, is what
+   makes that safe. Never split this file or move it earlier. */
 @media (max-width: 767px) {
   .site-header__inner { justify-content: space-between; }
   .brand { gap: 10px; }
@@ -13,7 +13,7 @@
      scroll away with the page, leaving no way back to the nav short of
      scrolling all the way back to the top. nav.js hides it on downward
      scroll and reveals it again on the next upward scroll (or near the top),
-     so the toggle stays a scroll-up away instead. Fixed rather than sticky —
+     so the toggle stays a scroll-up away instead. Fixed rather than sticky:
      .page has overflow: hidden (for clipping decorative elements), which
      breaks position: sticky on a descendant; fixed positioning isn't
      affected by an ancestor's overflow (no ancestor here sets transform/
@@ -29,9 +29,9 @@
   }
   .site-header--hidden { transform: translateY(-100%); }
   /* Taking the header out of flow means the page's own first section would
-     render underneath it — reserve its height (measured at this breakpoint)
+     render underneath it, so reserve its height (measured at this breakpoint)
      the same way .site-nav's own top padding already clears it below.
-     Scoped to pages that actually carry .site-header — auth pages use
+     Scoped to pages that actually carry .site-header: auth pages use
      .auth-header instead, which stays in flow and needs no compensation. */
   .page:has(> .site-header) { padding-top: 101px; }
 
@@ -50,8 +50,8 @@
   .nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   .nav-toggle[aria-expanded="true"]:focus-visible { outline-color: var(--paper); }
 
-  /* Mobile nav: full-screen ink takeover instead of the old in-flow list
-     that pushed the page down. nav.js locks body scroll (body.nav-open),
+  /* Mobile nav: full-screen ink takeover instead of an in-flow list
+     that pushes the page down. nav.js locks body scroll (body.nav-open),
      inerts the rest of the page, and closes on Escape/link click. */
   .site-nav {
     order: 3;
@@ -79,7 +79,7 @@
     text-transform: uppercase;
     color: var(--paper);
   }
-  /* On-ink recolors — the desktop member-nav colors (--accent-text/--ink-muted)
+  /* On-ink recolors: the desktop member-nav colors (--accent-text/--ink-muted)
      both fail AA against ink */
   .site-nav a[aria-current="page"] { color: var(--accent); }
   .site-nav .member-nav__logout { color: var(--on-ink-muted); }
@@ -143,7 +143,7 @@
       .site-nav.is-open { clip-path: circle(0% at calc(100% - 64px) 44px); }
     }
 
-    /* Staggered link reveal — nth-child keeps it item-count-agnostic
+    /* Staggered link reveal: nth-child keeps it item-count-agnostic
        (8 public links, 4 member links) with no markup changes; extend the
        list below if the nav ever grows past 8 */
     .site-nav li {
@@ -162,7 +162,7 @@
       .site-nav.is-open li { opacity: 0; transform: translateY(16px); }
     }
     /* A li with a submenu also animates its accordion row (grid-template-rows
-       gets no stagger delay — it must respond to the chevron instantly) */
+       gets no stagger delay: it must respond to the chevron instantly) */
     .site-nav li:has(.site-nav__sub) {
       transition: opacity var(--dur-quick) var(--ease-out) calc(120ms + var(--stagger, 0) * 45ms),
                   transform var(--dur-quick) var(--ease-out) calc(120ms + var(--stagger, 0) * 45ms),

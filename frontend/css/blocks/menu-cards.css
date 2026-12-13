@@ -1,4 +1,4 @@
-/* Block 09 — menu cards: subgrid pins name/note/price to shared rows,
+/* Block 09, menu cards: subgrid pins name/note/price to shared rows,
    so prices sit level across cards whatever the name length */
 .menu-cards {
   display: grid;

@@ -1,0 +1,39 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!--
+    Copies the Clean Bean views and front-end assets from the package into the
+    site that installed it, before each build. A file is copied only when the
+    package's copy differs, so a view you have edited is overwritten the next
+    time you build. Once the site is running, swap the CleanBean package for
+    the code packages (CleanBean.Core, CleanBean.Membership, CleanBean.Backoffice,
+    CleanBean.Headless) to keep your changes: see the README. Or set
+    CleanBeanSkipCopy to true in the site's project file.
+  -->
+  <PropertyGroup>
+    <CleanBeanAssetsFilePath>$(MSBuildThisFileDirectory)..\wwwroot\**\*.*</CleanBeanAssetsFilePath>
+    <CleanBeanViewsFilePath>$(MSBuildThisFileDirectory)..\Views\**\*.*</CleanBeanViewsFilePath>
+  </PropertyGroup>
+
+  <Target Name="CopyCleanBeanAssets" BeforeTargets="Build" Condition="'$(CleanBeanSkipCopy)' != 'true'">
+    <ItemGroup>
+      <CleanBeanAssetFiles Include="$(CleanBeanAssetsFilePath)" />
+    </ItemGroup>
+    <Message Text="Copying Clean Bean asset files: @(CleanBeanAssetFiles->Count()) files" Importance="high" />
+    <Copy
+        SourceFiles="@(CleanBeanAssetFiles)"
+        DestinationFiles="@(CleanBeanAssetFiles->'$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+        SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyCleanBeanViews" BeforeTargets="Build" Condition="'$(CleanBeanSkipCopy)' != 'true'">
+    <ItemGroup>
+      <CleanBeanViewsFiles Include="$(CleanBeanViewsFilePath)" />
+    </ItemGroup>
+    <Message Text="Copying Clean Bean view files: @(CleanBeanViewsFiles->Count()) files" Importance="high" />
+    <Copy
+        SourceFiles="@(CleanBeanViewsFiles)"
+        DestinationFiles="@(CleanBeanViewsFiles->'$(MSBuildProjectDirectory)\Views\%(RecursiveDir)%(Filename)%(Extension)')"
+        SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

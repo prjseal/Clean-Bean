@@ -2,10 +2,10 @@
 @using Umbraco.Cms.Core.Models.PublishedContent
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<MenuItem>
 @{
-    // ViewData: "index" (int, 1-based, render-derived — never authored),
-    // "compact" (bool — menu.html's category rows add a kcal/tag line),
-    // "isLast" (bool — Tier 0's menu-row--last modifier),
-    // "hideIndex" (bool — search results drop the row number, which only
+    // ViewData: "index" (int, 1-based, render-derived, never authored),
+    // "compact" (bool: the Menu page's category rows add a kcal/tag line),
+    // "isLast" (bool: the menu-row--last modifier),
+    // "hideIndex" (bool: search results drop the row number, which only
     // means something in the Menu page's own ordering).
     if (Model is null) { return; }
 

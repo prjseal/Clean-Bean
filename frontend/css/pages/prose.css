@@ -1,8 +1,8 @@
 /* ===== Prose (long-form text) ===== */
 /* .page-section__body is a per-paragraph class with no support for lists,
-   sub-headings, or mid-sentence links — fine for the short sections on
+   sub-headings, or mid-sentence links: fine for the short sections on
    about/contact, not for policy pages. .prose is the wrapper for real
-   long-form copy (privacy.html, terms.html, etc.): it restores the list
+   long-form copy (the Privacy and Terms pages, etc.): it restores the list
    styles and link treatment that base.css resets, scoped so the resets
    keep doing their job everywhere else. */
 .prose {
@@ -37,7 +37,7 @@
   color: var(--ink);
   font-weight: 700;
 }
-/* Class-driven per the project heading rule — the element can be an h3 (or
+/* Class-driven per the project heading rule: the element can be an h3 (or
    whatever level fits the page outline) and read identically. */
 .prose__heading {
   font-family: var(--font-display);

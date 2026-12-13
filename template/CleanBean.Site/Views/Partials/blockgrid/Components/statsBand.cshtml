@@ -1,14 +1,14 @@
 @using Umbraco.Cms.Core.Models.Blocks
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<BlockGridItem<StatsBand>>
 @{
-    // No own content properties beyond the area — no heading/label source,
-    // so this always gets a fixed accessible name (Tier 0 uses one too).
+    // No own content properties beyond the area: no heading/label source,
+    // so this always gets a fixed accessible name.
     var stats = Model.Areas.FirstOrDefault(a => a.Alias == "stats");
     var centered = (Model.Settings as StatsBandSettings)?.Centered == true;
     var listClass = "stats-band" + (centered ? " stats-band--center" : "");
 
     // .band--ink's full-bleed ink surface is scoped to main.sections-page
-    // (the "bands" shell) — it has no effect under main.menu-page, so the
+    // (the "bands" shell): it has no effect under main.menu-page, so the
     // "page" shell never reaches for it.
     var isPage = (ViewData["shell"] as string ?? "bands") == "page";
 }

@@ -9,8 +9,8 @@
     var openingHours = siteSettings?.OpeningHours;
 
     // Machine dayOfWeek values would need per-day enum mapping the model
-    // doesn't carry (SiteSettings.openingHours rows are free-text "Mon–Fri"
-    // style labels, not individual days) — the label is used as-is rather
+    // doesn't carry (SiteSettings.openingHours rows are free-text day-range
+    // labels, not individual days), so the label is used as-is rather
     // than inventing a parser.
     var specs = new List<object>();
     if (openingHours is not null)

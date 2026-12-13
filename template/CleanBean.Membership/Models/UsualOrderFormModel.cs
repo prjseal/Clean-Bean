@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CleanBean.Membership.Models;
 
 /// <summary>
-/// Binds Tier 0's usual-order form; the two hyphenated checkbox names keep
+/// Binds the usual-order form; the two hyphenated checkbox names keep
 /// their markup spelling via FromForm renames.
 /// </summary>
 public class UsualOrderFormModel

@@ -1,4 +1,4 @@
-/* Block 04 — bento hero: named areas, headline cell beside two stacked photos */
+/* Block 04, bento hero: named areas, headline cell beside two stacked photos */
 .hero-bento {
   display: grid;
   grid-template-columns: 1.2fr 1.2fr 1fr;

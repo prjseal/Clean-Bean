@@ -14,7 +14,7 @@
   max-height: 480px;
   overflow-y: auto;
 }
-/* Tier 1: a member with no messages yet sees a prompt, not an empty box. */
+/* A member with no messages yet sees a prompt, not an empty box. */
 .message-thread__list:empty { display: none; }
 .message-thread__empty { padding: 32px; font-size: 15px; line-height: 1.6; color: var(--body-muted); }
 .message { display: flex; gap: 12px; max-width: 100%; }
@@ -57,7 +57,7 @@
   line-height: 1.55;
   text-align: left;
 }
-/* Must stay declared after .message__bubble .message__body above — equal
+/* Must stay declared after .message__bubble .message__body above: equal
    specificity, source order decides which background/color wins */
 .message--member .message__body {
   background: var(--ink);

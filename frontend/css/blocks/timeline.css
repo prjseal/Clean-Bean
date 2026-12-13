@@ -1,4 +1,4 @@
-/* Block 13 — timeline: one grid for the whole list; each li joins it via
+/* Block 13, timeline: one grid for the whole list; each li joins it via
    display: contents so both columns share tracks down every row */
 .timeline {
   display: grid;
@@ -31,7 +31,7 @@
   letter-spacing: 0;
   color: var(--body-muted);
 }
-/* Variation: compact rows — times and events only, no notes */
+/* Variation: compact rows: times and events only, no notes */
 .timeline--compact .timeline__time,
 .timeline--compact .timeline__event { padding: 12px 0; }
 .timeline--compact .timeline__time { padding-top: 15px; }

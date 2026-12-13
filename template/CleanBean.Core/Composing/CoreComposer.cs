@@ -37,6 +37,7 @@ public class CoreComposer : IComposer
         // and the cleanup of a member's orders and messages when their member
         // record is deleted.
         builder.Services.AddSingleton<ContactService>();
+        builder.Services.AddScoped<ContactSubmissionHandler>();
         builder.Services.AddSingleton<OrderService>();
         builder.Services.AddSingleton<MessageService>();
         builder.AddNotificationHandler<MemberDeletedNotification, DeleteMemberCafeDataHandler>();

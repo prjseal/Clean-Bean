@@ -83,7 +83,7 @@
 
 .auth-form__submit { width: 100%; justify-content: center; margin-top: 6px; }
 .auth-form__status { font-size: 14px; font-weight: 600; min-height: 1.2em; line-height: 1.5; }
-/* Success after a real post (Tier 1's contact form), the same step up as
+/* Success after a real post (the contact form), the same step up as
    .usual-form__status--success. */
 .auth-form__status--success { font-size: 16px; font-weight: 700; color: var(--accent-text); }
 

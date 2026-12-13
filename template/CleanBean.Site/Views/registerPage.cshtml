@@ -1,8 +1,8 @@
 ﻿@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
 @using CleanBean.Membership.Controllers
 @{
-    // Real registration via MemberRegisterSurfaceController.HandleRegister —
-    // Tier 0's .auth-card markup with the form wrapped in BeginUmbracoForm
+    // Real registration via MemberRegisterSurfaceController.HandleRegister:
+    // the design's .auth-card markup with the form wrapped in BeginUmbracoForm
     // and server-rendered errors mirroring auth.js's setFieldError contract.
     // The checkboxes carry value="true" because a plain HTML checkbox posts
     // "on", which doesn't bind to bool. The terms checkbox links the actual

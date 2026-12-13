@@ -30,7 +30,7 @@ namespace CleanBean.Membership.Controllers;
 /// does nothing, so in Development the reset URL is logged. A live site
 /// needs Umbraco:CMS:Global:Smtp before reset emails are sent.
 /// Reset tokens use the shared DataProtectionTokenProviderOptions default
-/// lifespan (24h) — deliberately not reconfigured, it also serves
+/// lifespan (24h), deliberately not reconfigured: it also serves
 /// backoffice users.
 /// </summary>
 public class PasswordResetSurfaceController : SurfaceController

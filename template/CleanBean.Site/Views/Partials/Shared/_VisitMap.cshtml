@@ -1,10 +1,10 @@
 @using Umbraco.Cms.Core.Models
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<object>
 @{
-    // Model-agnostic — called from visitPanel.cshtml (BlockGridItem model)
+    // Model-agnostic: called from visitPanel.cshtml (BlockGridItem model)
     // and contactPage.cshtml (IPublishedContent model). The #visit-map id is
     // a literal JS hook (js/map.js's getElementById('visit-map')), not
-    // derived — Tier 0 only ever has one map per page.
+    // derived: there is only ever one map per page.
     // largerMapLink is a Link Picker (single) (Umbraco.UrlPicker.Single), whose
     // converter returns one Link. Reading it as IEnumerable<Link> always gave null.
     var largerMapLink = Umbraco.AssignedContentItem?.RootChild<SiteSettings>()?.LargerMapLink;

@@ -1,4 +1,4 @@
-/* Block 11 — pull quote: 1fr / min() / 1fr centering frame */
+/* Block 11, pull quote: 1fr / min() / 1fr centering frame */
 .pullquote {
   display: grid;
   grid-template-columns: 1fr min(760px, 100%) 1fr;

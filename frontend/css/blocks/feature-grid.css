@@ -1,4 +1,4 @@
-/* Block 06 — feature grid: auto-fit cards; subgrid keeps icon/title/copy
+/* Block 06, feature grid: auto-fit cards; subgrid keeps icon/title/copy
    rows aligned across cards (graceful no-op where unsupported) */
 .feature-grid {
   display: grid;
@@ -25,7 +25,7 @@
   margin-bottom: 10px;
 }
 .feature-card__body { font-size: 15px; line-height: 1.6; color: var(--body-muted); }
-/* Variation: horizontal card — icon beside the text instead of above it.
+/* Variation: horizontal card, icon beside the text instead of above it.
    Declared after the @supports block above so its row template wins over
    the subgrid rules at equal specificity. */
 .feature-card--row {
