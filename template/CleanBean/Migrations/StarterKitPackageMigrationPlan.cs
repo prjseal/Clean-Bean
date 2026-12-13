@@ -4,7 +4,7 @@ namespace CleanBean.Migrations;
 
 /// <summary>
 /// What installing the package does to a site, once: imports the schema,
-/// content, Library elements and media from the embedded package.zip, then
+/// content and media from the embedded package.zip, then
 /// makes the two changes a package.zip cannot carry.
 /// </summary>
 public class StarterKitPackageMigrationPlan : PackageMigrationPlan

@@ -17,7 +17,7 @@ namespace CleanBean.Migrations;
 /// saved usual order is stored on their own member record, and a package.zip
 /// does not carry member types, so the package adds the properties here. On a
 /// site made from the template, uSync creates the same properties, with the
-/// same keys, from uSync/v19/MemberTypes/member.config.
+/// same keys, from uSync/v17/MemberTypes/member.config.
 /// </summary>
 public class AddMemberUsualPropertiesMigration : AsyncPackageMigrationBase
 {

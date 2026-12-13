@@ -32,8 +32,8 @@
     var notes = hasUsual ? publishedMember!.Value<string>("usualNotes") : null;
 
     // The drink options are the real drinks menu: the Menu page's
-    // drinksCategories blocks, each category a fieldset of MenuItem Library
-    // elements. Radio values are element key GUIDs; the saved usualDrink may
+    // drinksCategories blocks, each category a fieldset of Menu Item
+    // nodes. Radio values are node key GUIDs; the saved usualDrink may
     // be a GUID (post-change saves) or a legacy display name.
     var drinkCategories = Model.DrinkCategories();
     var allDrinks = drinkCategories.SelectMany(c => c.Items).ToList();

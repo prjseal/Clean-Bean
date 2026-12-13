@@ -70,7 +70,7 @@ public static class PublishedContentExtensions
     /// Parses one of the Menu page's category Block Lists
     /// (<see cref="SiteContent.Aliases.FoodCategories"/> or
     /// <see cref="SiteContent.Aliases.DrinksCategories"/>): each menuCategory
-    /// block becomes its title plus the published Library MenuItem elements its
+    /// block becomes its title plus the published Menu Item nodes its
     /// Element Picker resolves to (deleted and unpublished picks drop out in
     /// the converter). Empty when the menu page or the property is missing.
     /// </summary>

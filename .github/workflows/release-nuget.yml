@@ -1,7 +1,7 @@
 name: Release - Publish to NuGet.org
 
 # Runs when a GitHub Release is published. The release's tag is the version:
-# "v19.0.0" or "19.0.0-beta01". It builds the packages at that version, runs
+# "v17.0.0" or "17.0.0-beta01". It builds the packages at that version, runs
 # both install tests, and only then publishes to nuget.org.
 #
 # Before the first run, the repository owner must:
@@ -45,7 +45,7 @@ jobs:
         run: |
           VERSION="${RELEASE_TAG#v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::The release tag '$RELEASE_TAG' is not a version such as v19.0.0 or 19.0.0-beta01."
+            echo "::error::The release tag '$RELEASE_TAG' is not a version such as v17.0.0 or 17.0.0-beta01."
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"

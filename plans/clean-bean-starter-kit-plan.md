@@ -156,18 +156,22 @@ and its support ends first, and 17 is the LTS.
 (net11.0 against net10.0), the uSync folder and the `package.zip` all differ
 by major, and this is how Clean does it.
 
-What Clean Bean 19 uses that 17 lacks, as far as this repo's records show.
-Each line needs proving on a real 17 install before it is promised.
+What Clean Bean 19 uses that 17 lacks. Each line was proven on a real 17
+install (this copy of the table, on the `dev/v17` branch, is the current one).
 
 | Feature in the 19 kit | Umbraco 17 | Proven on 17.5.1 |
 |---|---|---|
 | net11.0 | net10.0 | Yes. Retargeted, and everything but the search service compiled at once |
-| Split single editors (`UrlPicker.Single`, `DropDown.Single`, `MediaPicker.Single`, typed `Label.*`) | Map back to `MultiUrlPicker`, `DropDown.Flexible`, `MediaPicker3` and `Label` | Yes: none of the split aliases is in Umbraco.Core 17.5.1. The stored values need no change: 19 already keeps links, media and dropdown values as the arrays 17 uses. Only the editor alias and its config are mapped |
-| Umbraco Search (`ISearcher`, `ISearcherResolver`) in `SiteSearchService` | An Examine implementation behind `ISiteSearchService` | Yes: not in 17.5.1, and the Umbraco Search packages on nuget.org have stable releases for 19 only. `IndexExternalBlockElements` is not in 17 either |
-| Library elements (74 menu items) and `Umbraco.ElementPicker` | No Library. See "The menu on 17" below | Yes: `IElementService`, `ElementPublishedNotification` and `Umbraco.ElementPicker` are not in 17.5.1 |
+| Split single editors (`UrlPicker.Single`, `DropDown.Single`, `MediaPicker.Single`, typed `Label.*`) | Map back to `MultiUrlPicker`, `DropDown.Flexible`, `MediaPicker3` and `Label` | Yes: none of the split aliases is in Umbraco.Core 17.5.1. The stored values need no change: 19 already keeps links, media and dropdown values as the arrays 17 uses. Only the editor alias and its config are mapped. One catch: on 19 `MediaPicker3` always picks several, on 17 it picks one unless its config says `multiple`, so the three multi pickers get that setting |
+| Umbraco Search (`ISearcher`, `ISearcherResolver`) in `SiteSearchService` | An Examine implementation behind `ISiteSearchService` | Yes: not in 17.5.1, and the Umbraco Search packages on nuget.org have stable releases for 19 only. `IndexExternalBlockElements` is not in 17 either. The Examine version passes the acceptance suite's search test. It has to pass the index's field list on every search (see `umbraco-bugs/`) |
+| Library elements (67 menu items and one reusable block) and `Umbraco.ElementPicker` | No Library. Menu items: see "The menu on 17" below. The reusable "Come say hello" block is copied into the two pages that used it | Yes: `IElementService`, `ElementPublishedNotification` and `Umbraco.ElementPicker` are not in 17.5.1. The content node model runs and passes the suite |
 | `IEmailSender.IsEmailConfigured()` | `CanSendRequiredEmail()` | Yes: 17.5.1 has only `CanSendRequiredEmail` |
-| Backoffice extensions (section, dashboards, 2FA) | Expected to work unchanged | To prove on the running 17 site |
-| uSync 19, `uSync/v19/` | uSync 17.3.5, `uSync/v17/`, produced by importing the mapped files into a 17 site and exporting again | To prove |
+| Backoffice extensions (section, dashboards, 2FA) | Work, with one change | Yes, on the running site. The manifests and elements are unchanged. The dashboards' calls to the kit's API must ask the 17 HTTP client for the bearer token (`security: [{ scheme: 'bearer', type: 'http' }]`), or they get a 401 |
+| OpenAPI documents for the kit's two APIs (`Microsoft.AspNetCore.OpenApi` on 19) | Swashbuckle, which is what 17 uses | Yes: `HeadlessApi` and `CafeInboxApiComposer` are written against `SwaggerGenOptions` on the 17 branch |
+| The root page's name is left out of addresses (19's default) | `HideTopLevelNodeFromPath` defaults to false on 17, so every address would start `/home/` | Yes. `CoreComposer` sets it to true unless the host has set it. It is set in code, so a package install gets it too |
+| uSync 19, `uSync/v19/` | uSync 17.3.5, `uSync/v17/`, produced by importing the mapped files into a 17 site and exporting again | Yes. `tools/convert-usync-19-to-17.py` did the mapping and is kept as the record. The folder is uSync 17's own export, and it imports into a new site with no errors and no changes on a second export. It does not delete en-US, because doing so on a first boot breaks routing on 17 (see `umbraco-bugs/`) |
+| First boot on SQLite | The same code, with three more guards | Yes. On 17, public access rules made on a first boot could be missing from the cache, and a write on first boot (the staff user group, the café tables' migration plan) could deadlock with a reader and stop the site for good. The rules cache is repaired, the user group is made on Umbraco's background queue, and the café tables are made outside any transaction, not by a migration plan. All written up in `umbraco-bugs/` |
+| The acceptance suite | One change to the helpers | Yes. The 17 backoffice keeps its token in a cookie and expects a placeholder bearer header, so the tests' Management API calls send one |
 
 ### The menu on 17 (confirmed by the owner, 2026-12-13)
 
@@ -183,7 +187,7 @@ member's usual order stores the key of the drink they picked.
   document type with no template, allowed only under Menu Items. Its
   properties do not change: price, kilocalories, kilocalorie note, dietary
   tag. The node name is still the item's name.
-- The 74 items keep their keys, so nothing that refers to one changes.
+- The 67 items keep their keys, so nothing that refers to one changes.
 - The Menu Category block's `items` property changes editor from Element
   Picker to **Multi-Node Tree Picker**, limited to Menu Item nodes under the
   Menu Items folder. The stored value stays a list of the same keys.
@@ -202,16 +206,16 @@ same way for an editor and the code differs least. With blocks, an item that
 appears in two categories would be two copies, and the usual order would point
 at a block inside a page.
 
-What it costs: 74 nodes in the content tree under one folder, and menu items
+What it costs: 67 nodes in the content tree under one folder, and menu items
 are "pages" as far as Umbraco is concerned, so each place that lists pages has
 to leave them out.
 
 Clean's `dev/v7` branch (Umbraco 17.5.1) is the reference for package
 versions and for how Clean handled the same differences.
 
-Expected outcome, stated honestly: 19 is built and tested. 17 is feasible, but
-its menu will be modelled differently from the series. The last column of the
-table says what has been proven so far.
+Outcome: 19 is built and tested. 17 is built and tested on the `dev/v17`
+branch, with its menu modelled differently from the series. The last column of
+the table says what was proven on a real 17.5.1 install.
 
 ## 7. Phases
 

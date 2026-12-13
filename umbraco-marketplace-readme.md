@@ -5,10 +5,10 @@ the site built in the Clean Bean tutorial series.
 
 ## Install
 
-On a new, empty Umbraco 19 site:
+On a new, empty Umbraco 17 site:
 
 ```bash
-dotnet add package CleanBean
+dotnet add package CleanBean --version "17.*"
 dotnet run
 ```
 
@@ -23,8 +23,8 @@ dotnet new umbraco-starter-cleanbean -n MyCafe
 ## What is in it
 
 - Pages built from 23 Block Grid blocks
-- A menu whose items are reusable Library elements
-- Site search on Umbraco Search
+- A menu whose items are made once and picked wherever they are wanted
+- Site search on Examine
 - A contact form that stores and emails each message
 - A member area: register, log in, save a usual order, place orders, message the café
 - A Café section in the backoffice for orders and messages

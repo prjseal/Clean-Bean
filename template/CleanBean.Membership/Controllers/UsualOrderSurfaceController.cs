@@ -19,7 +19,7 @@ namespace CleanBean.Membership.Controllers;
 
 /// <summary>
 /// Persists the "your usual" form to the 6 usual* properties on the
-/// member's own node (see the Member type in CleanBean.Site/uSync/v19/MemberTypes).
+/// member's own node (see the Member type in CleanBean.Site/uSync/v17/MemberTypes).
 /// </summary>
 public class UsualOrderSurfaceController : SurfaceController
 {
@@ -52,7 +52,7 @@ public class UsualOrderSurfaceController : SurfaceController
     [ValidateUmbracoFormRouteString]
     public async Task<IActionResult> HandleSaveUsual(UsualOrderFormModel model)
     {
-        // The drink must be a real drinks-menu Library element: its key GUID,
+        // The drink must be a real drinks-menu Menu Item node: its key GUID,
         // resolvable through the Menu page's drinksCategories.
         if (!Guid.TryParse(model.Drink, out Guid drinkKey) || CurrentPage.FindDrink(drinkKey) is null)
         {

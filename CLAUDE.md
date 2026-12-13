@@ -49,8 +49,8 @@ project and is what a template user gets.
 
 ## Routines
 
-Scripts are bash and live in `tools/`. They need the .NET 11 SDK on `PATH`
-(`global.json` pins it), `curl`, `lsof` and `unzip`. Ports: dev site 39191 and
+Scripts are bash and live in `tools/`. On this branch they need the .NET 10 SDK on `PATH`
+(`global.json` pins it; `main` needs .NET 11), `curl`, `lsof` and `unzip`. Ports: dev site 39191 and
 44391, package install test 39291 and 44491, template install test 39391 and
 44591, mail sink 2525 (SMTP) and 37418 (HTTP).
 
@@ -73,19 +73,48 @@ Notes:
   uSync, and asks it (`PackageController`, dev site only) to export
   `template/CleanBean/Migrations/package.zip`, which is gitignored. Stop the
   dev site first.
-- The install tests need `dotnet new install Umbraco.Templates::19.0.0` once,
+- The install tests need `dotnet new install Umbraco.Templates::17.5.1` once,
   and `node acceptance/mail-sink.js` running for `--acceptance`.
 - Run the package install test several times in a row (the number is the
   count). A first boot that takes about 41 seconds and not 11 hit the SQLite
   lock; its log is kept in `.artifacts/`.
 - After changing a document type in the backoffice, uSync writes the change to
-  `uSync/v19/`. Commit it, regenerate the models, and rebuild the packages so
+  `uSync/v17/`. Commit it, regenerate the models, and rebuild the packages so
   `package.zip` carries it.
 - A change to what the package import does is a new step at the end of
   `StarterKitPackageMigrationPlan`. Never edit a step that has shipped.
 - `tools/port-from-tutorial.sh` was the one-off port and must not be run
   again: it would overwrite everything done since. `tools/PORT-SOURCE.md`
   records the source commit.
+
+## Umbraco 17 (this branch)
+
+What differs from `main`, and why, is the table in section 6 of the plan. The
+things a later session trips over:
+
+- Never merge this branch to `main` or `main` into it. Carry a fix across by
+  hand (cherry-pick, then check it builds).
+- Menu items are content nodes (`menuItem`, in the `menuItems` folder under
+  Home), not Library elements. Anything that lists pages must leave them out.
+- `uSync/v17/` has no delete marker for en-US on purpose. Deleting the
+  install's default language on a first boot breaks routing until a restart.
+- Search is on Examine and passes the index's field list on every search. Do
+  not go back to `ManagedQuery(term)` alone.
+- Dashboard calls to the kit's API need
+  `security: [{ scheme: 'bearer', type: 'http' }]` (`cafe-api.js`). The
+  acceptance tests' Management API calls go through `backofficeApi(page)` in
+  `acceptance/tests/helpers.js`.
+- Staff provisioning runs on `IBackgroundTaskQueue`, member area
+  provisioning repairs the public access cache, and the café tables are
+  created outside any transaction (no migration plan on this branch). All
+  three guard against first boot faults written up in `umbraco-bugs/`. Leave
+  them in. On 17 a SQLite wait never times out, so a first boot write that
+  holds one lock while waiting for another can stop the site for good.
+- `tools/convert-usync-19-to-17.py` made the first `uSync/v17/` from
+  `uSync/v19/`. It is the record of the mapping, not a routine: the folder is
+  now uSync 17's own export and is edited through the backoffice.
+- A site that stops answering on first boot: get the threads with
+  `dotnet-stack report -p <pid>` before stopping it.
 
 ## Releases
 

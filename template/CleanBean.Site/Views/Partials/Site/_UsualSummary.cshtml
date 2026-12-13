@@ -8,11 +8,11 @@
     // Model is the member as published content (AsPublishedMember), or null
     // when nothing is saved yet. Callers pass the two line classes via
     // ViewData so the dashboard card and the usual-order card can share it,
-    // plus "drinkName": the saved usualDrink GUID resolved to its Library
+    // plus "drinkName": the saved usualDrink GUID resolved to the menu
     // item's name (callers do the lookup; a published member can't reach the
     // content tree). Fallbacks: a saved non-GUID value is a legacy display
     // name, shown as-is; a GUID the caller couldn't resolve (item deleted
-    // from the Library) renders as nothing-saved.
+    // from the menu) renders as nothing-saved.
     // The member is read by alias on purpose: UsualOrderSurfaceController writes
     // these properties with SetValue on IMember, which has no typed model.
     var summaryClass = ViewData["summaryClass"] as string ?? "usual-card__summary";

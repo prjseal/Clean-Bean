@@ -18,19 +18,22 @@ project name.
 - UI text (button labels, form messages) comes from **Dictionary** items, so an
   editor can change it. The items are written in English (United Kingdom).
 
-## The menu and the Library
+## The menu
 
-Each food or drink is a **Menu Item** element in Umbraco 19's Library, with a
-price, calories, a calorie note and a dietary tag (V or VE). **Menu Category**
-blocks on the Menu page pick items from the Library, so one item can appear in
-several places and has one price everywhere. A member's usual order picks from
-the same items.
+Each food or drink is a **Menu Item** node in the **Menu Items** folder under
+Home, with a price, calories, a calorie note and a dietary tag (V or VE).
+**Menu Category** blocks on the Menu page pick items from that folder, so one
+item can appear in several places and has one price everywhere. A member's
+usual order picks from the same items.
+
+Menu items have no template, so they have no page of their own, and they are
+left out of the navigation, the sitemap and the page results of the search.
+(On Umbraco 19 the items are Library elements. Umbraco 17 has no Library.)
 
 ## Search
 
-`/search/` searches pages and menu items with Umbraco Search. Menu items live
-in blocks, so the kit turns on indexing of block elements. The service is
-`SiteSearchService` in `CleanBean.Core`.
+`/search/` searches pages and menu items in Examine's External index. The
+service is `SiteSearchService` in `CleanBean.Core`.
 
 ## Contact form
 

@@ -1,22 +1,19 @@
+using CleanBean.Core.Composing;
 using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
-using Umbraco.Cms.Core.Migrations;
 using Umbraco.Cms.Core.Notifications;
-using Umbraco.Cms.Core.Scoping;
-using Umbraco.Cms.Core.Services;
-using CleanBean.Core.Composing;
-using Umbraco.Cms.Infrastructure.Migrations;
-using Umbraco.Cms.Infrastructure.Migrations.Upgrade;
+using Umbraco.Cms.Infrastructure.Migrations.Install;
+using Umbraco.Cms.Infrastructure.Persistence;
+using Umbraco.Cms.Infrastructure.Persistence.DatabaseModelDefinitions;
+using Umbraco.Cms.Infrastructure.Persistence.SqlSyntax;
 
 namespace CleanBean.Core.Persistence.Migrations;
 
 /// <summary>
-/// Runs the café tables' migration plan on every start. Umbraco records how far
-/// the plan has got in its key-value table (key "Umbraco.Core.Upgrader.State+CafeTables"),
-/// so each step runs once per database.
+/// Creates the café's three tables on a start where they are missing.
 /// </summary>
 public class CafeTablesMigrationComposer : IComposer
 {
@@ -24,27 +21,31 @@ public class CafeTablesMigrationComposer : IComposer
         => builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, CafeTablesMigrationHandler>();
 }
 
+/// <summary>
+/// On the Umbraco 19 branch this is a migration plan. On Umbraco 17 a
+/// migration plan can stop a new SQLite site for good: the plan runs in a
+/// transaction that holds a lock while it waits to change the schema, page
+/// requests hold the schema while they wait for that lock, and on 17 neither
+/// wait ever times out. So here each table is made by statements that run on
+/// their own, outside any transaction. A statement that has to wait holds
+/// nothing while it waits, so nobody can be waiting on it.
+/// See umbraco-bugs/sqlite-first-boot-deadlock-on-17.md.
+/// </summary>
 public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoApplicationStartingNotification>
 {
-    // Not "CleanBean": that is the name of the package's own import plan.
-    public const string PlanName = "CafeTables";
+    private const int MaxAttempts = 5;
 
-    private const int MaxAttempts = 4;
-
-    private readonly IMigrationPlanExecutor _executor;
-    private readonly ICoreScopeProvider _scopeProvider;
-    private readonly IKeyValueService _keyValueService;
+    private readonly IUmbracoDatabaseFactory _databaseFactory;
+    private readonly DatabaseSchemaCreatorFactory _schemaCreatorFactory;
     private readonly ILogger<CafeTablesMigrationHandler> _logger;
 
     public CafeTablesMigrationHandler(
-        IMigrationPlanExecutor executor,
-        ICoreScopeProvider scopeProvider,
-        IKeyValueService keyValueService,
+        IUmbracoDatabaseFactory databaseFactory,
+        DatabaseSchemaCreatorFactory schemaCreatorFactory,
         ILogger<CafeTablesMigrationHandler> logger)
     {
-        _executor = executor;
-        _scopeProvider = scopeProvider;
-        _keyValueService = keyValueService;
+        _databaseFactory = databaseFactory;
+        _schemaCreatorFactory = schemaCreatorFactory;
         _logger = logger;
     }
 
@@ -56,36 +57,85 @@ public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoAppli
             return;
         }
 
-        var plan = new MigrationPlan(PlanName);
-        plan.From(string.Empty)
-            .To<AddContactSubmissionTable>("cleanbean-contact-submission")
-            .To<AddOrderTable>("cleanbean-order")
-            .To<AddMessageTable>("cleanbean-message");
-
-        // The upgrader reports a failed step in its result: it does not throw.
-        // A step can fail on a first start with SQLite's "database is locked",
-        // when another connection commits between this one's read and its
-        // write. A new attempt reads afresh, so it is tried a few times.
-        var upgrader = new Upgrader(plan);
-        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        try
         {
-            ExecutedMigrationPlan result = await upgrader.ExecuteAsync(_executor, _scopeProvider, _keyValueService);
-            if (result.Successful)
+            // A database of its own, not the current scope's: no transaction.
+            using IUmbracoDatabase database = _databaseFactory.CreateDatabase();
+            DatabaseSchemaCreator creator = _schemaCreatorFactory.Create(database);
+
+            await CreateAsync<ContactSubmissionDto>(database, creator, ContactSubmissionDto.TableName, cancellationToken);
+            await CreateAsync<OrderDto>(database, creator, OrderDto.TableName, cancellationToken);
+            await CreateAsync<MessageDto>(database, creator, MessageDto.TableName, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            // Without its tables the site cannot store messages or orders, so
+            // stop the start: the next start makes what is missing.
+            throw new InvalidOperationException("The café tables could not be created.", ex);
+        }
+    }
+
+    private async Task CreateAsync<T>(IUmbracoDatabase database, DatabaseSchemaCreator creator, string name, CancellationToken cancellationToken)
+    {
+        if (creator.TableExists(name))
+        {
+            return;
+        }
+
+        // The same statements, in the same order, as Umbraco's own installer
+        // makes for one of its tables.
+        ISqlSyntaxProvider syntax = database.SqlContext.SqlSyntax;
+        TableDefinition definition = DefinitionFactory.GetTableDefinition(typeof(T), syntax);
+        var statements = new List<string> { syntax.Format(definition) };
+        string primaryKey = syntax.FormatPrimaryKey(definition);
+        if (string.IsNullOrEmpty(primaryKey) is false)
+        {
+            statements.Add(primaryKey);
+        }
+
+        statements.AddRange(syntax.Format(definition.Indexes));
+        statements.AddRange(syntax.Format(definition.ForeignKeys));
+
+        try
+        {
+            foreach (string statement in statements)
             {
-                _logger.LogInformation("Café tables migration: plan '{Plan}' is up to date.", PlanName);
+                await ExecuteAsync(database, statement, cancellationToken);
+            }
+        }
+        catch
+        {
+            // Never leave a table without its indexes: the next start would
+            // see the table and make nothing more.
+            try
+            {
+                database.Execute($"DROP TABLE {syntax.GetQuotedTableName(name)}");
+            }
+            catch (Exception dropException)
+            {
+                _logger.LogError(dropException, "The half made café table '{Table}' could not be removed. Drop it by hand before the next start.", name);
+            }
+
+            throw;
+        }
+
+        _logger.LogInformation("Created the café table '{Table}'.", name);
+    }
+
+    private async Task ExecuteAsync(IUmbracoDatabase database, string statement, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                database.Execute(statement);
                 return;
             }
-
-            if (result.Exception is not null && StartupDatabase.IsLocked(result.Exception) && attempt < MaxAttempts)
+            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
             {
-                _logger.LogWarning("Café tables migration hit a locked database (attempt {Attempt} of {MaxAttempts}); trying again.", attempt, MaxAttempts);
-                continue;
+                _logger.LogWarning("Creating the café tables hit a locked database (attempt {Attempt} of {MaxAttempts}); trying again.", attempt, MaxAttempts);
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
-
-            // Without its tables the site cannot store messages or orders, so
-            // stop the start: the next start runs the remaining steps.
-            throw new InvalidOperationException(
-                $"The '{PlanName}' migration plan failed at state '{result.FinalState}'.", result.Exception);
         }
     }
 }

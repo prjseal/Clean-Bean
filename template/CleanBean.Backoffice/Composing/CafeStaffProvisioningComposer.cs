@@ -5,6 +5,7 @@ using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
+using Umbraco.Cms.Core.HostedServices;
 using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Services;
@@ -25,9 +26,8 @@ public class CafeStaffProvisioningComposer : IComposer
 {
     public void Compose(IUmbracoBuilder builder)
     {
-        // Twice, for the same reason as MembershipProvisioningComposer: once
-        // while the site starts, before it takes requests, and again after it
-        // has started, when the first pass could not finish.
+        // Twice: once while the site starts, and again after it has started,
+        // for an install where the first pass ran before there was a database.
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, CafeStaffProvisioningHandler>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, CafeStaffProvisioningHandler>();
     }
@@ -37,66 +37,66 @@ public class CafeStaffProvisioningHandler :
     INotificationAsyncHandler<UmbracoApplicationStartingNotification>,
     INotificationAsyncHandler<UmbracoApplicationStartedNotification>
 {
-    private const int MaxAttempts = 12;
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(10);
+    private const int MaxAttempts = 6;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(2);
 
     private readonly IRuntimeState _runtimeState;
+    private readonly IBackgroundTaskQueue _backgroundTaskQueue;
     private readonly IUserGroupService _userGroupService;
     private readonly IShortStringHelper _shortStringHelper;
     private readonly ILogger<CafeStaffProvisioningHandler> _logger;
 
     public CafeStaffProvisioningHandler(
         IRuntimeState runtimeState,
+        IBackgroundTaskQueue backgroundTaskQueue,
         IUserGroupService userGroupService,
         IShortStringHelper shortStringHelper,
         ILogger<CafeStaffProvisioningHandler> logger)
     {
         _runtimeState = runtimeState;
+        _backgroundTaskQueue = backgroundTaskQueue;
         _userGroupService = userGroupService;
         _shortStringHelper = shortStringHelper;
         _logger = logger;
     }
 
-    public async Task HandleAsync(UmbracoApplicationStartingNotification notification, CancellationToken cancellationToken)
+    public Task HandleAsync(UmbracoApplicationStartingNotification notification, CancellationToken cancellationToken)
     {
-        if (notification.RuntimeLevel != RuntimeLevel.Run)
+        if (notification.RuntimeLevel == RuntimeLevel.Run)
         {
-            return;
+            QueueProvisioning();
         }
 
-        // A lock error here means another connection committed between this
-        // one's read and its write. A new attempt reads afresh, so try again
-        // straight away before leaving it to the second pass.
-        for (var attempt = 1; ; attempt++)
-        {
-            try
-            {
-                await EnsureStaffGroupAsync();
-                await EnsureAdminsHaveSectionAsync();
-                return;
-            }
-            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
-            {
-                _logger.LogWarning("Café staff provisioning hit a locked database while the site was starting (attempt {Attempt}); trying again.", attempt);
-            }
-            catch (Exception ex)
-            {
-                // Never stop the site starting. The second pass tries again.
-                _logger.LogWarning(ex, "Café staff provisioning could not finish while the site was starting. It runs again once the site has started.");
-                return;
-            }
-        }
+        return Task.CompletedTask;
     }
 
-    public async Task HandleAsync(UmbracoApplicationStartedNotification notification, CancellationToken cancellationToken)
+    public Task HandleAsync(UmbracoApplicationStartedNotification notification, CancellationToken cancellationToken)
     {
-        if (_runtimeState.Level != RuntimeLevel.Run)
+        if (_runtimeState.Level == RuntimeLevel.Run)
         {
-            return;
+            QueueProvisioning();
         }
 
-        // The search index rebuild can hold SQLite's write lock just after a
-        // first start, so retry the whole (idempotent) job on a lock error.
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The work goes on Umbraco's background queue instead of running here.
+    /// On a first start the search index is filled from that same queue, and
+    /// it reads the user tables while it does. Creating a user group at the
+    /// same moment can leave the two waiting on each other for ever on
+    /// SQLite, with the site never answering. The queue runs one job at a
+    /// time, so the two can no longer overlap.
+    /// See umbraco-bugs/sqlite-first-boot-deadlock-on-17.md.
+    /// </summary>
+    private void QueueProvisioning() =>
+        _backgroundTaskQueue.QueueBackgroundWorkItem(ProvisionAsync);
+
+    private async Task ProvisionAsync(CancellationToken cancellationToken)
+    {
+        // The job is idempotent, so a lock error is answered by doing all of
+        // it again. A lock error means another connection committed between
+        // this one's read and its write, and a new attempt reads afresh.
         for (var attempt = 1; ; attempt++)
         {
             try

@@ -11,9 +11,11 @@ What you get:
 
 - **Pages built from blocks.** Home, Menu, About, Gallery, Contact, legal pages
   and a "Sections" page that shows every block.
-- **A menu from the Library.** Each food and drink item is a reusable element
-  with a price, calories and a dietary tag. (Umbraco 19. See the feature guide.)
-- **Site search** over pages and menu items, on Umbraco Search.
+- **A menu of reusable items.** Each food and drink item is made once, with a
+  price, calories and a dietary tag, and picked wherever it is wanted. (On this
+  branch, for Umbraco 17, an item is a node in a Menu Items folder. On 19 it is
+  a Library element. See the feature guide.)
+- **Site search** over pages and menu items, on Examine.
 - **A contact form** that stores each message and emails it to you.
 - **A member area.** Register, log in, reset a password, save a usual order,
   place an order and message the café.
@@ -34,6 +36,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0-beta01 (not yet released) | 19.0.0 | 11 | `main` |
+| 17.0.0-beta01 (not yet released) | 17.5.1 | 10 | `dev/v17` (this branch) |
 
 ## Install
 
@@ -44,21 +47,22 @@ you can read and change.
 ### Option 1: the NuGet package
 
 ```bash
-dotnet new install Umbraco.Templates::19.0.0
+dotnet new install Umbraco.Templates::17.5.1
 dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
 cd MyCafe
-dotnet add package CleanBean --prerelease
+dotnet add package CleanBean --version "17.*-*"
 dotnet run
 ```
 
 Use it on a new, empty site. On the first start the package imports the
-document types, pages, menu and photos and publishes them. Leave out
-`--prerelease` once 19.0.0 is released.
+document types, pages, menu and photos and publishes them. The version
+range keeps you on the releases for Umbraco 17. Use `--version "17.*"` once
+17.0.0 is released.
 
 ### Option 2: the dotnet template
 
 ```bash
-dotnet new install Umbraco.Community.Templates.CleanBean --prerelease
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site

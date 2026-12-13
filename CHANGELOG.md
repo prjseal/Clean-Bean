@@ -5,6 +5,26 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
+## 17.0.0-beta01 (not released)
+
+The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
+19.0.0-beta01 does, with these differences:
+
+- Built and tested on Umbraco 17.5.1, .NET 10 and uSync 17.3.5.
+- Umbraco 17 has no Library, so each menu item is a node in a Menu Items
+  folder under Home, picked with a Multi-Node Tree Picker. The items keep the
+  keys they have on 19. The reusable "Come say hello" block is copied into the
+  About and Gallery pages.
+- Site search runs on Examine's External index, not Umbraco Search.
+- The API documents are made with Swashbuckle, as Umbraco 17's own are.
+- The root page's name is left out of addresses (`HideTopLevelNodeFromPath`),
+  set in code so that a package install gets it.
+- A new site keeps the en-US language beside the default en-GB.
+- First boot guards for faults seen on 17 only (see `umbraco-bugs/`): the
+  café tables are created outside any transaction and not by a migration plan,
+  the staff user group is made on Umbraco's background queue, and the public
+  access cache is checked after the member pages are protected.
+
 ## 19.0.0-beta01 (not released)
 
 First version of the starter kit, ported from the site built in the Clean Bean
