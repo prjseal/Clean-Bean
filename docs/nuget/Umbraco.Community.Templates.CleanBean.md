@@ -1,0 +1,34 @@
+# Clean Bean starter kit template for Umbraco
+
+A `dotnet new` template that creates a complete Umbraco solution from the
+[Clean Bean starter kit](https://github.com/prjseal/Clean-Bean): the website of a small coffee shop, with a
+menu, a member area, a Café section in the backoffice and a headless API.
+
+![The Clean Bean home page](https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/home.jpg)
+
+## Use it
+
+```bash
+dotnet new install Umbraco.Community.Templates.CleanBean
+dotnet new umbraco-starter-cleanbean -n MyCafe
+cd MyCafe
+dotnet run --project MyCafe.Site
+```
+
+You get six projects named after yours: `MyCafe.Site`, `MyCafe.Core`,
+`MyCafe.Membership`, `MyCafe.Backoffice`, `MyCafe.Headless` and
+`MyCafe.Models`. The first start installs the site and imports the content
+from uSync.
+
+The development login is `admin@example.com` / `1234567890`, and the
+development settings create an API user with a fixed secret. Change both, and
+replace `Umbraco:CMS:Imaging:HMACSecretKey`, before the site leaves your
+machine: see [Before you go live](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md#before-you-go-live).
+
+The template version matches Umbraco's major: install `19.x` for Umbraco 19
+and `17.x` for Umbraco 17.
+
+- [Getting started](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md)
+- [All the documentation](https://github.com/prjseal/Clean-Bean/blob/main/docs/README.md)
+
+MIT licence.

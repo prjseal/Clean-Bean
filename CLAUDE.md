@@ -102,10 +102,27 @@ self-hosted runner registered for this repository in `~/actions-runner-clean-bea
 A job uses the same ports as the local tools and stops whatever is listening
 on them, so do not start a workflow run while a local test is going.
 
+Before a release, work through `docs/releasing.md`.
+
 `.github/workflows/pr-build.yml` builds the packages and runs both install
 tests on every pull request. `.github/workflows/release-nuget.yml` publishes to
 nuget.org when a GitHub Release is published; the tag is the version. Only the
 owner creates releases, tags and nuget.org policies.
+
+## Documents
+
+`docs/` is the user documentation (`docs/README.md` is the index).
+`docs/nuget/<PackageId>.md` is each package's nuget.org readme, packed as
+`README.md`: use absolute links there, since nuget.org cannot follow relative
+ones. `umbraco-marketplace.json` and `umbraco-marketplace-readme.md` are read
+by the Umbraco Marketplace from `main`. `docs/releasing.md` has the release
+and Marketplace checklist.
+
+When a change adds or alters a setting, an endpoint, a page, a block or an
+install step, update the page that covers it in the same pull request.
+Screenshots in `docs/images/` are taken from a cold booted dev site at 1440 by
+900 (1536 by 900 for the backoffice). Replace one only when the design it
+shows has changed.
 
 ## Log Umbraco bugs in `umbraco-bugs/`
 
