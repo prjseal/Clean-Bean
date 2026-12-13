@@ -21,4 +21,25 @@ public static class StartupDatabase
 
         return false;
     }
+
+    /// <summary>
+    /// True when a write failed because the row is already there: SQLite's
+    /// "UNIQUE constraint failed", or SQL Server's duplicate key errors 2601 and
+    /// 2627 ("Cannot insert duplicate key"). Startup code that creates something
+    /// idempotently can treat this as "someone else created it first".
+    /// </summary>
+    public static bool IsDuplicate(Exception ex)
+    {
+        for (Exception? current = ex; current is not null; current = current.InnerException)
+        {
+            if (current is System.Data.Common.DbException
+                && (current.Message.Contains("UNIQUE constraint failed", StringComparison.OrdinalIgnoreCase)
+                    || current.Message.Contains("duplicate key", StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

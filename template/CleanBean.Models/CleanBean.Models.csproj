@@ -3,6 +3,16 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.8.3" />
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Security overrides. Umbraco 17.9.0 still brings in versions with known
+         advisories: Microsoft.Bcl.Cryptography 10.0.2 (CVE-2026-128145, high,
+         through OpenIddict) and Microsoft.Extensions.Identity.Core 10.0.14
+         (CVE-2026-136581, moderate). 10.0.16 fixes both. The same overrides as
+         CleanBean.Core, which this project does not reference.
+         Remove these once an Umbraco 17 release brings in 10.0.16 or later. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
   </ItemGroup>
 </Project>
