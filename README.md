@@ -7,6 +7,11 @@ ready to run and ready to change. It is the site built in the Clean Bean
 tutorial series, packaged in the same way as the
 [Clean starter kit](https://github.com/prjseal/Clean).
 
+Watch the [Umbraco 19 tutorial series](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
+on YouTube to see how it was built, step by step.
+
+[![The Umbraco 19 tutorial series on YouTube](https://i.ytimg.com/vi/q9QEuh4i-1M/maxresdefault.jpg)](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
+
 What you get:
 
 - **Pages built from blocks.** Home, Menu, About, Gallery, Contact, legal pages
