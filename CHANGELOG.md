@@ -7,6 +7,10 @@ version each release was built and tested on.
 
 ## Unreleased
 
+- Each site made with `dotnet new` gets its own development API client secret
+  and its own image signing key (`Umbraco:CMS:Imaging:HMACSecretKey`), instead
+  of sharing the ones in the template.
+
 - The first start of a new site no longer stalls for 30 seconds with
   "database is locked" in the log. The kit's start-up writes (the café tables,
   the Customers member group and member area protection, the Café staff group)
