@@ -76,6 +76,9 @@
     </ul>
   </section>
 
+  @* The form and the location sit side by side on wider screens (page-sections.css). *@
+  <div class="contact-split">
+
   <section class="page-section" aria-labelledby="message-heading">
     <h2 id="message-heading" class="section-label">Send a message</h2>
     <div class="auth-card">
@@ -122,6 +125,8 @@
     }
     @await Html.PartialAsync("Shared/_VisitMap")
   </section>
+
+  </div>
 
   <section class="page-section" aria-labelledby="opening-times-heading">
     <h2 id="opening-times-heading" class="section-label">Opening times</h2>
