@@ -96,7 +96,9 @@ test('gallery: 12 photos open full size in the lightbox', async ({ page }) => {
 test('contact page: address, opening hours and map link', async ({ page }) => {
   await page.goto('/contact/');
   await expect(page.getByText('8 Stoney Street').first()).toBeVisible();
-  await expect(page.locator('#opening-times-heading')).toBeVisible();
+  // The hours sit in the closing band under a visually hidden heading.
+  await expect(page.locator('#opening-times-heading')).toHaveText('Opening times');
+  await expect(page.locator('.contact-band .hours')).toContainText('Mon to Fri');
   await expect(page.getByRole('link', { name: 'View larger map' })).toHaveAttribute('href', /openstreetmap\.org/);
 });
 

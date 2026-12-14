@@ -29,7 +29,9 @@
     var messageError = ViewData.FieldError("Message");
     var formError = ViewData.FormError();
 }
-<main id="main" class="menu-page">
+<main id="main" class="contact-main">
+
+  <div class="menu-page contact-main__top">
 
   <div class="menu-page-intro">
     @if (!string.IsNullOrWhiteSpace(eyebrow))
@@ -76,10 +78,31 @@
     </ul>
   </section>
 
-  <section class="page-section" aria-labelledby="message-heading">
-    <h2 id="message-heading" class="section-label">Send a message</h2>
-    <div class="auth-card">
-      <p class="auth-card__body">We read everything between rushes and reply the same day where we can.</p>
+  </div>
+
+  @* The closing band, like the Visit Panel + Newsletter pairing on the
+     Sections page: the address, opening times and map on the left, and the
+     contact form on the right in the newsletter's accent panel. *@
+  <div class="visit-newsletter contact-band">
+    <section class="visit" aria-labelledby="location-heading">
+      <p class="section-label">Location</p>
+      <h2 id="location-heading" class="visit__address">@streetAddress, @addressLocality</h2>
+      @if (directionsBody is not null)
+      {
+          <div class="prose contact-band__directions">@directionsBody</div>
+      }
+      <h3 id="opening-times-heading" class="visually-hidden">Opening times</h3>
+      @await Html.PartialAsync("Shared/_OpeningHours")
+      @if (!string.IsNullOrWhiteSpace(hoursFootnote))
+      {
+          <p class="page-section__body contact-band__footnote">@hoursFootnote</p>
+      }
+      @await Html.PartialAsync("Shared/_VisitMap")
+    </section>
+
+    <section class="newsletter contact-band__message" aria-labelledby="message-heading">
+      <h2 id="message-heading" class="newsletter__heading">Send a message</h2>
+      <p class="newsletter__body">We read everything between rushes and reply the same day where we can.</p>
       @using (Html.BeginUmbracoForm<CleanBean.Core.Controllers.ContactSurfaceController>(nameof(CleanBean.Core.Controllers.ContactSurfaceController.HandleContact), null, new { @class = "auth-form", id = "contact-form", novalidate = "novalidate" }))
       {
         <div class="field">
@@ -110,27 +133,8 @@
         </button>
         <p class="auth-form__status@(contactSent ? " auth-form__status--success" : "")" role="status" aria-live="polite">@(contactSent ? Umbraco.GetDictionaryValueOrDefault("Contact.Sent", "Thanks, your message is on its way. We'll reply to the email you gave us.") : formError)</p>
       }
-    </div>
-  </section>
-
-  <section class="page-section" aria-labelledby="location-heading">
-    <h2 id="location-heading" class="section-label">Location</h2>
-    <p class="page-section__title">@streetAddress, @addressLocality</p>
-    @if (directionsBody is not null)
-    {
-        <div class="prose">@directionsBody</div>
-    }
-    @await Html.PartialAsync("Shared/_VisitMap")
-  </section>
-
-  <section class="page-section" aria-labelledby="opening-times-heading">
-    <h2 id="opening-times-heading" class="section-label">Opening times</h2>
-    @await Html.PartialAsync("Shared/_OpeningHours")
-    @if (!string.IsNullOrWhiteSpace(hoursFootnote))
-    {
-        <p class="page-section__body">@hoursFootnote</p>
-    }
-  </section>
+    </section>
+  </div>
 
   @await Html.PartialAsync("StructuredData/_ContactPage")
 
