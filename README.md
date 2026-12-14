@@ -46,7 +46,6 @@ What you get:
 | [Members and the Café section](docs/members-and-cafe.md) | Understand ordering, messages, staff and two-factor login |
 | [Headless API](docs/headless-api.md) | Call the API and wire up Next.js |
 | [Customising](docs/customising.md) | Keep your changes and make the kit yours |
-| [Upgrading and versions](docs/upgrading.md) | Update the packages, or remove the kit |
 | [Troubleshooting](docs/troubleshooting.md) | Fix the common problems |
 | [Releasing](docs/releasing.md) | Publish to nuget.org and the Umbraco Marketplace (maintainers) |
 
@@ -57,7 +56,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
-| 19.0.0-beta01 (not yet released) | 19.0.0 | 11 | `main` |
+| 19.0.0 (14 December 2026) | 19.0.0 | 11 | `main` |
 | 17.0.0-beta01 (not yet released) | 17.8.3 | 10 | `dev/v17` |
 
 ## Install

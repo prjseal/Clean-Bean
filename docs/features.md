@@ -45,8 +45,7 @@ in blocks, so the kit turns on indexing of block elements. The service is
   `Menu.Vegetarian` dictionary items, plus the English words.
 - **Accents are ignored.** "cafe" finds "café" and "frappe" finds "Frappé".
   `SearchIndexComposer` gives the two indexes the search reads an analyzer
-  that folds accents. A site upgraded from a beta keeps its old index until
-  you rebuild both, in the backoffice's Settings section.
+  that folds accents.
 
 ## Contact form
 

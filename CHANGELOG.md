@@ -5,12 +5,13 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## Unreleased
+## 19.0.0 (14 December 2026)
+
+The first public release, for Umbraco 19.0.0. Changes since the last beta:
 
 - Each site made with `dotnet new` gets its own development API client secret
   and its own image signing key (`Umbraco:CMS:Imaging:HMACSecretKey`), instead
   of sharing the ones in the template.
-
 - The first start of a new site no longer stalls for 30 seconds with
   "database is locked" in the log. The kit's start-up writes (the café tables,
   the Customers member group and member area protection, the Café staff group)
@@ -23,9 +24,7 @@ version each release was built and tested on.
 - A package install now finds menu items in the site search. The import
   never added the Library elements to the search index, so a search for
   "latte" found only the Gallery page. The install now rebuilds that index.
-- Site search ignores accents, so "cafe" finds "café". Sites upgraded from a
-  beta need the published content and draft elements indexes rebuilt once
-  (in the backoffice's Settings section).
+- Site search ignores accents, so "cafe" finds "café".
 
 ## 19.0.0-beta02 (14 December 2026)
 
