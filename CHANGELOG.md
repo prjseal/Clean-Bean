@@ -7,9 +7,10 @@ version each release was built and tested on.
 
 ## Unreleased
 
-- The contact page shows "Send a message" and "Location" side by side on
-  tablets and desktops, instead of the form above the map. They still stack
-  on phones.
+- The contact page closes with the same band as the Sections page's Visit
+  Panel and Newsletter pairing: the address, opening hours and map on the
+  left, and the contact form in the accent panel on the right. They stack on
+  phones.
 
 ## 19.0.0-beta01 (14 December 2026)
 

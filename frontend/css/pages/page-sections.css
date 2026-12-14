@@ -30,22 +30,22 @@
 }
 
 
-/* Contact page: "Send a message" and "Location" share a row, so the form
-   isn't stranded above the map with empty space to its right. They stack
-   again on phones, the form first as in the source order. */
-.contact-split {
-  display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  gap: 64px;
-  align-items: start;
-  margin-top: 88px;
-}
-.contact-split > .page-section { margin-top: 0; }
-.contact-split .visit__map { max-width: none; }
+/* Contact page. The intro and "Get in touch" cards sit in the usual padded
+   .menu-page column; the page then closes with a full-width band built from
+   the Sections page's Visit Panel + Newsletter pairing (.visit-newsletter,
+   sections/visit-newsletter.css): the address, opening times and map on the
+   left, the contact form in the accent panel on the right. */
+.contact-main__top { padding-bottom: 88px; }
+.contact-band__directions { margin-top: 20px; max-width: 520px; }
+.contact-band .visit__map { max-width: 520px; }
+.contact-band .hours + .contact-band__footnote { margin-top: 16px; max-width: 520px; }
+.contact-band__message .auth-form { max-width: 480px; }
+.contact-band__message .newsletter__body { max-width: 420px; }
+/* The accent pink is too light for the accent text colour (3.4:1), so
+   errors and the sent message use ink, as the newsletter's status does. */
+.contact-band__message .field__error,
+.contact-band__message .auth-form__status--success { color: var(--ink); }
 
-@media (max-width: 1199px) {
-  .contact-split { gap: 40px; }
-}
 @media (max-width: 767px) {
-  .contact-split { grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: 64px; }
+  .contact-main__top { padding-bottom: 64px; }
 }
