@@ -5,7 +5,7 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## 17.0.0-beta01 (not released)
+## 17.0.0-beta01 (14 December 2026)
 
 The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
 19.0.0-beta01 does, with these differences:
@@ -46,6 +46,21 @@ Also new on this branch, and not yet on `main`:
 - The acceptance suite films every browser it opens and photographs the main
   steps (`RECORD=1`, on by itself in GitHub Actions). The workflows upload the
   videos, screenshots and reports as the `acceptance-evidence` artifact.
+
+Brought over from `main` (19.0.0):
+
+- Each site made with `dotnet new` gets its own development API client secret
+  and its own image signing key (`Umbraco:CMS:Imaging:HMACSecretKey`), instead
+  of sharing the ones in the template.
+- The contact page puts the form and the location side by side, and closes
+  with the same band as the Sections page's Visit panel.
+- Site search finds menu items by category and dietary label: "vegan" lists
+  the vegan items, "vegetarian" the vegetarian and vegan ones, and "coffee"
+  the drinks in the Coffee category. "iced coffee" narrows to the iced ones.
+- Site search ignores accents, so "cafe" finds "café". Examine's External
+  index uses a culture invariant analyzer. A site that already exists keeps
+  its old index until it is rebuilt from the Examine Management dashboard in
+  the Settings section.
 
 ## 19.0.0-beta01 (not released)
 

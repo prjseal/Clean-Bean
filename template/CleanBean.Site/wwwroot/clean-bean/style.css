@@ -2169,6 +2169,35 @@
       font-size: 26px;
     }
   }
+  .contact-main__top {
+    padding-bottom: 88px;
+  }
+  .contact-band__directions {
+    margin-top: 20px;
+    max-width: 520px;
+  }
+  .contact-band .visit__map {
+    max-width: 520px;
+  }
+  .contact-band .hours + .contact-band__footnote {
+    margin-top: 16px;
+    max-width: 520px;
+  }
+  .contact-band__message .auth-form {
+    max-width: 480px;
+  }
+  .contact-band__message .newsletter__body {
+    max-width: 420px;
+  }
+  .contact-band__message .field__error,
+  .contact-band__message .auth-form__status--success {
+    color: var(--ink);
+  }
+  @media (max-width: 767px) {
+    .contact-main__top {
+      padding-bottom: 64px;
+    }
+  }
 }
 
 /* css/pages/prose.css */

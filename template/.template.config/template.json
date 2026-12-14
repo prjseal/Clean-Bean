@@ -53,6 +53,22 @@
       },
       "replaces": "39191"
     },
+    "apiClientSecret": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": {
+        "defaultFormat": "N"
+      },
+      "replaces": "YlxctrplabjUvE91"
+    },
+    "imagingHmacSecretKey": {
+      "type": "generated",
+      "generator": "guid",
+      "parameters": {
+        "defaultFormat": "N"
+      },
+      "replaces": "4Dl+jg5JTT4P1kuzprD9tcb1aaV/DRr9UENIECF/nGLyw5YHfRa6sUz6OfJYQliIVxFI/YOloh/ZV5C0e5klIA=="
+    },
     "httpsPort": {
       "type": "generated",
       "generator": "port",

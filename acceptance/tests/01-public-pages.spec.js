@@ -96,7 +96,9 @@ test('gallery: 12 photos open full size in the lightbox', async ({ page }) => {
 test('contact page: address, opening hours and map link', async ({ page }) => {
   await page.goto('/contact/');
   await expect(page.getByText('8 Stoney Street').first()).toBeVisible();
-  await expect(page.locator('#opening-times-heading')).toBeVisible();
+  // The hours sit in the closing band under a visually hidden heading.
+  await expect(page.locator('#opening-times-heading')).toHaveText('Opening times');
+  await expect(page.locator('.contact-band .hours')).toContainText('Mon to Fri');
   await expect(page.getByRole('link', { name: 'View larger map' })).toHaveAttribute('href', /openstreetmap\.org/);
 });
 
@@ -109,4 +111,27 @@ test('search: menu items and pages, with filters', async ({ page }) => {
   // Pages marked noIndex (the member area, password pages) never show up.
   await page.goto('/search/?q=password');
   await expect(page.locator('main a[href*="forgot-password"], main a[href*="reset-password"]')).toHaveCount(0);
+});
+
+test('search: dietary labels, menu categories and accents', async ({ page }) => {
+  const menuNames = () => page.locator('main .menu-row__name');
+  // A dietary label is not part of an item's own text, but it finds the item.
+  await page.goto('/search/?q=vegan');
+  await expect(menuNames().filter({ hasText: 'Very Berry Pancakes' })).toHaveCount(1);
+  // Vegan items are vegetarian too.
+  await page.goto('/search/?q=vegetarian');
+  await expect(menuNames().filter({ hasText: 'Very Berry Pancakes' })).toHaveCount(1);
+  await expect(menuNames().filter({ hasText: 'Smashed Avocado' })).toHaveCount(1);
+  // A category name finds the items listed under it.
+  await page.goto('/search/?q=coffee');
+  await expect(menuNames().filter({ hasText: 'Cappuccino' })).toHaveCount(1);
+  // A category or label word narrows the other words rather than adding to them.
+  await page.goto('/search/?q=iced%20coffee');
+  await expect(menuNames().filter({ hasText: 'Iced Latte' })).toHaveCount(1);
+  await expect(menuNames().filter({ hasText: 'Cappuccino' })).toHaveCount(0);
+  // Accents are ignored, in pages and in menu items.
+  await page.goto('/search/?q=cafe');
+  await expect(page.locator('main .search-card__title').first()).toBeVisible();
+  await page.goto('/search/?q=frappe');
+  await expect(menuNames().filter({ hasText: 'Latte Frappé' })).toHaveCount(1);
 });

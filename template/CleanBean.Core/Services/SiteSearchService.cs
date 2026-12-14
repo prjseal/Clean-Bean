@@ -2,6 +2,7 @@ using CleanBean.Core.Extensions;
 using Examine;
 using Examine.Search;
 using UmbracoConstants = Umbraco.Cms.Core.Constants;
+using Umbraco.Cms.Core.Dictionary;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.PublishedCache;
 using Umbraco.Cms.Infrastructure.Examine;
@@ -53,25 +54,33 @@ public interface ISiteSearchService
 /// and leaves out protected pages:
 /// <list type="bullet">
 /// <item>Menu items: nodes of the Menu Item type. Only the hits that are picked onto the published Menu
-/// page are kept, which drops items no category uses.</item>
+/// page are kept, which drops items no category uses. The index only holds an item's own text, so words
+/// that name a menu category ("coffee") or a dietary label ("vegan", "vegetarian") are matched here,
+/// against the Menu page: "vegan" lists every vegan item, and "iced coffee" lists the Coffee items that
+/// the index matches for "iced".</item>
 /// <item>Pages: everything else, leaving out Site Settings, the menu item nodes and every page with
 /// <c>noIndex</c> turned on (search, the member area, Page Not Found). The exclusions are part of the
 /// query, not checks on the results, so the total and the paging stay correct.</item>
 /// </list>
+/// Accents are folded on both sides (see <c>SearchIndexComposer</c> for the index), so "cafe" finds "café".
 /// </summary>
 public sealed class SiteSearchService(
     IExamineManager examineManager,
-    IPublishedContentCache publishedContentCache) : ISiteSearchService
+    IPublishedContentCache publishedContentCache,
+    ICultureDictionaryFactory cultureDictionaryFactory) : ISiteSearchService
 {
     // Content is read by alias: this assembly cannot reference the generated models.
     private const int MaxMenuHits = 100;
     private const string KeyFieldName = "__Key";
     private static readonly string[] ExcludedPageTypeAliases = [SiteContent.Aliases.SiteSettings, SiteContent.Aliases.MenuItem, SiteContent.Aliases.MenuItems];
+    private const string DietaryTagVegan = "VE";
+    private const string DietaryTagVegetarian = "V";
     private static readonly (string CategoriesAlias, string Group)[] MenuGroups = [(SiteContent.Aliases.FoodCategories, "Food"), (SiteContent.Aliases.DrinksCategories, "Drinks")];
 
     public Task<SiteSearchResults> SearchAsync(string? term, IPublishedContent currentPage, int page = 1, int pageSize = SiteSearchResults.DefaultPageSize)
     {
-        term = term?.Trim() ?? string.Empty;
+        // Accents are folded in the index, so fold them in the search too.
+        term = SearchText.Fold(term?.Trim() ?? string.Empty);
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 50);
 
@@ -98,7 +107,7 @@ public sealed class SiteSearchService(
         return Task.FromResult(new SiteSearchResults(term, menuItems, pages, total, page, pageSize));
     }
 
-    private static IReadOnlyList<MenuSearchHit> SearchMenu(ISearcher searcher, string term, string[] fields, IPublishedContent currentPage)
+    private IReadOnlyList<MenuSearchHit> SearchMenu(ISearcher searcher, string term, string[] fields, IPublishedContent currentPage)
     {
         // Where each published menu item sits on the Menu page, keyed by its key.
         var onMenu = new Dictionary<Guid, MenuSearchHit>();
@@ -118,18 +127,66 @@ public sealed class SiteSearchService(
             return [];
         }
 
+        var hits = SearchMenuIndex(searcher, term, fields)
+            .Select(key => onMenu.GetValueOrDefault(key))
+            .OfType<MenuSearchHit>()
+            .ToList();
+
+        // Words that start a category name or a dietary label select by that label;
+        // any other words must still match the item's own text in the index.
+        string[] words = SearchText.Words(term);
+        var dietaryLabels = DietaryLabels();
+        string[] labelWords = words
+            .Where(word => word.Length >= SearchText.MinLabelWordLength)
+            .Where(word => onMenu.Values.Any(hit => LabelMatches(word, hit, dietaryLabels)))
+            .ToArray();
+        if (labelWords.Length > 0)
+        {
+            var byLabel = onMenu.Values.Where(hit => labelWords.All(word => LabelMatches(word, hit, dietaryLabels)));
+            string[] otherWords = words.Except(labelWords).ToArray();
+            if (otherWords.Length > 0)
+            {
+                var textMatches = SearchMenuIndex(searcher, string.Join(' ', otherWords), fields).ToHashSet();
+                byLabel = byLabel.Where(hit => textMatches.Contains(hit.Item.Key));
+            }
+
+            hits.AddRange(byLabel);
+        }
+
+        return hits.DistinctBy(hit => hit.Item.Key).ToList();
+    }
+
+    // The keys of the Menu Item nodes whose own text matches the query.
+    private static IEnumerable<Guid> SearchMenuIndex(ISearcher searcher, string query, string[] fields)
+    {
         ISearchResults results = searcher
             .CreateQuery(IndexTypes.Content)
             .NodeTypeAlias(SiteContent.Aliases.MenuItem)
-            .And().ManagedQuery(term, fields)
+            .And().ManagedQuery(query, fields)
             .Execute(QueryOptions.SkipTake(0, MaxMenuHits));
 
-        return results
-            .Select(result => KeyOf(result) is Guid key ? onMenu.GetValueOrDefault(key) : null)
-            .OfType<MenuSearchHit>()
-            .DistinctBy(hit => hit.Item.Key)
-            .ToList();
+        return results.Select(KeyOf).OfType<Guid>();
     }
+
+    // The words of each dietary tag's labels: the dictionary items the menu shows,
+    // and the English words. A vegan item is vegetarian too.
+    private Dictionary<string, string[]> DietaryLabels()
+    {
+        ICultureDictionary dictionary = cultureDictionaryFactory.CreateDictionary();
+        string[] Label(string key, string english) => SearchText.Words($"{dictionary[key]} {english}");
+        string[] vegetarian = Label("Menu.Vegetarian", "vegetarian");
+        return new Dictionary<string, string[]>
+        {
+            [DietaryTagVegan] = [.. Label("Menu.Vegan", "vegan"), .. vegetarian],
+            [DietaryTagVegetarian] = vegetarian,
+        };
+    }
+
+    private static bool LabelMatches(string word, MenuSearchHit hit, Dictionary<string, string[]> dietaryLabels) =>
+        SearchText.StartsAWordOf(word, SearchText.Words(hit.Category))
+        || (hit.Item.Value<string>(SiteContent.Aliases.DietaryTag) is { } tag
+            && dietaryLabels.TryGetValue(tag, out var label)
+            && SearchText.StartsAWordOf(word, label));
 
     private (IReadOnlyList<IPublishedContent> Pages, long Total) SearchPages(ISearcher searcher, string term, string[] fields, IPublishedContent currentPage, int page, int pageSize)
     {

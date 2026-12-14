@@ -35,6 +35,17 @@ left out of the navigation, the sitemap and the page results of the search.
 `/search/` searches pages and menu items in Examine's External index. The
 service is `SiteSearchService` in `CleanBean.Core`.
 
+- **Categories and dietary labels.** A word that starts a menu category's name
+  ("coffee", "bakery") or a dietary label ("vegan", "vegetarian") finds the
+  items under it, though neither is part of an item's own text. Vegan items
+  count as vegetarian. Other words narrow the list: "iced coffee" finds the
+  iced drinks in the Coffee category. The labels are the `Menu.Vegan` and
+  `Menu.Vegetarian` dictionary items, plus the English words.
+- **Accents are ignored.** "cafe" finds "café" and "frappe" finds "Frappé".
+  `SearchIndexComposer` gives the External index an analyzer that folds
+  accents. A site that already exists keeps its old index until you rebuild
+  it from the Examine Management dashboard in the Settings section.
+
 ## Contact form
 
 The form on the Contact page validates on the server, stores the message in
