@@ -16,6 +16,9 @@ version each release was built and tested on.
 - Site search finds menu items by category and dietary label: "vegan" lists
   the vegan items, "vegetarian" the vegetarian and vegan ones, and "coffee"
   the drinks in the Coffee category. "iced coffee" narrows to the iced ones.
+- A package install now finds menu items in the site search. The import
+  never added the Library elements to the search index, so a search for
+  "latte" found only the Gallery page. The install now rebuilds that index.
 - Site search ignores accents, so "cafe" finds "café". Sites upgraded from a
   beta need the published content and draft elements indexes rebuilt once
   (in the backoffice's Settings section).
