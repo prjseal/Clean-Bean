@@ -24,6 +24,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Umbraco.Cms.Web.Website" Version="19.0.0" />
+    <!-- The site search's indexes fold accents (Composing/SearchIndexComposer.cs).
+         Umbraco.Cms brings this provider in already; it is named here to configure it. -->
+    <PackageReference Include="Umbraco.Cms.Search.Provider.Examine" Version="19.0.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- Security override. Umbraco 19.0.0 brings in Microsoft.Bcl.Cryptography

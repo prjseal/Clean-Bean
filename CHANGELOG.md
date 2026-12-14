@@ -13,6 +13,15 @@ version each release was built and tested on.
   now hold the database's write lock from their first statement, so Umbraco's
   own start-up writes can no longer leave them with a stale read. A fresh
   package install answers in about 11 seconds instead of 41.
+- Site search finds menu items by category and dietary label: "vegan" lists
+  the vegan items, "vegetarian" the vegetarian and vegan ones, and "coffee"
+  the drinks in the Coffee category. "iced coffee" narrows to the iced ones.
+- A package install now finds menu items in the site search. The import
+  never added the Library elements to the search index, so a search for
+  "latte" found only the Gallery page. The install now rebuilds that index.
+- Site search ignores accents, so "cafe" finds "café". Sites upgraded from a
+  beta need the published content and draft elements indexes rebuilt once
+  (in the backoffice's Settings section).
 
 ## 19.0.0-beta02 (14 December 2026)
 

@@ -5,6 +5,7 @@ using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.ContentPublishing;
 using Umbraco.Cms.Core.Packaging;
+using Umbraco.Cms.Core.Search.Indexing;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Infrastructure.Migrations;
 using Umbraco.Cms.Infrastructure.Migrations.Notifications;
@@ -14,7 +15,8 @@ namespace CleanBean.Migrations;
 /// <summary>
 /// Publishes what the package import created. The import leaves the Library
 /// elements and the pages unpublished, so a freshly installed site would
-/// otherwise show nothing.
+/// otherwise show nothing. Then rebuilds the Library elements index, which the
+/// import and publish leave empty, so the site search finds menu items.
 /// </summary>
 public class PostMigrationNotificationHandler : INotificationAsyncHandler<MigrationPlansExecutedNotification>
 {
@@ -23,17 +25,20 @@ public class PostMigrationNotificationHandler : INotificationAsyncHandler<Migrat
     private readonly IContentService _contentService;
     private readonly IElementService _elementService;
     private readonly IElementPublishingService _elementPublishingService;
+    private readonly IDistributedContentIndexRebuilder _indexRebuilder;
     private readonly ILogger<PostMigrationNotificationHandler> _logger;
 
     public PostMigrationNotificationHandler(
         IContentService contentService,
         IElementService elementService,
         IElementPublishingService elementPublishingService,
+        IDistributedContentIndexRebuilder indexRebuilder,
         ILogger<PostMigrationNotificationHandler> logger)
     {
         _contentService = contentService;
         _elementService = elementService;
         _elementPublishingService = elementPublishingService;
+        _indexRebuilder = indexRebuilder;
         _logger = logger;
     }
 
@@ -47,6 +52,13 @@ public class PostMigrationNotificationHandler : INotificationAsyncHandler<Migrat
 
         // The elements first, so the pages that pick them (the menu) can render them.
         await PublishPackageElementsAsync();
+
+        // The menu items are Library elements, which the site search reads from the
+        // draft elements index. Nothing in the import adds them to it, so rebuild it.
+        if (_indexRebuilder.Rebuild(Constants.Search.IndexAliases.DraftElements) is false)
+        {
+            _logger.LogWarning("The draft elements index was not rebuilt, so the site search may not find menu items until it is rebuilt in Settings");
+        }
 
         IContent? home = _contentService.GetRootContent().FirstOrDefault(x => x.ContentType.Alias == HomePageAlias);
         if (home is null)
