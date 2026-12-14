@@ -5,6 +5,11 @@ Clean Bean shows how a real Umbraco site fits together: pages built from
 blocks, a menu kept in the Library, members who order and message the café,
 and staff who handle it all in their own section of the backoffice.
 
+Watch the [Umbraco 19 tutorial series](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
+on YouTube to see how it was built, step by step.
+
+[![The Umbraco 19 tutorial series on YouTube](https://i.ytimg.com/vi/q9QEuh4i-1M/maxresdefault.jpg)](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
+
 ![The Clean Bean home page](https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/home.jpg)
 
 ## What is in it
