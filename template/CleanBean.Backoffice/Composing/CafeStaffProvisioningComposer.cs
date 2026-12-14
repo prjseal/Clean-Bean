@@ -7,6 +7,7 @@ using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Notifications;
+using Umbraco.Cms.Core.Scoping;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Strings;
 
@@ -43,17 +44,20 @@ public class CafeStaffProvisioningHandler :
     private readonly IRuntimeState _runtimeState;
     private readonly IUserGroupService _userGroupService;
     private readonly IShortStringHelper _shortStringHelper;
+    private readonly ICoreScopeProvider _scopeProvider;
     private readonly ILogger<CafeStaffProvisioningHandler> _logger;
 
     public CafeStaffProvisioningHandler(
         IRuntimeState runtimeState,
         IUserGroupService userGroupService,
         IShortStringHelper shortStringHelper,
+        ICoreScopeProvider scopeProvider,
         ILogger<CafeStaffProvisioningHandler> logger)
     {
         _runtimeState = runtimeState;
         _userGroupService = userGroupService;
         _shortStringHelper = shortStringHelper;
+        _scopeProvider = scopeProvider;
         _logger = logger;
     }
 
@@ -64,15 +68,15 @@ public class CafeStaffProvisioningHandler :
             return;
         }
 
-        // A lock error here means another connection committed between this
-        // one's read and its write. A new attempt reads afresh, so try again
-        // straight away before leaving it to the second pass.
+        // ProvisionAsync holds the write lock from its first statement, so a
+        // lock error here is rare: it means another writer kept the lock past
+        // Umbraco's lock timeout. Try again straight away before leaving it
+        // to the second pass.
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                await EnsureStaffGroupAsync();
-                await EnsureAdminsHaveSectionAsync();
+                await ProvisionAsync();
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
@@ -95,14 +99,13 @@ public class CafeStaffProvisioningHandler :
             return;
         }
 
-        // The search index rebuild can hold SQLite's write lock just after a
-        // first start, so retry the whole (idempotent) job on a lock error.
+        // Idempotent, so on a lock error retry the whole job until the lock
+        // is free.
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                await EnsureStaffGroupAsync();
-                await EnsureAdminsHaveSectionAsync();
+                await ProvisionAsync();
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
@@ -119,6 +122,13 @@ public class CafeStaffProvisioningHandler :
             }
         }
     }
+
+    // One transaction, a writer from the start (see StartupDatabase).
+    private Task ProvisionAsync() => StartupDatabase.RunAsWriterAsync(_scopeProvider, async () =>
+    {
+        await EnsureStaffGroupAsync();
+        await EnsureAdminsHaveSectionAsync();
+    });
 
     private async Task<IUserGroup?> EnsureStaffGroupAsync()
     {

@@ -7,6 +7,7 @@ using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
+using Umbraco.Cms.Core.Scoping;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Services.OperationStatus;
 
@@ -22,12 +23,13 @@ namespace CleanBean.Membership.Composing;
 /// It runs twice. First on UmbracoApplicationStarting, where the pages already
 /// exist on a package install (the package import has run) and, in practice,
 /// on a template install too (uSync's first boot import is also an
-/// ApplicationStarting handler, registered earlier). Nothing else is writing
-/// to the database at that point, so the member area is protected before the
-/// site takes its first request. Then again on UmbracoApplicationStarted, to
-/// catch anything the first pass could not do. By then, on a fresh install on
-/// SQLite, the startup rebuild of the search indexes can hold the write lock
-/// for about 30 seconds, so that pass retries on a lock error.
+/// ApplicationStarting handler, registered earlier). On Umbraco 19 the site is
+/// already answering requests by then, but the front end shows the maintenance
+/// page until the Starting handlers have finished, so the member area is still
+/// protected before anyone can open it. Then again on UmbracoApplicationStarted,
+/// to catch anything the first pass could not do. Both passes run in one
+/// transaction that holds the write lock from the start (StartupDatabase), so
+/// Umbraco's own startup writes cannot leave it with a stale read.
 /// </remarks>
 public class MembershipProvisioningComposer : IComposer
 {
@@ -55,6 +57,7 @@ public class MembershipProvisioningHandler :
     private readonly IMemberGroupService _memberGroupService;
     private readonly IPublicAccessService _publicAccessService;
     private readonly IContentService _contentService;
+    private readonly ICoreScopeProvider _scopeProvider;
     private readonly ILogger<MembershipProvisioningHandler> _logger;
 
     public MembershipProvisioningHandler(
@@ -62,12 +65,14 @@ public class MembershipProvisioningHandler :
         IMemberGroupService memberGroupService,
         IPublicAccessService publicAccessService,
         IContentService contentService,
+        ICoreScopeProvider scopeProvider,
         ILogger<MembershipProvisioningHandler> logger)
     {
         _runtimeState = runtimeState;
         _memberGroupService = memberGroupService;
         _publicAccessService = publicAccessService;
         _contentService = contentService;
+        _scopeProvider = scopeProvider;
         _logger = logger;
     }
 
@@ -78,15 +83,15 @@ public class MembershipProvisioningHandler :
             return;
         }
 
-        // A lock error here means another connection committed between this
-        // one's read and its write. A new attempt reads afresh, so try again
-        // straight away before leaving it to the second pass.
+        // ProvisionAsync holds the write lock from its first statement, so a
+        // lock error here is rare: it means another writer kept the lock past
+        // Umbraco's lock timeout. Try again straight away before leaving it
+        // to the second pass.
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                await EnsureCustomersGroupAsync();
-                await EnsurePublicAccessAsync();
+                await ProvisionAsync();
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < 3)
@@ -118,8 +123,7 @@ public class MembershipProvisioningHandler :
         {
             try
             {
-                await EnsureCustomersGroupAsync();
-                await EnsurePublicAccessAsync();
+                await ProvisionAsync();
                 return;
             }
             catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
@@ -139,6 +143,13 @@ public class MembershipProvisioningHandler :
 
     private const int MaxAttempts = 12;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(10);
+
+    // One transaction, a writer from the start (see StartupDatabase).
+    private Task ProvisionAsync() => StartupDatabase.RunAsWriterAsync(_scopeProvider, async () =>
+    {
+        await EnsureCustomersGroupAsync();
+        await EnsurePublicAccessAsync();
+    });
 
     private async Task EnsureCustomersGroupAsync()
     {

@@ -63,13 +63,31 @@ public class CafeTablesMigrationHandler : INotificationAsyncHandler<UmbracoAppli
             .To<AddMessageTable>("cleanbean-message");
 
         // The upgrader reports a failed step in its result: it does not throw.
-        // A step can fail on a first start with SQLite's "database is locked",
-        // when another connection commits between this one's read and its
-        // write. A new attempt reads afresh, so it is tried a few times.
+        // The plan runs in one transaction that holds the write lock from its
+        // first statement (see StartupDatabase.RunAsWriterAsync for why), so
+        // Umbraco's own startup writes cannot leave a step with a stale read.
+        // If the lock itself is busy for longer than Umbraco's lock timeout,
+        // nothing has been written, so the plan is simply tried again.
         var upgrader = new Upgrader(plan);
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            ExecutedMigrationPlan result = await upgrader.ExecuteAsync(_executor, _scopeProvider, _keyValueService);
+            ExecutedMigrationPlan result;
+            try
+            {
+                using ICoreScope scope = _scopeProvider.CreateCoreScope();
+                scope.WriteLock(Constants.Locks.KeyValues);
+                result = await upgrader.ExecuteAsync(_executor, _scopeProvider, _keyValueService);
+                if (result.Successful)
+                {
+                    scope.Complete();
+                }
+            }
+            catch (Exception ex) when (StartupDatabase.IsLocked(ex) && attempt < MaxAttempts)
+            {
+                _logger.LogWarning("Café tables migration could not take the database write lock (attempt {Attempt} of {MaxAttempts}); trying again.", attempt, MaxAttempts);
+                continue;
+            }
+
             if (result.Successful)
             {
                 _logger.LogInformation("Café tables migration: plan '{Plan}' is up to date.", PlanName);
