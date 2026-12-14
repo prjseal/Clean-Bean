@@ -2169,6 +2169,31 @@
       font-size: 26px;
     }
   }
+  .contact-split {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    margin-top: 88px;
+  }
+  .contact-split > .page-section {
+    margin-top: 0;
+  }
+  .contact-split .visit__map {
+    max-width: none;
+  }
+  @media (max-width: 1199px) {
+    .contact-split {
+      gap: 40px;
+    }
+  }
+  @media (max-width: 767px) {
+    .contact-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 64px;
+      margin-top: 64px;
+    }
+  }
 }
 
 /* css/pages/prose.css */

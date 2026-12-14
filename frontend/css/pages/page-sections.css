@@ -29,3 +29,23 @@
   .page-section__title { font-size: 26px; }
 }
 
+
+/* Contact page: "Send a message" and "Location" share a row, so the form
+   isn't stranded above the map with empty space to its right. They stack
+   again on phones, the form first as in the source order. */
+.contact-split {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+  margin-top: 88px;
+}
+.contact-split > .page-section { margin-top: 0; }
+.contact-split .visit__map { max-width: none; }
+
+@media (max-width: 1199px) {
+  .contact-split { gap: 40px; }
+}
+@media (max-width: 767px) {
+  .contact-split { grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: 64px; }
+}

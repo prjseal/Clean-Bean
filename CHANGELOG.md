@@ -5,7 +5,13 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## 19.0.0-beta01 (not released)
+## Unreleased
+
+- The contact page shows "Send a message" and "Location" side by side on
+  tablets and desktops, instead of the form above the map. They still stack
+  on phones.
+
+## 19.0.0-beta01 (14 December 2026)
 
 First version of the starter kit, ported from the site built in the Clean Bean
 tutorial series for Umbraco 19 (source commit in `tools/PORT-SOURCE.md`).
