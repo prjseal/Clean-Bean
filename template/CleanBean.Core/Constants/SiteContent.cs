@@ -39,6 +39,7 @@ public static class SiteContent
         public const string DrinksCategories = "drinksCategories";
         public const string CategoryTitle = "title";
         public const string CategoryItems = "items";
+        public const string DietaryTag = "dietaryTag";
 
         public const string NaviHide = "umbracoNaviHide";
         public const string NoIndex = "noIndex";

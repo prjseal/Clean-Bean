@@ -112,3 +112,26 @@ test('search: menu items and pages, with filters', async ({ page }) => {
   await page.goto('/search/?q=password');
   await expect(page.locator('main a[href*="forgot-password"], main a[href*="reset-password"]')).toHaveCount(0);
 });
+
+test('search: dietary labels, menu categories and accents', async ({ page }) => {
+  const menuNames = () => page.locator('main .menu-row__name');
+  // A dietary label is not part of an item's own text, but it finds the item.
+  await page.goto('/search/?q=vegan');
+  await expect(menuNames().filter({ hasText: 'Very Berry Pancakes' })).toHaveCount(1);
+  // Vegan items are vegetarian too.
+  await page.goto('/search/?q=vegetarian');
+  await expect(menuNames().filter({ hasText: 'Very Berry Pancakes' })).toHaveCount(1);
+  await expect(menuNames().filter({ hasText: 'Smashed Avocado' })).toHaveCount(1);
+  // A category name finds the items listed under it.
+  await page.goto('/search/?q=coffee');
+  await expect(menuNames().filter({ hasText: 'Cappuccino' })).toHaveCount(1);
+  // A category or label word narrows the other words rather than adding to them.
+  await page.goto('/search/?q=iced%20coffee');
+  await expect(menuNames().filter({ hasText: 'Iced Latte' })).toHaveCount(1);
+  await expect(menuNames().filter({ hasText: 'Cappuccino' })).toHaveCount(0);
+  // Accents are ignored, in pages and in menu items.
+  await page.goto('/search/?q=cafe');
+  await expect(page.locator('main .search-card__title').first()).toBeVisible();
+  await page.goto('/search/?q=frappe');
+  await expect(menuNames().filter({ hasText: 'Latte Frappé' })).toHaveCount(1);
+});
