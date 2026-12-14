@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageVersion>17.0.0-beta01</PackageVersion>
+    <PackageVersion>17.0.0-beta02</PackageVersion>
     <PackageType>Template</PackageType>
     <PackageId>Umbraco.Community.Templates.CleanBean</PackageId>
-    <Title>Umbraco.Community.Templates.CleanBean</Title>
+    <Title>Clean Bean Starter Kit Template for Umbraco</Title>
     <Authors>Paul Seal</Authors>
-    <Description>Clean Bean starter kit template for Umbraco</Description>
-    <PackageTags>dotnet-new;templates;umbraco</PackageTags>
+    <Description>A dotnet new template for a complete Umbraco 17 solution built from the Clean Bean starter kit: a coffee shop site with a block based content model, a menu, site search, a contact form, a member area with orders and messages, a Café section in the backoffice and a headless API</Description>
+    <PackageTags>dotnet-new;templates;umbraco;clean-bean;starter-kit;starterkit</PackageTags>
     <TargetFramework>net10.0</TargetFramework>
     <IncludeContentInPack>true</IncludeContentInPack>
     <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -14,6 +14,7 @@
     <NoWarn>$(NoWarn);NU5128;NU5100</NoWarn>
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <Copyright>2026 Paul Seal</Copyright>
+    <PackageReleaseNotes>https://github.com/prjseal/Clean-Bean/blob/dev/v17/CHANGELOG.md</PackageReleaseNotes>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
@@ -26,7 +27,7 @@
   <ItemGroup>
     <Content Include="template\**\*" Exclude="template\**\bin\**;template\**\obj\**;template\**\.vs\**;template\**\node_modules\**;template\CleanBean\**;template\CleanBean.sln;template\**\umbraco\Data\**;template\**\umbraco\Logs\**;template\**\appsettings-schema*.json;template\**\appsettings.Local.json;template\**\*.log;template\CleanBean.Site\Controllers\PackageController.cs" />
     <Compile Remove="**\*" />
-    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="docs\nuget\Umbraco.Community.Templates.CleanBean.md" Pack="true" PackagePath="README.md" />
     <None Include="template\images\logo.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

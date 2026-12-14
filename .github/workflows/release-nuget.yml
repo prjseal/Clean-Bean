@@ -69,7 +69,7 @@ jobs:
 
       - name: Install the Umbraco project template
         run: |
-          UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' template/CleanBean.Core/CleanBean.Core.csproj)"
+          UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms" Version="\([^"]*\)".*/\1/p' template/CleanBean.Site/CleanBean.Site.csproj)"
           dotnet new install "Umbraco.Templates::$UMBRACO_VERSION" --force
           dotnet dev-certs https
 

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyVersion>17.0.0</AssemblyVersion>
     <FileVersion>17.0.0.0</FileVersion>
-    <Version>17.0.0-beta01</Version>
+    <Version>17.0.0-beta02</Version>
     <InformationalVersion>17.0.0</InformationalVersion>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -16,6 +16,8 @@
     <PackageProjectUrl>https://github.com/prjseal/Clean-Bean</PackageProjectUrl>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>2026 Paul Seal</Copyright>
+    <PackageReleaseNotes>https://github.com/prjseal/Clean-Bean/blob/dev/v17/CHANGELOG.md</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/prjseal/Clean-Bean</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -25,7 +27,8 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Umbraco.Cms.Web.Website" Version="17.9.0" />
+    <!-- A range, so this package only installs on Umbraco 17. -->
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[17.9.0, 18.0.0)" />
     <PackageReference Include="Umbraco.Cms.Api.Management" Version="17.9.0" />
     <PackageReference Include="GoogleAuthenticator" Version="3.2.0" />
   </ItemGroup>
@@ -47,6 +50,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="../images/logo.png" Pack="true" PackagePath="\" />
-    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <!-- Each package has its own readme, with absolute links: nuget.org cannot follow links relative to the repository -->
+    <None Include="../../docs/nuget/CleanBean.Backoffice.md" Pack="true" PackagePath="README.md" />
   </ItemGroup>
 </Project>

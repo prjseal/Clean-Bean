@@ -4,6 +4,11 @@ What the starter kit does and where each part lives. Project names are the
 ones in this repository. In a site made from the template they carry your own
 project name.
 
+This is the overview. Each area has a page of its own in the
+[documentation](README.md): [content model](content-model.md),
+[members and the Café section](members-and-cafe.md),
+[headless API](headless-api.md) and [configuration](configuration.md).
+
 ## Content model
 
 - **Home** is the root page. Every other page is a child of it, including
@@ -27,8 +32,8 @@ item can appear in several places and has one price everywhere. A member's
 usual order picks from the same items.
 
 Menu items have no template, so they have no page of their own, and they are
-left out of the navigation, the sitemap and the page results of the search.
-(On Umbraco 19 the items are Library elements. Umbraco 17 has no Library.)
+left out of the navigation and the page results of the search. (On Umbraco 19
+the items are Library elements. Umbraco 17 has no Library.)
 
 ## Search
 
@@ -91,9 +96,9 @@ A user turns it on from their profile.
 | `GET /api/v1/dictionary/getDictionaryTranslations?culture=` | Every dictionary item in one language |
 | `POST /api/v1/contact/postContactForm` | Stores and emails a contact message, as the page's form does |
 
-They are listed in the backoffice's API documentation under "Café headless
-API". Umbraco's own Content Delivery API is separate and is not switched on by
-the kit.
+They have their own Swagger document, "Café headless API", listed at
+`/umbraco/swagger` next to Umbraco's own. Umbraco's Content Delivery API is
+separate and is not switched on by the kit.
 
 **Next.js revalidation.** With `NextJs:Revalidate:Enabled` set to `true`, the
 kit posts a small signed message to each address in `WebHookUrls` when content
