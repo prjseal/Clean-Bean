@@ -18,7 +18,6 @@ to install it, set it up, change it and keep it up to date.
 | [Members and the Café section](members-and-cafe.md) | Understand the member area, orders, messages, staff and two-factor login |
 | [Headless API](headless-api.md) | Call the menu, search, dictionary and contact endpoints, and wire up Next.js |
 | [Customising](customising.md) | Keep your own changes, edit views, CSS and JavaScript, add blocks, leave parts out |
-| [Upgrading and versions](upgrading.md) | Understand the version numbers, update the packages and remove the kit |
 | [Troubleshooting](troubleshooting.md) | Fix the problems people meet most often |
 
 ## Working on the kit itself

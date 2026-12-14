@@ -32,13 +32,14 @@ because nuget.org cannot follow links relative to the repository.
 
 ## Each release
 
-1. **Pick the version.** The major matches Umbraco's major. See
-   [Upgrading and versions](upgrading.md#how-the-version-numbers-work).
+1. **Pick the version.** The major matches Umbraco's major. Minor and patch
+   numbers belong to Clean Bean, and every package in a release shares one
+   version.
 2. **Update the files that carry it**, on a branch:
    - `<Version>` in the five library `.csproj` files and `<PackageVersion>`
      in `template-pack.csproj` (the release workflow overrides them from the
      tag, but keep them in step for local builds),
-   - the version table in `README.md`, `docs/upgrading.md` and
+   - the version table in `README.md` and
      `docs/nuget/CleanBean.md`,
    - `CHANGELOG.md`: move "not released" to the date.
 3. **Check the documents still match the code**: any new setting in

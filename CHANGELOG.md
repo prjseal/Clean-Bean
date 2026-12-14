@@ -7,6 +7,8 @@ version each release was built and tested on.
 
 ## 19.0.0 (14 December 2026)
 
+The first public release, for Umbraco 19.0.0. Changes since the last beta:
+
 - Each site made with `dotnet new` gets its own development API client secret
   and its own image signing key (`Umbraco:CMS:Imaging:HMACSecretKey`), instead
   of sharing the ones in the template.
@@ -22,9 +24,7 @@ version each release was built and tested on.
 - A package install now finds menu items in the site search. The import
   never added the Library elements to the search index, so a search for
   "latte" found only the Gallery page. The install now rebuilds that index.
-- Site search ignores accents, so "cafe" finds "café". Sites upgraded from a
-  beta need the published content and draft elements indexes rebuilt once
-  (in the backoffice's Settings section).
+- Site search ignores accents, so "cafe" finds "café".
 
 ## 19.0.0-beta02 (14 December 2026)
 
