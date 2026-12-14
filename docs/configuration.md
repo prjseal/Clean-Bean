@@ -152,9 +152,9 @@ ask your site to make thousands of new crops.
 
 - **Package install:** your site already has its own key, from
   `dotnet new umbraco`. Nothing to do.
-- **Template install:** the template's `appsettings.json` carries a key, and
-  every site made from the template starts with the same one. Replace it with
-  your own before going live. Any long random value encoded as Base64 will do:
+- **Template install:** `dotnet new` gives each site its own key, in
+  `appsettings.json`. Nothing to do. To change it, any long random value
+  encoded as Base64 will do:
 
   ```bash
   openssl rand -base64 64 | tr -d '\n'
@@ -178,13 +178,13 @@ A site made from the template also has, in `MyCafe.Site/appsettings.json`:
 |---|---|---|
 | `Umbraco:CMS:Unattended` | Installs the site on the first start, with the login `admin@example.com` / `1234567890` | No install screen |
 | `uSync:Settings:ImportOnFirstBoot` | `true` | Imports the whole site from `uSync/v19/` on the first start |
-| `uSync:Command` | Adds an API user, `cleanbean-api@example.com`, with a fixed client secret | So `uSyncCli` and the Management API can be driven from scripts |
+| `uSync:Command` | Adds an API user, `cleanbean-api@example.com`, with a client secret that `dotnet new` makes for each site | So `uSyncCli` and the Management API can be driven from scripts |
 | `Cafe:RateLimits` | 60 a minute | So the tests can post forms back to back |
 | `Umbraco:CMS:Hosting:Debug` | `true` | Developer error pages |
 | `UmbracoApplicationUrl`, `BackOfficeHost` | `https://localhost:<port>` | The local address |
 
-Every site made from the template starts with the same login and the same API
-user secret. Both are fine on your own machine. Before anyone else can reach
+Every site made from the template starts with the same login, and the API
+user is an administrator. Both are fine on your own machine. Before anyone else can reach
 the site, change the administrator's password, delete the
 `cleanbean-api@example.com` user (or give it a new secret) and remove the
 `uSync:Command` section, and make sure the server does not run with

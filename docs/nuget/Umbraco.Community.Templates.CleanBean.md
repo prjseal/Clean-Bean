@@ -21,9 +21,10 @@ You get six projects named after yours: `MyCafe.Site`, `MyCafe.Core`,
 from uSync.
 
 The development login is `admin@example.com` / `1234567890`, and the
-development settings create an API user with a fixed secret. Change both, and
-replace `Umbraco:CMS:Imaging:HMACSecretKey`, before the site leaves your
-machine: see [Before you go live](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md#before-you-go-live).
+development settings create an administrator API user. Change the login and
+delete that user before the site leaves your machine. Each site gets its own
+API secret and image signing key, so those need no change. See
+[Before you go live](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md#before-you-go-live).
 
 The template version matches Umbraco's major: install `19.x` for Umbraco 19
 and `17.x` for Umbraco 17.

@@ -93,8 +93,8 @@ This makes a solution of six projects named after yours (`MyCafe.Site`,
 `MyCafe.Core` and so on). The content comes from the uSync files in
 `MyCafe.Site/uSync/` on the first start. The backoffice login is
 `admin@example.com` with the password `1234567890`. Every site made from the
-template starts with that login, the same image signing key and a development
-API user with a fixed secret: work through
+template starts with that login and a development API user (each site gets
+its own secret for it and its own image signing key): work through
 [Before you go live](docs/getting-started.md#before-you-go-live) before the
 site goes anywhere public.
 
