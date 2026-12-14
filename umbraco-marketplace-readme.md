@@ -106,8 +106,8 @@ cd MyCafe
 dotnet run --project MyCafe.Site
 ```
 
-Clean Bean 17 is not on nuget.org yet: its first release will be
-`17.0.0-beta01`. Until then the Umbraco 17 commands find nothing to install.
+Clean Bean 17 is in beta: the Umbraco 17 commands install the latest 17
+pre-release.
 
 No users or members ship with the kit. The
 [getting started guide](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md) shows how to

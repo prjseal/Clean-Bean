@@ -64,7 +64,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0 (14 December 2026) | 19.0.0 | 11 | `main` |
-| 17.0.0-beta01 (not yet released) | 17.9.0 | 10 | `dev/v17` |
+| 17.0.0-beta01 (14 December 2026, pre-release) | 17.9.0 | 10 | `dev/v17` |
 
 **Which one?** Pick Clean Bean 17 if your site is on Umbraco 17, the long
 term support release. Pick Clean Bean 19 for Umbraco 19, the
@@ -92,9 +92,8 @@ There are two ways in. Pick the package to add Clean Bean to a new Umbraco
 site. Pick the template to get the whole solution, with the code in projects
 you can read and change.
 
-> **Clean Bean 17 is not on nuget.org yet.** Until its first release
-> (`17.0.0-beta01`) is published, the Umbraco 17 commands below find nothing
-> to install. The Umbraco 19 commands work today.
+> **Clean Bean 17 is in beta.** The Umbraco 17 commands below install the
+> latest 17 pre-release. Change `17.*-*` to `17.*` once 17.0.0 is out.
 
 ### Option 1: the NuGet package
 
