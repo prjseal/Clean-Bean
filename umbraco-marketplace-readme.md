@@ -5,6 +5,10 @@ Clean Bean shows how a real Umbraco site fits together: pages built from
 blocks, a menu kept in the Library, members who order and message the café,
 and staff who handle it all in their own section of the backoffice.
 
+**Works on Umbraco 19 and on Umbraco 17 LTS.** Clean Bean 19 is for Umbraco 19
+and Clean Bean 17 is for Umbraco 17, the long term support release. Both have
+the same pages, member area, Café section and API.
+
 Watch the [Umbraco 19 tutorial series](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
 on YouTube to see how it was built, step by step.
 
@@ -33,7 +37,8 @@ on YouTube to see how it was built, step by step.
 **For editors**
 
 - 23 Block Grid blocks, all shown together on the Sections page
-- Menu items as reusable Library elements, picked into categories
+- Menu items picked into categories: reusable Library elements on Umbraco 19,
+  content nodes on Umbraco 17
 - Button labels and form messages in the dictionary, so wording changes need
   no developer
 - Site settings for the café's name, address, hours and links in one place
@@ -58,10 +63,22 @@ on YouTube to see how it was built, step by step.
 
 ## Install
 
-**As a package**, into a new, empty Umbraco 19 site:
+Install the version whose major matches your Umbraco site. Without a version,
+NuGet takes the newest release, which is for Umbraco 19 only.
+
+**As a package**, into a new, empty Umbraco site.
+
+Umbraco 19:
 
 ```bash
-dotnet add package CleanBean
+dotnet add package CleanBean --version "19.*"
+dotnet run
+```
+
+Umbraco 17 LTS:
+
+```bash
+dotnet add package CleanBean --version "17.*-*"
 dotnet run
 ```
 
@@ -69,14 +86,28 @@ The first start imports the document types, pages, menu and photos and
 publishes them.
 
 **As a template**, for a whole solution with all the code in your own
-projects:
+projects.
+
+Umbraco 19:
 
 ```bash
-dotnet new install Umbraco.Community.Templates.CleanBean
+dotnet new install "Umbraco.Community.Templates.CleanBean::19.*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site
 ```
+
+Umbraco 17 LTS:
+
+```bash
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
+dotnet new umbraco-starter-cleanbean -n MyCafe
+cd MyCafe
+dotnet run --project MyCafe.Site
+```
+
+Clean Bean 17 is not on nuget.org yet: its first release will be
+`17.0.0-beta01`. Until then the Umbraco 17 commands find nothing to install.
 
 No users or members ship with the kit. The
 [getting started guide](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md) shows how to
@@ -99,8 +130,18 @@ own changes to the views are never overwritten.
 
 ## Versions
 
-The major version matches Umbraco's major. Clean Bean 19 is for Umbraco 19.
-Clean Bean 17 is for Umbraco 17, the long term release.
+The major version matches Umbraco's major.
+
+| Clean Bean | Umbraco | .NET |
+|---|---|---|
+| 19.x | 19 | 11 |
+| 17.x | 17 LTS | 10 |
+
+On Umbraco 17 the menu items are content nodes rather than Library elements,
+and site search runs on Examine rather than Umbraco Search. Everything else is
+the same. The
+[README](https://github.com/prjseal/Clean-Bean#versions) lists the
+differences.
 
 ## Documentation
 
