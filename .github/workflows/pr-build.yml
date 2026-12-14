@@ -24,6 +24,11 @@ jobs:
     # It runs one job at a time, and the job uses the same ports as the local
     # tools, so stop any local Clean Bean site before a run.
     runs-on: [self-hosted, macOS]
+    # Pull requests from forks never run here: their code would run on the
+    # owner's machine, which also publishes the packages. Read a fork's change,
+    # then run this workflow by hand (workflow_dispatch) on a branch of this
+    # repository if it needs the full test.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 45
     steps:
       - name: Stop anything left on the test ports
