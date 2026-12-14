@@ -18,7 +18,7 @@ goes from 19 back to the long term 17.
 
 | Clean Bean | Umbraco | .NET | uSync | Branch |
 |---|---|---|---|---|
-| 19.0.0-beta01 (not yet released) | 19.0.0 | 11 | 19.0.0 | `main` |
+| 19.0.0 (14 December 2026) | 19.0.0 | 11 | 19.0.0 | `main` |
 | 17.0.0-beta01 (not yet released) | 17.8.3 | 10 | 17.6.5 | `dev/v17` |
 
 The [changelog](../CHANGELOG.md) lists what changed in each release.

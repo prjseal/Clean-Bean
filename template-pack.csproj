@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageVersion>19.0.0-beta01</PackageVersion>
+    <PackageVersion>19.0.0</PackageVersion>
     <PackageType>Template</PackageType>
     <PackageId>Umbraco.Community.Templates.CleanBean</PackageId>
     <Title>Clean Bean Starter Kit Template for Umbraco</Title>

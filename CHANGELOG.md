@@ -5,12 +5,11 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## Unreleased
+## 19.0.0 (14 December 2026)
 
 - Each site made with `dotnet new` gets its own development API client secret
   and its own image signing key (`Umbraco:CMS:Imaging:HMACSecretKey`), instead
   of sharing the ones in the template.
-
 - The first start of a new site no longer stalls for 30 seconds with
   "database is locked" in the log. The kit's start-up writes (the café tables,
   the Customers member group and member area protection, the Café staff group)
