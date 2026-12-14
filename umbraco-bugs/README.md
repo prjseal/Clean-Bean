@@ -7,4 +7,4 @@ them.
 
 | Bug | Target repository | Status | Workaround in Clean Bean |
 |---|---|---|---|
-| [A startup write on first boot waits 30 seconds, then fails with "database is locked"](sqlite-first-boot-write-waits-30s-then-fails.md) | umbraco/Umbraco-CMS | Not filed | The tables migration and the member area provisioning try again; staff provisioning runs after start |
+| [A startup write on first boot waits 30 seconds, then fails with "database is locked"](sqlite-first-boot-write-waits-30s-then-fails.md) | umbraco/Umbraco-CMS | Not filed | From 19.0.0, start-up writes take the write lock before they read (`StartupDatabase.RunAsWriterAsync`) |

@@ -2,7 +2,7 @@
 
 **Target repository:** umbraco/Umbraco-CMS
 **Seen on:** Umbraco 19.0.0, SQLite, macOS, .NET 11
-**Status:** not filed
+**Status:** not filed. Worked around in Clean Bean 19.0.0
 
 ## What happens
 
@@ -30,21 +30,33 @@ exist when they do not.
 ## How often
 
 In fresh installs of the Clean Bean package into a new `dotnet new umbraco`
-site, run one after another: between 1 in 8 and 5 in 6 first boots, depending on
-how many writes the handlers make. Never on a second boot.
+site, run one after another: 5 in 6 first boots with Clean Bean 19.0.0-beta02
+(14 December 2026), and 6 in 6 when nothing requests the site until start-up
+has finished. Never on a second boot.
 
-## What it looks like
+## Cause
 
-This has the shape of SQLite's `SQLITE_BUSY_SNAPSHOT`. Umbraco opens deferred
-transactions on SQLite. A deferred transaction that has read, and then tries to
-write after another connection has committed, can never get the write lock: its
-snapshot is stale. Waiting does not help, but the command is retried until the
-30 second timeout runs out. Something in the background commits a write just
-after the package migration finishes (the log shows the published content cache
-refresh and the cache rebuild at that moment), and the startup handler's
-transaction is caught between its read and its write.
+SQLite's `SQLITE_BUSY_SNAPSHOT`, confirmed on 14 December 2026 with debug
+logging (`Serilog__MinimumLevel__Default=Debug`, read from
+`umbraco/Logs/*.json`, which records the thread of every entry):
 
-This is a reading of the symptoms, not a proven cause.
+1. The handler's service call opens a deferred transaction and reads first
+   (`UserGroupService.CreateAsync` checks the alias before it inserts). It
+   takes no distributed write lock, so nothing makes the transaction a writer
+   up front. The database is in WAL mode, so the read pins a snapshot.
+2. In the same few milliseconds Umbraco's own start-up work commits a write
+   on another thread: the database cache rebuild and the long-running
+   operation tracking (`WriteLock for id -339`, KeyValues), and the server
+   registration (`-331`).
+3. The handler's `INSERT` now needs the write lock from a stale snapshot.
+   SQLite refuses at once and for good, but Microsoft.Data.Sqlite treats it
+   as an ordinary busy and retries until its 30 second command timeout.
+
+The proof that nobody holds the lock: during the 30 second stall,
+`TouchServerJob` takes `WriteLock -331` and commits without waiting. A thread
+dump taken during the stall shows only the handler's thread inside SQLite.
+The search index rebuild, blamed in earlier notes, does not start until two
+minutes after boot.
 
 ## Expected
 
@@ -61,14 +73,22 @@ an error that a simple second attempt avoids, is the worst of both.
 
 ## Workaround in Clean Bean
 
-- `CafeTablesMigrationHandler` (CleanBean.Core) checks the upgrader's result and
-  runs the plan again on a lock error. It throws if the plan still fails.
-- `MembershipProvisioningHandler` (CleanBean.Membership) tries again straight
-  away on a lock error, then leaves it to its second pass after the site starts. Doing this work only after the site has started is worse: on a site made from the template the search index rebuild is then running, and the write stalls on most first boots.
-- `CafeStaffProvisioningHandler` (CleanBean.Backoffice) does the same.
+From 19.0.0, every start-up write runs in a transaction that takes a
+distributed write lock before it reads anything, as Umbraco's own services do:
+`StartupDatabase.RunAsWriterAsync` (CleanBean.Core) for the member area and
+staff provisioning, and the same pattern around the café tables' migration
+plan. On SQLite the write lock is an `UPDATE` of a `umbracoLock` row, so the
+transaction is a writer from its first statement and the service calls inside
+it join it. Fresh installs went from 5 in 6 stalling (41 seconds to the first
+page) to 6 in 6 clean (11 seconds).
 
-Every install ends up correct. An unlucky first boot still takes 30 seconds
-longer than it should.
+The retries stay, for the rarer case where the write lock itself is busy for
+longer than Umbraco's lock timeout.
+
+For the issue: `UserGroupService`, `MemberGroupService` and the migration
+executor could take a write lock before their first read, and
+Microsoft.Data.Sqlite (or Umbraco's SQLite connection wrapper) could fail fast
+on `SQLITE_BUSY_SNAPSHOT` instead of retrying it for 30 seconds.
 
 ## Related
 

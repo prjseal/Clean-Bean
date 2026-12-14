@@ -5,6 +5,15 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
+## Unreleased
+
+- The first start of a new site no longer stalls for 30 seconds with
+  "database is locked" in the log. The kit's start-up writes (the café tables,
+  the Customers member group and member area protection, the Café staff group)
+  now hold the database's write lock from their first statement, so Umbraco's
+  own start-up writes can no longer leave them with a stale read. A fresh
+  package install answers in about 11 seconds instead of 41.
+
 ## 19.0.0-beta02 (14 December 2026)
 
 - The contact page closes with the same band as the Sections page's Visit

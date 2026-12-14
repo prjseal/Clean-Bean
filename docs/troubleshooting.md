@@ -9,12 +9,15 @@ error from the log (`umbraco/Logs/`).
 
 ### The first start is slow, or a line in the log says "database is locked"
 
-On SQLite, the first start of a new site sometimes waits about 30 seconds and
-logs `SQLite Error 5: 'database is locked'` while the kit creates its tables
-and groups. This is a bug in Umbraco on SQLite, written up in
+In Clean Bean 19.0.0-beta02 and earlier, on SQLite, the first start of a new
+site usually waited about 30 seconds and logged
+`SQLite Error 5: 'database is locked'` while the kit created its tables and
+groups. The kit tried again and carried on, so the start finished, just more
+slowly. From 19.0.0 the kit's start-up writes hold the database's write lock
+from the start, which avoids it. The cause is written up in
 [`umbraco-bugs/`](../umbraco-bugs/sqlite-first-boot-write-waits-30s-then-fails.md).
-The kit tries again and carries on, so the start finishes, just more slowly.
-It does not happen on later starts.
+
+If you still see it on 19.0.0 or later, please open an issue with the log.
 
 If the site does stop, start it again. The content import and the table
 migrations record each step only once it has finished, so the next start picks
