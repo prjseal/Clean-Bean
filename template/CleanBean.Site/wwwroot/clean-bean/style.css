@@ -2169,29 +2169,33 @@
       font-size: 26px;
     }
   }
-  .contact-split {
-    display: grid;
-    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-    gap: 64px;
-    align-items: start;
-    margin-top: 88px;
+  .contact-main__top {
+    padding-bottom: 88px;
   }
-  .contact-split > .page-section {
-    margin-top: 0;
+  .contact-band__directions {
+    margin-top: 20px;
+    max-width: 520px;
   }
-  .contact-split .visit__map {
-    max-width: none;
+  .contact-band .visit__map {
+    max-width: 520px;
   }
-  @media (max-width: 1199px) {
-    .contact-split {
-      gap: 40px;
-    }
+  .contact-band .hours + .contact-band__footnote {
+    margin-top: 16px;
+    max-width: 520px;
+  }
+  .contact-band__message .auth-form {
+    max-width: 480px;
+  }
+  .contact-band__message .newsletter__body {
+    max-width: 420px;
+  }
+  .contact-band__message .field__error,
+  .contact-band__message .auth-form__status--success {
+    color: var(--ink);
   }
   @media (max-width: 767px) {
-    .contact-split {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 64px;
-      margin-top: 64px;
+    .contact-main__top {
+      padding-bottom: 64px;
     }
   }
 }
