@@ -5,6 +5,19 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
+## 17.0.0-beta02 (not released)
+
+Packaging and documents only. No code changes since 17.0.0-beta01.
+
+- Every package depends on Umbraco `[17.9.0, 18.0.0)` instead of "17.9.0 or
+  later". NuGet no longer lets Clean Bean 17 onto an Umbraco 18 or 19 site,
+  and the Umbraco Marketplace shows it as Umbraco 17 only.
+- Each package has its own readme on nuget.org, with links that work there.
+  17.0.0-beta01 showed the repository's README, whose logo did not load.
+- The full documentation, for Umbraco 17: getting started, configuration,
+  content model, customising, members and the Café section, the headless API,
+  troubleshooting and releasing.
+
 ## 17.0.0-beta01 (14 December 2026)
 
 The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
