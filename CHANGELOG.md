@@ -5,7 +5,7 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## 17.0.0-beta01 (not released)
+## 17.0.0-beta01 (14 December 2026)
 
 The starter kit for Umbraco 17, on the `dev/v17` branch. It does what
 19.0.0-beta01 does, with these differences:
