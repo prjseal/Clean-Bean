@@ -19,7 +19,7 @@ WORK="${WORK_DIR:-$ROOT/.artifacts/package-install}"
 
 # The Umbraco template is one per machine, whatever the branch, so make
 # sure it is the version this branch builds against.
-UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms.Web.Website" Version="\([^"]*\)".*/\1/p' "$ROOT/template/CleanBean.Core/CleanBean.Core.csproj")"
+UMBRACO_VERSION="$(sed -n 's/.*Include="Umbraco.Cms" Version="\([^"]*\)".*/\1/p' "$ROOT/template/CleanBean.Site/CleanBean.Site.csproj")"
 dotnet new install "Umbraco.Templates::$UMBRACO_VERSION" --force > /dev/null
 HTTP_PORT="${HTTP_PORT:-39291}"
 HTTPS_PORT="${HTTPS_PORT:-44491}"
