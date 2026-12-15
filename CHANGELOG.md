@@ -22,6 +22,10 @@ version each release was built and tested on.
 - No em dashes anywhere on the site. Every one in the content, the views,
   the front-end scripts and the backoffice help text is now a comma, colon,
   full stop, semicolon or brackets, whichever reads right in its sentence.
+- The café's phone number is now 020 7605 533 ("605533" is COFFEE written
+  in numbers). It has one digit too few for a London number, so it can never
+  reach a real phone. It replaces 020 7946 0857 everywhere, including the
+  tel: links and the help text on the Phone Number field.
 
 ## 19.0.0 (14 December 2026)
 
