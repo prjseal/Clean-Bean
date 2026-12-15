@@ -5,6 +5,21 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
+## Unreleased
+
+- The footer credit reads "© 2026 Paul Seal from codeshare.co.uk" (the year
+  is the current year), with a link to codeshare.co.uk, instead of
+  "© 2026 Clean Bean".
+- Browser tab titles use "|" instead of an em dash: "About | Clean Bean" and
+  "Clean Bean | Simple coffee, done properly." This covers the title the
+  views build, the meta and Open Graph titles stored in the content, and the
+  structured data names.
+- The site now says plainly that Clean Bean is a fictional café: under the
+  address on the contact page (Stoney Street is real, so nobody should go
+  looking for it), in the About page intro, at the top of "Who we are" in the
+  terms and the privacy policy, and on the register page, which also says no
+  orders are made, nothing is charged, and not to reuse a real password.
+
 ## 17.0.0-beta02 (14 December 2026)
 
 Packaging and documents only. No code changes since 17.0.0-beta01.

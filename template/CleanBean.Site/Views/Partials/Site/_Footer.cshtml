@@ -8,7 +8,7 @@
 <footer class="site-footer">
   <span class="site-footer__brand">
     @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "site-footer__mark", ["width"] = "30", ["height"] = "26", ["fill"] = "var(--footer-muted)", ["steam"] = false })
-    © @DateTime.Now.Year Clean Bean
+    <span>© @DateTime.Now.Year Paul Seal from <a href="https://codeshare.co.uk">codeshare.co.uk</a></span>
   </span>
   <nav class="site-footer__legal" aria-label="@Umbraco.GetDictionaryValueOrDefault("Navigation.Legal", "Legal")">
     <ul>

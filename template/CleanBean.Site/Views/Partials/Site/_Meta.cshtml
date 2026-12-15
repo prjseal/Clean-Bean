@@ -10,8 +10,8 @@
     var title = !string.IsNullOrWhiteSpace(metaTitle)
         ? metaTitle
         : isHome
-            ? $"Clean Bean — {tagline}"
-            : $"{(!string.IsNullOrWhiteSpace(pageTitle) ? pageTitle : Model?.Name)} — Clean Bean";
+            ? $"Clean Bean | {tagline}"
+            : $"{(!string.IsNullOrWhiteSpace(pageTitle) ? pageTitle : Model?.Name)} | Clean Bean";
 
     var metaDescription = (Model as ISeoComposition)?.MetaDescription;
     var ogTitle = (Model as IOpenGraphComposition)?.OgTitle;
