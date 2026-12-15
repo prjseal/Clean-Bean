@@ -63,6 +63,7 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
+| 19.0.1 (15 December 2026) | 19.0.0 | 11 | `main` |
 | 19.0.0 (14 December 2026) | 19.0.0 | 11 | `main` |
 | 17.0.0 (15 December 2026) | 17.9.0 | 10 | `dev/v17` |
 
