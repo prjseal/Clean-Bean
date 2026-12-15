@@ -78,7 +78,7 @@ dotnet run
 Umbraco 17 LTS:
 
 ```bash
-dotnet add package CleanBean --version "17.*-*"
+dotnet add package CleanBean --version "17.*"
 dotnet run
 ```
 
@@ -100,14 +100,11 @@ dotnet run --project MyCafe.Site
 Umbraco 17 LTS:
 
 ```bash
-dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site
 ```
-
-Clean Bean 17 is in beta: the Umbraco 17 commands install the latest 17
-pre-release.
 
 No users or members ship with the kit. The
 [getting started guide](https://github.com/prjseal/Clean-Bean/blob/main/docs/getting-started.md) shows how to
