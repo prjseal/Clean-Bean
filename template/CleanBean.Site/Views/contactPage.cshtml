@@ -63,7 +63,7 @@
         @await Html.PartialAsync("Icons/handset", new ViewDataDictionary(ViewData) { ["cssClass"] = "feature-card__icon" })
         <h3 class="feature-card__title">Phone</h3>
         <p class="feature-card__body">
-          It gets answered between rushes — mornings are hit and miss.<br>
+          It gets answered between rushes, so mornings are hit and miss.<br>
           @if (!string.IsNullOrWhiteSpace(phone))
           {
               <a class="text-link" href="tel:@phoneHref">@phone</a>
@@ -73,7 +73,7 @@
       <li class="feature-card">
         @await Html.PartialAsync("Icons/cup", new ViewDataDictionary(ViewData) { ["cssClass"] = "feature-card__icon" })
         <h3 class="feature-card__title">At the counter</h3>
-        <p class="feature-card__body">The fastest way to an answer. Ask whoever's on the machine — <a class="text-link" href="#location-heading">find us below</a>.</p>
+        <p class="feature-card__body">The fastest way to an answer. Ask whoever's on the machine: <a class="text-link" href="#location-heading">find us below</a>.</p>
       </li>
     </ul>
   </section>

@@ -138,7 +138,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual global::Umbraco.Cms.Core.Models.Blocks.BlockListModel OpeningHours => this.Value<global::Umbraco.Cms.Core.Models.Blocks.BlockListModel>(_publishedValueFallback, "openingHours");
 
 		///<summary>
-		/// Phone Number: Display format (e.g. "020 7946 0857"); the tel: link is derived by stripping spaces.
+		/// Phone Number: Display format (e.g. "020 7605 533"); the tel: link is derived by stripping spaces.
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "17.9.0+bc0250f")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
