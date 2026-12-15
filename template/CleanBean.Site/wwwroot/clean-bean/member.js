@@ -19,7 +19,7 @@
     button.addEventListener("click", () => {
       status.textContent = "";
       simulateMemberSubmit(button, "Placing order…", () => {
-        status.textContent = "Front-end demo only — there's no server behind this yet, so nothing has actually been ordered.";
+        status.textContent = "Front-end demo only: there's no server behind this yet, so nothing has actually been ordered.";
       });
     });
   })();
@@ -37,7 +37,7 @@
       }
       event.preventDefault();
       simulateMemberSubmit(submitButton, "Placing order…", () => {
-        status.textContent = "Front-end demo only — there's no server behind this yet, so nothing has actually been ordered.";
+        status.textContent = "Front-end demo only: there's no server behind this yet, so nothing has actually been ordered.";
       });
     });
   })();
@@ -76,7 +76,7 @@
         list.appendChild(item);
         list.scrollTop = list.scrollHeight;
         form.reset();
-        status.textContent = "Front-end demo only — there's no server behind this yet, so this hasn't actually been sent to the café.";
+        status.textContent = "Front-end demo only: there's no server behind this yet, so this hasn't actually been sent to the café.";
       });
     });
   })();
@@ -116,7 +116,7 @@
       simulateMemberSubmit(submitButton, "Saving…", () => {
         summary.textContent = summaryParts.join(" · ");
         note.textContent = `${notePrefix} ${pickupPhrase}.`;
-        status.textContent = "Saved — front-end demo only, this isn't wired up to a server yet.";
+        status.textContent = "Saved. Front-end demo only, this isn't wired up to a server yet.";
       });
     });
   })();

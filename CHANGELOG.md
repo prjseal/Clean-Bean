@@ -19,6 +19,9 @@ version each release was built and tested on.
   looking for it), in the About page intro, at the top of "Who we are" in the
   terms and the privacy policy, and on the register page, which also says no
   orders are made, nothing is charged, and not to reuse a real password.
+- No em dashes anywhere on the site. Every one in the content, the views,
+  the front-end scripts and the backoffice help text is now a comma, colon,
+  full stop, semicolon or brackets, whichever reads right in its sentence.
 
 ## 17.0.0-beta02 (14 December 2026)
 
