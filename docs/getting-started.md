@@ -33,7 +33,7 @@ Make a new Umbraco 17 site, add the package and run it:
 dotnet new install Umbraco.Templates::17.9.0
 dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
 cd MyCafe
-dotnet add package CleanBean --version "17.*-*"
+dotnet add package CleanBean --version "17.*"
 dotnet run
 ```
 
@@ -41,8 +41,7 @@ Use your own email address and a strong password in place of the examples.
 
 The version range keeps you on the Clean Bean releases for Umbraco 17. Without
 it, `dotnet add package` would pick the newest release, which is for Umbraco
-19. While Clean Bean 17 is in pre-release the range is `17.*-*`. Once 17.0.0 is
-out, use `--version "17.*"`.
+19.
 
 On the first start the package:
 
@@ -70,7 +69,7 @@ package copies its views into your site on every build.
 ## Option 2: the `dotnet new` template
 
 ```bash
-dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site
@@ -81,8 +80,7 @@ dotnet run --project MyCafe.Site
 `MyCafe.Models`, in `MyCafe.Template.sln`. The template picks free ports for
 the site.
 
-`::17.*-*` installs the newest template for Umbraco 17. Once 17.0.0 is out,
-use `::17.*`. Without a version you get the template for Umbraco 19.
+`::17.*` installs the newest template for Umbraco 17. Without a version you get the template for Umbraco 19.
 
 On the first start the site installs itself and uSync imports the whole site
 from `MyCafe.Site/uSync/v17/`. The backoffice login comes from

@@ -36,7 +36,8 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0 (14 December 2026) | 19.0.0 | 11 | `main` |
-| 17.0.0-beta02 (14 December 2026) | 17.9.0 | 10 | `dev/v17` (this branch) |
+| 17.0.0 (15 December 2026) | 17.9.0 | 10 | `dev/v17` (this branch) |
+| 17.0.0-beta02 (14 December 2026) | 17.9.0 | 10 | `dev/v17` |
 | 17.0.0-beta01 (14 December 2026) | 17.9.0 | 10 | `dev/v17` |
 
 ## Install
@@ -51,19 +52,18 @@ you can read and change.
 dotnet new install Umbraco.Templates::17.9.0
 dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
 cd MyCafe
-dotnet add package CleanBean --version "17.*-*"
+dotnet add package CleanBean --version "17.*"
 dotnet run
 ```
 
 Use it on a new, empty site. On the first start the package imports the
 document types, pages, menu and photos and publishes them. The version
-range keeps you on the releases for Umbraco 17. Use `--version "17.*"` once
-17.0.0 is released.
+range keeps you on the releases for Umbraco 17.
 
 ### Option 2: the dotnet template
 
 ```bash
-dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site
@@ -147,10 +147,10 @@ and are now yours:
 
 ```bash
 dotnet remove package CleanBean
-dotnet add package CleanBean.Core --prerelease
-dotnet add package CleanBean.Membership --prerelease
-dotnet add package CleanBean.Backoffice --prerelease
-dotnet add package CleanBean.Headless --prerelease
+dotnet add package CleanBean.Core --version "17.*"
+dotnet add package CleanBean.Membership --version "17.*"
+dotnet add package CleanBean.Backoffice --version "17.*"
+dotnet add package CleanBean.Headless --version "17.*"
 ```
 
 Leave out any you do not want: Membership (the member area), Backoffice (the

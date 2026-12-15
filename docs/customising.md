@@ -26,14 +26,13 @@ views and assets stay where they are and are yours from then on:
 
 ```bash
 dotnet remove package CleanBean
-dotnet add package CleanBean.Core --version "17.*-*"
-dotnet add package CleanBean.Membership --version "17.*-*"
-dotnet add package CleanBean.Backoffice --version "17.*-*"
-dotnet add package CleanBean.Headless --version "17.*-*"
+dotnet add package CleanBean.Core --version "17.*"
+dotnet add package CleanBean.Membership --version "17.*"
+dotnet add package CleanBean.Backoffice --version "17.*"
+dotnet add package CleanBean.Headless --version "17.*"
 ```
 
-The version range keeps you on the releases for Umbraco 17 (use `"17.*"` once
-17.0.0 is out). Use the same version for all four. Leave out any you do not want (see
+The version range keeps you on the releases for Umbraco 17. Use the same version for all four. Leave out any you do not want (see
 [Leaving parts out](#leaving-parts-out)).
 
 Removing `CleanBean` does not remove anything from your site: the content,

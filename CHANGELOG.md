@@ -5,7 +5,11 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## Unreleased
+## 17.0.0 (15 December 2026)
+
+The first stable release for Umbraco 17. It is 17.0.0-beta02 with these
+content changes:
+
 
 - The footer credit reads "© 2026 Paul Seal from codeshare.co.uk" (the year
   is the current year), with a link to codeshare.co.uk, instead of
