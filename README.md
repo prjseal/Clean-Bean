@@ -7,6 +7,11 @@ ready to run and ready to change. It is the site built in the Clean Bean
 tutorial series, packaged in the same way as the
 [Clean starter kit](https://github.com/prjseal/Clean).
 
+It comes in two versions: **Clean Bean 19 for Umbraco 19**, and **Clean Bean
+17 for Umbraco 17**, the long term support (LTS) release. Both have the same
+pages, member area, Café section and API. See [Versions](#versions) for the
+few differences and [Install](#install) for the commands for each.
+
 Watch the [Umbraco 19 tutorial series](https://www.youtube.com/playlist?list=PLfecKiYUSeTE)
 on YouTube to see how it was built, step by step.
 
@@ -16,9 +21,11 @@ What you get:
 
 - **Pages built from blocks.** Home, Menu, About, Gallery, Contact, legal pages
   and a "Sections" page that shows every block.
-- **A menu from the Library.** Each food and drink item is a reusable element
-  with a price, calories and a dietary tag. (Umbraco 19. See the feature guide.)
-- **Site search** over pages and menu items, on Umbraco Search.
+- **A menu of food and drinks.** Each item has a price, calories and a
+  dietary tag. On Umbraco 19 the items are reusable elements in the Library;
+  Umbraco 17 has no Library, so there they are content nodes.
+- **Site search** over pages and menu items, on Umbraco Search (19) or
+  Examine (17).
 - **A contact form** that stores each message and emails it to you.
 - **A member area.** Register, log in, reset a password, save a usual order,
   place an order and message the café.
@@ -57,7 +64,27 @@ the Umbraco major. Minor and patch numbers belong to Clean Bean.
 | Clean Bean | Umbraco | .NET | Branch |
 |---|---|---|---|
 | 19.0.0 (14 December 2026) | 19.0.0 | 11 | `main` |
-| 17.0.0-beta01 (not yet released) | 17.8.3 | 10 | `dev/v17` |
+| 17.0.0-beta01 (14 December 2026, pre-release) | 17.9.0 | 10 | `dev/v17` |
+
+**Which one?** Pick Clean Bean 17 if your site is on Umbraco 17, the long
+term support release. Pick Clean Bean 19 for Umbraco 19, the
+latest release; the tutorial series is built on 19. There is no Clean Bean 18.
+
+Install the version whose major matches your Umbraco site. Without a version,
+`dotnet add package CleanBean` takes the newest release, which is for
+Umbraco 19 and will not install on an Umbraco 17 site. The commands below give
+the version for you.
+
+What differs on Umbraco 17:
+
+| | Clean Bean 19 | Clean Bean 17 |
+|---|---|---|
+| Menu items | Reusable elements in the Library | Content nodes in a Menu Items folder under Home |
+| Site search | Umbraco Search | Examine's External index |
+| uSync files | `uSync/v19/` | `uSync/v17/` |
+
+The full list is in the 17 branch's
+[CHANGELOG](https://github.com/prjseal/Clean-Bean/blob/dev/v17/CHANGELOG.md).
 
 ## Install
 
@@ -65,28 +92,58 @@ There are two ways in. Pick the package to add Clean Bean to a new Umbraco
 site. Pick the template to get the whole solution, with the code in projects
 you can read and change.
 
+> **Clean Bean 17 is in beta.** The Umbraco 17 commands below install the
+> latest 17 pre-release. Change `17.*-*` to `17.*` once 17.0.0 is out.
+
 ### Option 1: the NuGet package
+
+Umbraco 19 (.NET 11 SDK):
 
 ```bash
 dotnet new install Umbraco.Templates::19.0.0
 dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
 cd MyCafe
-dotnet add package CleanBean --prerelease
+dotnet add package CleanBean --version "19.*"
+dotnet run
+```
+
+Umbraco 17 LTS (.NET 10 SDK):
+
+```bash
+dotnet new install Umbraco.Templates::17.9.0
+dotnet new umbraco -n MyCafe --friendly-name "Administrator" --email "admin@example.com" --password "1234567890" --development-database-type SQLite
+cd MyCafe
+dotnet add package CleanBean --version "17.*-*"
 dotnet run
 ```
 
 Use it on a new, empty site. On the first start the package imports the
-document types, pages, menu and photos and publishes them. Leave out
-`--prerelease` once 19.0.0 is released.
+document types, pages, menu and photos and publishes them. The version range
+keeps the site on the Clean Bean releases for its Umbraco major. `17.*-*`
+includes pre-releases; use `17.*` once 17.0.0 is released.
 
 ### Option 2: the dotnet template
 
+Umbraco 19 (.NET 11 SDK):
+
 ```bash
-dotnet new install Umbraco.Community.Templates.CleanBean --prerelease
+dotnet new install "Umbraco.Community.Templates.CleanBean::19.*"
 dotnet new umbraco-starter-cleanbean -n MyCafe
 cd MyCafe
 dotnet run --project MyCafe.Site
 ```
+
+Umbraco 17 LTS (.NET 10 SDK):
+
+```bash
+dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"
+dotnet new umbraco-starter-cleanbean -n MyCafe
+cd MyCafe
+dotnet run --project MyCafe.Site
+```
+
+Both versions of the template have the same short name, so installing one
+replaces the other.
 
 This makes a solution of six projects named after yours (`MyCafe.Site`,
 `MyCafe.Core` and so on). The content comes from the uSync files in
@@ -167,12 +224,24 @@ Once the site has started for the first time and the content is in, swap the
 starter kit for the code packages. The views and assets stay where they are,
 and are now yours:
 
+Umbraco 19:
+
 ```bash
 dotnet remove package CleanBean
-dotnet add package CleanBean.Core --prerelease
-dotnet add package CleanBean.Membership --prerelease
-dotnet add package CleanBean.Backoffice --prerelease
-dotnet add package CleanBean.Headless --prerelease
+dotnet add package CleanBean.Core --version "19.*"
+dotnet add package CleanBean.Membership --version "19.*"
+dotnet add package CleanBean.Backoffice --version "19.*"
+dotnet add package CleanBean.Headless --version "19.*"
+```
+
+Umbraco 17 LTS:
+
+```bash
+dotnet remove package CleanBean
+dotnet add package CleanBean.Core --version "17.*-*"
+dotnet add package CleanBean.Membership --version "17.*-*"
+dotnet add package CleanBean.Backoffice --version "17.*-*"
+dotnet add package CleanBean.Headless --version "17.*-*"
 ```
 
 Leave out any you do not want: Membership (the member area), Backoffice (the

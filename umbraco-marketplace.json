@@ -1,7 +1,7 @@
 {
   "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
   "Title": "Clean Bean Starter Kit for Umbraco",
-  "Description": "A complete coffee shop website as a starter kit for Umbraco: block based pages, a menu in the Library, site search, a contact form, a member area with ordering and messages, a Café section in the backoffice for staff, and a headless API with Next.js revalidation. Install it as a NuGet package into a new site, or create a whole solution with the dotnet new template.",
+  "Description": "A complete coffee shop website as a starter kit for Umbraco 19 and Umbraco 17 LTS: block based pages, a food and drinks menu, site search, a contact form, a member area with ordering and messages, a Café section in the backoffice for staff, and a headless API with Next.js revalidation. Install it as a NuGet package into a new site, or create a whole solution with the dotnet new template. Clean Bean 19 is for Umbraco 19 and Clean Bean 17 for Umbraco 17.",
   "Category": "Themes & Starter Kits",
   "AlternateCategory": "Developer Tools",
   "PackageType": "Package",
@@ -27,6 +27,8 @@
     "SQLite",
     "OpenAPI",
     "Umbraco 19",
+    "Umbraco 17",
+    "LTS",
     "dotnet new",
     "Template"
   ],
@@ -44,7 +46,7 @@
     },
     {
       "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/menu.png",
-      "Caption": "The menu: every item is a reusable Library element with a price, calories and a dietary tag"
+      "Caption": "The menu: every item has a price, calories and a dietary tag (Library elements on Umbraco 19)"
     },
     {
       "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/sections.jpg",
@@ -72,7 +74,7 @@
     },
     {
       "ImageUrl": "https://raw.githubusercontent.com/prjseal/Clean-Bean/main/docs/images/library-tree.png",
-      "Caption": "The menu items in the Library"
+      "Caption": "The menu items in the Library (Umbraco 19)"
     }
   ],
   "PackagesByAuthor": [
