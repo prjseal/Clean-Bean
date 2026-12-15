@@ -14,7 +14,7 @@
     var pageTitle = Model.PageTitle;
     if (string.IsNullOrWhiteSpace(pageTitle)) { pageTitle = "Talk to the café"; }
     var subtitle = Model.Subtitle;
-    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Ask about an order, flag an allergy, or just say hello — a real person reads every message."; }
+    if (string.IsNullOrWhiteSpace(subtitle)) { subtitle = "Ask about an order, flag an allergy, or just say hello. A real person reads every message."; }
 
     var currentMember = await MemberManager.GetCurrentMemberAsync();
     var thread = currentMember is null ? [] : MessageService.Thread(currentMember.Key);
