@@ -20,7 +20,7 @@
 }
 <header class="site-header member-header">
   <div class="site-header__inner">
-    <a class="brand" href="@(dashboardPage?.Url() ?? homeUrl)" aria-label="Clean Bean — home">
+    <a class="brand" href="@(dashboardPage?.Url() ?? homeUrl)" aria-label="Clean Bean, home">
       @await Html.PartialAsync("Site/_BrandMark", new ViewDataDictionary(ViewData) { ["class"] = "brand__mark brand__mark--tall", ["width"] = "40", ["height"] = "35", ["fill"] = "var(--ink)", ["steam"] = true })
       <span class="brand__word">Clean Bean</span>
     </a>

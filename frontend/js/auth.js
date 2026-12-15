@@ -124,7 +124,7 @@ function simulateSubmit(button, busyLabel, done) {
       return;
     }
     simulateSubmit(submitButton, 'Logging in…', () => {
-      status.textContent = "Front-end demo only — there's no server behind this yet, so you haven't actually been signed in.";
+      status.textContent = "Front-end demo only: there's no server behind this yet, so you haven't actually been signed in.";
     });
   });
 })();
@@ -180,7 +180,7 @@ function simulateSubmit(button, busyLabel, done) {
       return;
     }
     simulateSubmit(submitButton, 'Creating account…', () => {
-      status.textContent = "Front-end demo only — there's no server behind this yet, so no account has been created.";
+      status.textContent = "Front-end demo only: there's no server behind this yet, so no account has been created.";
     });
   });
 

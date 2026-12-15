@@ -26,6 +26,7 @@
   flex-wrap: wrap;
   gap: 4px 18px;
 }
+.site-footer__brand a,
 .site-footer__legal a {
   text-decoration: underline;
   text-underline-offset: 2px;

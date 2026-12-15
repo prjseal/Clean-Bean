@@ -79,7 +79,7 @@
       window.setTimeout(() => {
         sendButton.disabled = false;
         sendLabel.textContent = "Send message";
-        status.textContent = "Front-end demo only — there's no server behind this yet, so your message hasn't actually been sent.";
+        status.textContent = "Front-end demo only: there's no server behind this yet, so your message hasn't actually been sent.";
         form.reset();
       }, 600);
     });
