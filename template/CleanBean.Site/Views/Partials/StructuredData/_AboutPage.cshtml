@@ -3,7 +3,7 @@
 @{
     var siteSettings = Model.RootChild<SiteSettings>();
     var metaTitle = Model.MetaTitle;
-    var name = !string.IsNullOrWhiteSpace(metaTitle) ? metaTitle : $"{Model.Name} — Clean Bean";
+    var name = !string.IsNullOrWhiteSpace(metaTitle) ? metaTitle : $"{Model.Name} | Clean Bean";
     var description = Model.MetaDescription;
 
     var jsonLd = new Dictionary<string, object?>

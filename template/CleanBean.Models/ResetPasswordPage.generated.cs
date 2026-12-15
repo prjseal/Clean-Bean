@@ -114,7 +114,7 @@ namespace Umbraco.Cms.Web.Common.PublishedModels
 		public virtual string MetaDescription => global::Umbraco.Cms.Web.Common.PublishedModels.SeoComposition.GetMetaDescription(this, _publishedValueFallback);
 
 		///<summary>
-		/// Meta Title: Overrides the page name in the browser tab and search results. Falls back to "{Page name} — Clean Bean".
+		/// Meta Title: Overrides the page name in the browser tab and search results. Falls back to "{Page name} | Clean Bean".
 		///</summary>
 		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "19.0.0+06aa5d9")]
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
