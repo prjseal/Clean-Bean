@@ -34,12 +34,11 @@ This version is for Umbraco 17. On a new, empty Umbraco 17 site (.NET 10):
 dotnet new install Umbraco.Templates::17.9.0
 dotnet new umbraco -n MyCafe --development-database-type SQLite
 cd MyCafe
-dotnet add package CleanBean --version "17.*-*"
+dotnet add package CleanBean --version "17.*"
 dotnet run
 ```
 
-The version range keeps you on the releases for Umbraco 17 (use `"17.*"` once
-17.0.0 is out). The first start imports the document types, pages, menu and
+The version range keeps you on the releases for Umbraco 17. The first start imports the document types, pages, menu and
 photos and publishes them. It runs once.
 
 **Before you edit any views**, swap this package for the code packages
@@ -49,7 +48,7 @@ build, so edits would be overwritten.
 [Keeping your changes](https://github.com/prjseal/Clean-Bean/blob/dev/v17/docs/customising.md#keeping-your-changes)
 
 Prefer a whole solution with the code in your own projects? Use the template:
-`dotnet new install "Umbraco.Community.Templates.CleanBean::17.*-*"`.
+`dotnet new install "Umbraco.Community.Templates.CleanBean::17.*"`.
 
 ## After installing
 

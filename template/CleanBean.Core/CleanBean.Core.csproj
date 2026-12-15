@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyVersion>17.0.0</AssemblyVersion>
     <FileVersion>17.0.0.0</FileVersion>
-    <Version>17.0.0-beta02</Version>
+    <Version>17.0.0</Version>
     <InformationalVersion>17.0.0</InformationalVersion>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
