@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageVersion>19.0.0</PackageVersion>
+    <PackageVersion>19.0.1</PackageVersion>
     <PackageType>Template</PackageType>
     <PackageId>Umbraco.Community.Templates.CleanBean</PackageId>
     <Title>Clean Bean Starter Kit Template for Umbraco</Title>
@@ -21,7 +21,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReleaseNotes>https://github.com/prjseal/Clean-Bean/blob/main/CHANGELOG.md</PackageReleaseNotes>
-    <InformationalVersion>19.0.0</InformationalVersion>
+    <InformationalVersion>19.0.1</InformationalVersion>
     <AssemblyVersion>19.0.0</AssemblyVersion>
   </PropertyGroup>
   <ItemGroup>

@@ -5,7 +5,9 @@ the Umbraco major. Minor and patch versions belong to Clean Bean, so `19.1.0`
 says nothing about Umbraco 19.1: the table in the README lists the Umbraco
 version each release was built and tested on.
 
-## Unreleased
+## 19.0.1 (15 December 2026)
+
+Content changes only. No code changes since 19.0.0.
 
 - The footer credit reads "© 2026 Paul Seal from codeshare.co.uk" (the year
   is the current year), with a link to codeshare.co.uk, instead of
