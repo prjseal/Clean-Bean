@@ -116,9 +116,10 @@ menu.
 
 ## Security (`CleanBean.Core`)
 
-- Security headers on every response (`X-Content-Type-Options: nosniff` and
-  `X-Frame-Options: DENY`). Turn them off with `Cafe:Security:Headers` if your
-  host already sends them.
+- Security headers on every front-end response (`X-Content-Type-Options: nosniff`
+  and `X-Frame-Options: SAMEORIGIN`, so only the site itself can frame its pages,
+  which the backoffice preview needs). Turn them off with `Cafe:Security:Headers`
+  if your host already sends them.
 - HTTPS redirection and HSTS when `Umbraco:CMS:Global:UseHttps` is on.
 - Rate limits on the contact form and on the member forms.
 - A branded 404 page (the "Page Not Found" page in the content tree) and a
