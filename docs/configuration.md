@@ -106,7 +106,7 @@ without touching `Program.cs`.
 
 | Setting | What it does | Default |
 |---|---|---|
-| `Cafe:Security:Headers` | Adds security headers to every front-end response (not `/umbraco`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, an enforced `frame-ancestors 'none'` and a full Content Security Policy in report-only mode. Turn it off if your host already sends them | `true` |
+| `Cafe:Security:Headers` | Adds security headers to every front-end response (not `/umbraco`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, an enforced `frame-ancestors 'self'` (same-origin framing is allowed so the backoffice preview works) and a full Content Security Policy in report-only mode. Turn it off if your host already sends them | `true` |
 | `Cafe:Security:ErrorPage` | Shows the branded "Something went wrong" page for unhandled errors when `Umbraco:CMS:Hosting:Debug` is `false` | `true` |
 | `Cafe:Security:HttpsRedirection` | Redirects HTTP to HTTPS and sends HSTS, when debug is off | The value of `Umbraco:CMS:Global:UseHttps` |
 | `Umbraco:CMS:Global:UseHttps` | Umbraco's own setting: secure cookies, and here also HTTPS redirection and HSTS | `false` |

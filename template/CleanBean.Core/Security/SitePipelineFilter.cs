@@ -104,6 +104,8 @@ public sealed class SitePipelineFilter : UmbracoPipelineFilter
     // own headers, so /umbraco is left alone. The full CSP ships Report-Only;
     // clickjacking protection is enforced through X-Frame-Options plus a
     // minimal enforced frame-ancestors CSP, which no page resource depends on.
+    // Framing is allowed for the same origin only, because Umbraco's preview
+    // shows the page in a same-origin iframe.
     private static Task AddSecurityHeadersAsync(HttpContext context, RequestDelegate next)
     {
         // OnStarting, not written straight away: a downstream Response.Clear()
@@ -115,10 +117,10 @@ public sealed class SitePipelineFilter : UmbracoPipelineFilter
             {
                 IHeaderDictionary headers = context.Response.Headers;
                 headers.XContentTypeOptions = "nosniff";
-                headers.XFrameOptions = "DENY";
+                headers.XFrameOptions = "SAMEORIGIN";
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-                headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+                headers.ContentSecurityPolicy = "frame-ancestors 'self'";
                 // All JS, CSS and fonts are self-hosted; the branded 500 page
                 // uses inline style attributes, hence 'unsafe-inline' for
                 // style-src; the Leaflet map loads OpenStreetMap raster tiles.
@@ -126,7 +128,7 @@ public sealed class SitePipelineFilter : UmbracoPipelineFilter
                     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                     + "img-src 'self' data: https://*.tile.openstreetmap.org; font-src 'self'; "
                     + "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; "
-                    + "frame-ancestors 'none'";
+                    + "frame-ancestors 'self'";
             }
 
             return Task.CompletedTask;
